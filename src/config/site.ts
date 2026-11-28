@@ -1,0 +1,24 @@
+/** Single place for product name + domain. Change here to rebrand. */
+export const site = {
+  name: process.env.NEXT_PUBLIC_SITE_NAME ?? "Tablimo",
+  domain: process.env.NEXT_PUBLIC_SITE_DOMAIN ?? "tablimo.com",
+  url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
+  defaultLocale: "fr" as const,
+  locales: ["fr", "en"] as const,
+  currency: "FCFA",
+  phoneCountryCode: "+225",
+} as const;
+
+export type Locale = (typeof site.locales)[number];
+
+/**
+ * Top-level paths used by the app itself. A restaurant can never take one of
+ * these as its slug (also enforced in the DB with a CHECK constraint).
+ */
+export const RESERVED_SLUGS = [
+  "admin", "api", "app", "dashboard", "design", "login", "logout", "signup",
+  "inscription", "connexion", "auth", "static", "_next", "public", "assets",
+  "img", "images", "favicon.ico", "robots.txt", "sitemap.xml", "manifest.webmanifest",
+  "offline", "settings", "help", "aide", "tarifs", "pricing", "about", "legal",
+  "privacy", "terms", "www", "mail", "support", "status",
+] as const;
