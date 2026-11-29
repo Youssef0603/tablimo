@@ -126,10 +126,11 @@ describe("settings actions", () => {
 
   it("creates a restaurant with starter categories and a clean slug", async () => {
     current = stranger;
-    const res = await settings.createRestaurant({ name: "Maquis Le Bon Coin d'Àbobo", whatsapp: "0505050505" });
+    const suffix = Date.now().toString(36);
+    const res = await settings.createRestaurant({ name: `Maquis Le Bon Coin d'Àbobo ${suffix}`, whatsapp: "0505050505" });
     expect(res.ok).toBe(true);
     const { data } = await service().from("restaurants").select("slug, whatsapp, categories(name_fr)").eq("id", res.ok ? res.data.id : "").single();
-    expect(data!.slug).toMatch(/^maquis-le-bon-coin-dabobo/);
+    expect(data!.slug).toBe(`maquis-le-bon-coin-dabobo-${suffix}`);
     expect(data!.whatsapp).toBe("+2250505050505");
     expect(data!.categories).toHaveLength(2);
     expect((await settings.checkSlug(data!.slug)).available).toBe(false);
