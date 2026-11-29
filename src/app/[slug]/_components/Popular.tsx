@@ -20,7 +20,7 @@ export function Popular({ dishes, locale, t, qtyOf, canOrder, onOpen, onQuickAdd
           const name = tr(d, "name", locale);
           return (
             <li key={d.id} className="relative w-[148px] shrink-0 snap-start">
-              <button type="button" onClick={() => onOpen(d.id)} className="block w-full text-left" aria-label={name}>
+              <button type="button" onClick={() => onOpen(d.id)} className="block w-full text-start" aria-label={name}>
                 <div className="relative">
                   <Img path={d.image_path!} sizes="148px" max={400} className="aspect-square w-full rounded-card" />
                 </div>
@@ -28,7 +28,7 @@ export function Popular({ dishes, locale, t, qtyOf, canOrder, onOpen, onQuickAdd
                 <PriceLabel dish={d} t={t} className="text-sm text-ink-muted tabular-nums" />
               </button>
               {canOrder && d.available && (
-                <AddButton qty={qtyOf(d.id)} label={t.quickAdd(name)} onClick={() => onQuickAdd(d)} className="absolute top-[104px] right-2" />
+                <AddButton qty={qtyOf(d.id)} label={t.quickAdd(name)} onClick={() => onQuickAdd(d)} className="absolute top-[104px] end-2" />
               )}
             </li>
           );

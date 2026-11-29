@@ -28,11 +28,11 @@ export function Input({ label, hint, error, hideLabel, suffix, className, id, ..
           id={inputId}
           aria-invalid={error ? true : undefined}
           aria-describedby={[hintId, errId].filter(Boolean).join(" ") || undefined}
-          className={cn(fieldClass, suffix ? "pr-16" : undefined, className)}
+          className={cn(fieldClass, suffix ? "pe-16" : undefined, className)}
           {...rest}
         />
         {suffix && (
-          <span className="pointer-events-none absolute inset-y-0 right-3.5 flex items-center text-sm font-medium text-ink-muted">
+          <span className="pointer-events-none absolute inset-y-0 end-3.5 flex items-center text-sm font-medium text-ink-muted">
             {suffix}
           </span>
         )}

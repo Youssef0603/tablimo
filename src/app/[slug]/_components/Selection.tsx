@@ -27,9 +27,9 @@ export function SelectionBar({ count, total, t, onOpen }: { count: number; total
   return (
     <div className="fixed inset-x-0 bottom-0 z-30 mx-auto max-w-2xl px-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
       <button type="button" onClick={onOpen} aria-label={`${t.mySelection} : ${t.items(count)}, ${formatFCFA(total)}`}
-        className="flex h-14 w-full animate-toast-in items-center gap-3 rounded-full bg-accent pr-5 pl-2 text-on-accent shadow-raised active:scale-[0.99]">
+        className="flex h-14 w-full animate-toast-in items-center gap-3 rounded-full bg-accent pe-5 ps-2 text-on-accent shadow-raised active:scale-[0.99]">
         <span key={count} className="grid size-10 animate-pop place-items-center rounded-full bg-black/20 text-sm font-bold tabular-nums">{count}</span>
-        <span className="flex-1 text-left text-base font-bold">{t.viewSelection}</span>
+        <span className="flex-1 text-start text-base font-bold">{t.viewSelection}</span>
         <span className="text-base font-bold tabular-nums">{formatFCFA(total)}</span>
       </button>
     </div>
@@ -50,6 +50,7 @@ export function SelectionSheet({
       open={open}
       onClose={onClose}
       title={t.mySelection}
+      closeLabel={t.close}
       footer={lines.length > 0 ? (
         <div className="flex flex-col gap-3">
           <div className="flex items-baseline justify-between">

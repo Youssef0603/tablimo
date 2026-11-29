@@ -24,7 +24,9 @@ export function CategoryNav({
     const box = scroller.current;
     const el = box?.querySelector<HTMLElement>(`[data-cat="${active}"]`);
     if (!el || !box) return;
-    box.scrollTo({ left: el.offsetLeft - 56, behavior: "smooth" });
+    // Works in both LTR and RTL: scroll the chip into view horizontally, never the page.
+    const b = box.getBoundingClientRect(), r = el.getBoundingClientRect();
+    if (r.left < b.left + 8 || r.right > b.right - 8) box.scrollBy({ left: r.left - b.left - 8, behavior: "smooth" });
   }, [active]);
 
   useEffect(() => { if (searching) input.current?.focus(); }, [searching]);
@@ -52,12 +54,12 @@ export function CategoryNav({
           </button>
         </div>
       ) : (
-        <div className="flex items-center gap-1 py-2.5 pl-4">
+        <div className="flex items-center gap-1 py-2.5 ps-4">
           <button type="button" onClick={() => setSearching(true)} aria-label={t.search}
             className="grid size-10 shrink-0 place-items-center rounded-full bg-surface-muted">
             <IconSearch size={18} />
           </button>
-          <div ref={scroller} className="no-scrollbar flex flex-1 gap-1.5 overflow-x-auto pr-4 pl-1">
+          <div ref={scroller} className="no-scrollbar flex flex-1 gap-1.5 overflow-x-auto pe-4 ps-1">
             {items.map((c) => (
               <a
                 key={c.id}

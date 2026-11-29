@@ -51,7 +51,7 @@ export function PriceList({ rid, menu }: { rid: string; menu: EditableCategory[]
           <ul className="divide-y divide-line overflow-hidden rounded-card bg-surface shadow-card">
             {c.rows.map((t) => (
               <li key={"dishId" in t.target ? t.target.dishId : t.target.variantId}>
-                <button type="button" onClick={() => open(t)} className="flex min-h-14 w-full items-center justify-between gap-3 px-4 py-2 text-left active:bg-surface-muted">
+                <button type="button" onClick={() => open(t)} className="flex min-h-14 w-full items-center justify-between gap-3 px-4 py-2 text-start active:bg-surface-muted">
                   <span className="min-w-0">
                     <span className="block truncate font-semibold">{t.label}</span>
                     {t.sub && <span className="block text-sm text-ink-muted">{t.sub}</span>}

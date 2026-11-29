@@ -14,7 +14,7 @@ export function Specials({ specials, fallbackImage, locale, t, onOpenDish }: {
   return (
     <section aria-labelledby="specials-title" className="pt-6">
       <h2 id="specials-title" className="px-4 text-xl font-extrabold">{t.specials}</h2>
-      <ul className={cn("no-scrollbar mt-3 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-4 px-4", specials.length === 1 && "pr-4")}>
+      <ul className={cn("no-scrollbar mt-3 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-4 px-4", specials.length === 1 && "pe-4")}>
         {specials.map((s) => {
           const img = s.image_path ?? fallbackImage;
           const desc = tr(s, "description", locale);
@@ -22,8 +22,8 @@ export function Specials({ specials, fallbackImage, locale, t, onOpenDish }: {
             <div className="relative aspect-[16/10] w-full overflow-hidden rounded-card bg-accent">
               {img && <Img path={img} sizes="(min-width: 672px) 640px, 92vw" max={800} className="absolute inset-0 size-full" />}
               <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent" />
-              <span className="absolute top-3 left-3 rounded-full bg-accent px-3 py-1 text-xs font-bold tracking-wide text-on-accent uppercase">{t.todayBadge}</span>
-              <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-4 text-left text-white">
+              <span className="absolute top-3 start-3 rounded-full bg-accent px-3 py-1 text-xs font-bold tracking-wide text-on-accent uppercase">{t.todayBadge}</span>
+              <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-4 text-start text-white">
                 <div className="min-w-0">
                   <p className="text-xl leading-tight font-extrabold">{tr(s, "title", locale)}</p>
                   {desc && <p className="mt-0.5 line-clamp-2 text-sm text-white/85">{desc}</p>}

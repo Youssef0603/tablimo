@@ -4,12 +4,19 @@ export const site = {
   domain: process.env.NEXT_PUBLIC_SITE_DOMAIN ?? "tablimo.com",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
   defaultLocale: "fr" as const,
-  locales: ["fr", "en"] as const,
+  locales: ["fr", "en", "ar"] as const,
   currency: "FCFA",
   phoneCountryCode: "+225",
 } as const;
 
 export type Locale = (typeof site.locales)[number];
+
+/** Languages of the owner dashboard / sign-in / landing (menus also support English). */
+export const UI_LOCALES = ["fr", "ar"] as const;
+export type UiLocale = (typeof UI_LOCALES)[number];
+export const UI_LOCALE_COOKIE = "tablimo_lang";
+
+export const dirOf = (l: string): "rtl" | "ltr" => (l === "ar" ? "rtl" : "ltr");
 
 /**
  * Top-level paths used by the app itself. A restaurant can never take one of

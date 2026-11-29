@@ -50,14 +50,22 @@ export function useTracker(restaurantId: string, table: string | null) {
   return track;
 }
 
-export function useLocale(defaultLocale: Locale, enabled: boolean): [Locale, (l: Locale) => void] {
-  const [locale, setLocale] = useState<Locale>(defaultLocale);
+/**
+ * Menu language: restaurant default, or the diner's last choice if this menu has it.
+ * Arabic switches the whole page to right-to-left.
+ */
+export function useLocale(defaultLocale: Locale, available: Locale[]): [Locale, (l: Locale) => void] {
+  const [locale, setLocale] = useState<Locale>(available.includes(defaultLocale) ? defaultLocale : "fr");
+  const key = available.join(",");
   useEffect(() => {
-    if (!enabled) return;
-    const saved = safeGet("local", "tablimo:locale");
-    if (saved === "fr" || saved === "en") setLocale(saved);
-  }, [enabled]);
-  useEffect(() => { document.documentElement.lang = locale; }, [locale]);
+    const saved = safeGet("local", "tablimo:locale") as Locale | null;
+    if (saved && available.includes(saved)) setLocale(saved);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
+  useEffect(() => {
+    document.documentElement.lang = locale;
+    document.documentElement.dir = locale === "ar" ? "rtl" : "ltr";
+  }, [locale]);
   const set = useCallback((l: Locale) => { setLocale(l); safeSet("local", "tablimo:locale", l); }, []);
   return [locale, set];
 }

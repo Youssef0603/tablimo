@@ -13,7 +13,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       <div className="min-h-dvh bg-surface-muted">
         <header className="sticky top-0 z-20 border-b border-line bg-ink text-white">
           <div className="mx-auto flex max-w-3xl items-center gap-2 overflow-x-auto px-4 py-2">
-            <Link href="/admin" className="mr-2 min-h-11 shrink-0 content-center font-extrabold">{site.name} · Admin</Link>
+            <Link href="/admin" className="me-2 min-h-11 shrink-0 content-center font-extrabold">{site.name} · Admin</Link>
             <nav aria-label="Administration" className="flex gap-1 text-sm font-semibold">
               <Link href="/admin" className="min-h-11 shrink-0 content-center rounded-md px-3 hover:bg-white/10">Restaurants</Link>
               <Link href="/admin/formules" className="min-h-11 shrink-0 content-center rounded-md px-3 hover:bg-white/10">Formules</Link>

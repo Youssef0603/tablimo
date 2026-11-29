@@ -27,7 +27,7 @@ export function SubscribePanel({ restaurant, menuUrl, plans }: { restaurant: { n
           return (
             <li key={p.id}>
               <button type="button" role="radio" aria-checked={on} onClick={() => setPlanId(p.id)}
-                className={cn("w-full rounded-card p-5 text-left transition-colors", on ? "bg-ink text-canvas" : "bg-surface shadow-card")}>
+                className={cn("w-full rounded-card p-5 text-start transition-colors", on ? "bg-ink text-canvas" : "bg-surface shadow-card")}>
                 <div className="flex items-baseline justify-between gap-3">
                   <span className="text-lg font-extrabold">{p.name}</span>
                   <span className="text-lg font-extrabold tabular-nums">{formatFCFA(p.price)}<span className="text-sm font-medium opacity-70"> /mois</span></span>

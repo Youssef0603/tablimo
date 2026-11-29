@@ -99,7 +99,7 @@ export default async function DashboardHome({ params }: { params: Promise<{ rid:
           <Link key={href} href={href} className="relative flex min-h-24 flex-col justify-between gap-3 rounded-card bg-surface p-4 shadow-card active:scale-[0.98]">
             <span className={`grid size-10 place-items-center rounded-full ${tint}`}><Icon size={20} /></span>
             <span className="text-[15px] leading-tight font-bold">{label}</span>
-            {badge && <span className="absolute top-3 right-3 grid h-6 min-w-6 place-items-center rounded-full bg-ink px-1.5 text-xs font-bold text-canvas">{badge}</span>}
+            {badge && <span className="absolute top-3 end-3 grid h-6 min-w-6 place-items-center rounded-full bg-ink px-1.5 text-xs font-bold text-canvas">{badge}</span>}
           </Link>
         ))}
       </section>

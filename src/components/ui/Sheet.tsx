@@ -8,8 +8,10 @@ import { cn } from "@/lib/cn";
  * Pass `hero` (e.g. a full-bleed photo) to get an immersive header with a floating close button.
  */
 export function Sheet({
-  open, onClose, title, children, footer, className, hero,
+  open, onClose, title, children, footer, className, hero, closeLabel = "Fermer",
 }: {
+  /** Accessible label of the close button, in the page language. */
+  closeLabel?: string;
   open: boolean;
   onClose: () => void;
   title: string;
@@ -35,7 +37,7 @@ export function Sheet({
     <button
       type="button"
       onClick={onClose}
-      aria-label="Fermer"
+      aria-label={closeLabel}
       className={cn(
         "grid size-10 shrink-0 place-items-center rounded-full text-xl",
         hero ? "bg-white/90 text-[#0e0e10] shadow-float backdrop-blur" : "bg-surface-muted text-ink",
@@ -62,7 +64,7 @@ export function Sheet({
           {hero ? (
             <div className="relative">
               {hero}
-              <div className="absolute top-3 right-3">{close}</div>
+              <div className="absolute top-3 end-3">{close}</div>
             </div>
           ) : (
             <header className="sticky top-0 z-10 flex items-center justify-between gap-4 bg-surface-raised px-5 pt-5 pb-3">

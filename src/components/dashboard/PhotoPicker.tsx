@@ -5,6 +5,7 @@ import { Spinner, useToast } from "@/components/ui";
 import { processImage } from "@/lib/image-process";
 import { imageUrl } from "@/lib/images";
 import { supabaseBrowser } from "@/lib/supabase/browser";
+import { useT } from "@/i18n/client";
 import { cn } from "@/lib/cn";
 
 /**
@@ -27,10 +28,11 @@ export function PhotoPicker({
   const [busy, setBusy] = useState(false);
   const [preview, setPreview] = useState<string | null>(null);
   const { toast } = useToast();
+  const t = useT();
 
   async function onFile(file: File | undefined) {
     if (!file) return;
-    if (!file.type.startsWith("image/")) { toast("Choisissez une photo (JPG, PNG, HEIC…).", "danger"); return; }
+    if (!file.type.startsWith("image/")) { toast(t.photo.notImage, "danger"); return; }
     setBusy(true);
     setPreview(URL.createObjectURL(file));
     try {
@@ -45,7 +47,7 @@ export function PhotoPicker({
       }
       await onChange(`${dir}/800.${sizes[0]!.ext}`);
     } catch {
-      toast("Impossible d'envoyer la photo. Vérifiez votre connexion et réessayez.", "danger");
+      toast(t.photo.uploadFailed, "danger");
       setPreview(null);
     } finally {
       setBusy(false);
@@ -60,7 +62,7 @@ export function PhotoPicker({
         type="button"
         onClick={() => input.current?.click()}
         disabled={busy}
-        aria-label={value ? `Changer : ${label}` : `Ajouter : ${label}`}
+        aria-label={value ? t.photo.change(label) : t.photo.add(label)}
         className={cn(
           "relative grid shrink-0 place-items-center overflow-hidden border-2 border-dashed border-line-strong bg-surface-muted text-ink-muted",
           round ? "size-24 rounded-2xl" : "aspect-[4/3] w-36 rounded-md",
@@ -78,11 +80,11 @@ export function PhotoPicker({
       <div className="flex flex-col items-start gap-1">
         <span className="text-sm font-semibold">{label}</span>
         <button type="button" onClick={() => input.current?.click()} disabled={busy} className="min-h-11 text-sm font-semibold text-accent-text">
-          {value ? "Changer la photo" : "Prendre / choisir une photo"}
+          {value ? t.photo.changeBtn : t.photo.takeBtn}
         </button>
         {value && !busy && (
           <button type="button" onClick={() => { setPreview(null); void onChange(null); }} className="min-h-11 text-sm font-semibold text-danger">
-            Retirer
+            {t.photo.remove}
           </button>
         )}
       </div>

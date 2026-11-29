@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useMemo, useState, type CSSProperties } from "react";
 import { EmptyState, ToastProvider, useToast } from "@/components/ui";
+import type { Locale } from "@/config/site";
 import { IconWifiOff } from "@/components/icons";
 import { accentTheme } from "@/lib/color";
 import { zonedParts } from "@/lib/hours";
@@ -35,8 +36,12 @@ export function MenuView({ menu, renderedOn }: { menu: PublicMenu; renderedOn: s
 function Menu({ menu, renderedOn }: { menu: PublicMenu; renderedOn: string }) {
   const r = menu.restaurant;
   const { toast } = useToast();
-  const hasEnglish = useMemo(() => menu.categories.some((c) => c.name_en || c.dishes.some((d) => d.name_en)), [menu]);
-  const [locale, setLocale] = useLocale(r.default_locale, hasEnglish);
+  // A language is offered only if the restaurant translated (part of) its menu into it.
+  const languages = useMemo<Locale[]>(() => {
+    const has = (k: "en" | "ar") => menu.categories.some((c) => c[`name_${k}`] || c.dishes.some((d) => d[`name_${k}`]));
+    return ["fr", ...(has("en") ? ["en" as const] : []), ...(has("ar") ? ["ar" as const] : [])];
+  }, [menu]);
+  const [locale, setLocale] = useLocale(r.default_locale, languages);
   const t = menuStrings[locale];
   const now = useNow();
   const online = useOnline();
@@ -73,7 +78,7 @@ function Menu({ menu, renderedOn }: { menu: PublicMenu; renderedOn: string }) {
     return menu.categories
       .map((c) => ({
         ...c,
-        dishes: c.dishes.filter((d) => normalizeSearch(`${d.name_fr} ${d.name_en ?? ""} ${d.description_fr ?? ""} ${d.description_en ?? ""} ${c.name_fr}`).includes(q)),
+        dishes: c.dishes.filter((d) => normalizeSearch(`${d.name_fr} ${d.name_en ?? ""} ${d.name_ar ?? ""} ${d.description_fr ?? ""} ${d.description_en ?? ""} ${d.description_ar ?? ""} ${c.name_fr} ${c.name_ar ?? ""}`).includes(q)),
       }))
       .filter((c) => c.dishes.length > 0);
   }, [menu, q]);
@@ -128,13 +133,13 @@ function Menu({ menu, renderedOn }: { menu: PublicMenu; renderedOn: string }) {
   const canOrder = Boolean(r.whatsapp);
 
   return (
-    <div className="mx-auto max-w-2xl">
+    <div className="mx-auto max-w-2xl" dir={locale === "ar" ? "rtl" : "ltr"} lang={locale}>
       {!online && (
         <p role="status" className="sticky top-0 z-40 flex items-center justify-center gap-2 bg-ink px-4 py-2 text-sm text-canvas">
           <IconWifiOff size={16} /> {t.offline}
         </p>
       )}
-      <Hero menu={menu} t={t} locale={locale} setLocale={setLocale} hasEnglish={hasEnglish} onShare={share} />
+      <Hero menu={menu} t={t} locale={locale} setLocale={setLocale} languages={languages} onShare={share} />
       <InfoBar menu={menu} t={t} locale={locale} now={now} onHours={() => setHoursOpen(true)} onCall={() => track("call_tap")} onMaps={() => track("maps_tap")} />
 
       {menu.categories.length === 0 ? (

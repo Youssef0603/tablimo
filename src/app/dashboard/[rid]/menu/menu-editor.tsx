@@ -57,7 +57,7 @@ export function MenuEditor({ rid, menu }: { rid: string; menu: EditableCategory[
           onReorder={(ids) => run(() => reorderCategories(rid, ids), { success: "Ordre enregistré" })}
           className="divide-y divide-line overflow-hidden rounded-card bg-surface shadow-card"
           render={(c, handle) => (
-            <div className="flex items-center gap-2 py-1 pr-4 pl-1">{handle}<span className="font-bold">{c.name_fr}</span><span className="ml-auto text-sm text-ink-muted">{c.dishes.length}</span></div>
+            <div className="flex items-center gap-2 py-1 pe-4 ps-1">{handle}<span className="font-bold">{c.name_fr}</span><span className="ms-auto text-sm text-ink-muted">{c.dishes.length}</span></div>
           )}
         />
       ) : (
@@ -66,7 +66,7 @@ export function MenuEditor({ rid, menu }: { rid: string; menu: EditableCategory[
             <div className="mb-2 flex items-center gap-2">
               <h2 id={`cat-${c.id}`} className="flex-1 text-lg font-extrabold">
                 {c.name_fr}
-                {!c.visible && <span className="ml-2 rounded-full bg-surface-muted px-2 py-0.5 align-middle text-xs font-bold text-ink-muted">Masquée</span>}
+                {!c.visible && <span className="ms-2 rounded-full bg-surface-muted px-2 py-0.5 align-middle text-xs font-bold text-ink-muted">Masquée</span>}
               </h2>
               <button type="button" aria-label={`Modifier la catégorie ${c.name_fr}`} onClick={() => setCatSheet({ id: c.id, name_fr: c.name_fr, name_en: c.name_en ?? "", visible: c.visible })}
                 className="grid size-11 place-items-center rounded-full text-ink-muted hover:bg-surface-muted">
@@ -98,7 +98,7 @@ function DishLine({ rid, dish, handle }: { rid: string; dish: EditableDish; hand
   const [available, setAvailable] = useState(dish.available);
   const { run } = useAction();
   return (
-    <div className="flex items-center gap-1 py-1.5 pr-2 pl-0.5">
+    <div className="flex items-center gap-1 py-1.5 pe-2 ps-0.5">
       {handle}
       <Link href={`/dashboard/${rid}/menu/plat/${dish.id}`} className="flex min-h-14 min-w-0 flex-1 items-center gap-3">
         {dish.image_path ? (

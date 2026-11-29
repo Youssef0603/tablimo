@@ -1,9 +1,9 @@
 /** Shape returned by the get_public_menu() database function. */
-export interface PublicVariant { id: string; name_fr: string; name_en: string | null; price_fcfa: number; }
+export interface PublicVariant { id: string; name_fr: string; name_en: string | null; name_ar?: string | null; price_fcfa: number; }
 export interface PublicDish {
   id: string;
-  name_fr: string; name_en: string | null;
-  description_fr: string | null; description_en: string | null;
+  name_fr: string; name_en: string | null; name_ar?: string | null;
+  description_fr: string | null; description_en: string | null; description_ar?: string | null;
   price_fcfa: number | null;
   image_path: string | null;
   tags: string[];
@@ -12,24 +12,24 @@ export interface PublicDish {
 }
 export interface PublicCategory {
   id: string;
-  name_fr: string; name_en: string | null;
-  description_fr: string | null; description_en: string | null;
+  name_fr: string; name_en: string | null; name_ar?: string | null;
+  description_fr: string | null; description_en: string | null; description_ar?: string | null;
   dishes: PublicDish[];
 }
 export interface PublicSpecial {
   id: string; valid_on: string; dish_id: string | null;
-  title_fr: string; title_en: string | null;
-  description_fr: string | null; description_en: string | null;
+  title_fr: string; title_en: string | null; title_ar?: string | null;
+  description_fr: string | null; description_en: string | null; description_ar?: string | null;
   price_fcfa: number | null; image_path: string | null;
 }
 export interface OpeningSlot { weekday: number; opens_at: string; closes_at: string; }
 export interface PublicRestaurant {
   id: string; slug: string; name: string;
-  tagline_fr: string | null; tagline_en: string | null; cuisine: string | null;
+  tagline_fr: string | null; tagline_en: string | null; tagline_ar?: string | null; cuisine: string | null;
   logo_path: string | null; cover_path: string | null; accent_color: string;
   whatsapp: string | null; phone: string | null; address: string | null; city: string;
   maps_url: string | null; latitude: number | null; longitude: number | null;
-  timezone: string; default_locale: "fr" | "en";
+  timezone: string; default_locale: "fr" | "en" | "ar";
   menu_updated_at: string; show_branding: boolean;
   menu_theme: "light" | "dark";
 }

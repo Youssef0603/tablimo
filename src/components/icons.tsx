@@ -14,7 +14,7 @@ export const IconPhone = ({ size, ...p }: P) => <svg {...base(size)} {...p}><pat
 export const IconPin = ({ size, ...p }: P) => <svg {...base(size)} {...p}><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" /><circle cx="12" cy="10" r="3" /></svg>;
 export const IconShare = ({ size, ...p }: P) => <svg {...base(size)} {...p}><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8M16 6l-4-4-4 4M12 2v13" /></svg>;
 export const IconClock = ({ size, ...p }: P) => <svg {...base(size)} {...p}><circle cx="12" cy="12" r="10" /><path d="M12 6v6l4 2" /></svg>;
-export const IconChevronRight = ({ size, ...p }: P) => <svg {...base(size)} {...p}><path d="m9 18 6-6-6-6" /></svg>;
+export const IconChevronRight = ({ size, className, ...p }: P) => <svg {...base(size)} className={`rtl:-scale-x-100 ${className ?? ""}`} {...p}><path d="m9 18 6-6-6-6" /></svg>;
 export const IconWifiOff = ({ size, ...p }: P) => <svg {...base(size)} {...p}><path d="M2 2l20 20M8.5 16.5a5 5 0 0 1 7 0M5 13a10 10 0 0 1 5.2-2.8M19 13a10 10 0 0 0-2.3-1.6M2 8.8a15 15 0 0 1 4.2-2.6M22 8.8a15 15 0 0 0-11.3-3.7M12 20h.01" /></svg>;
 export const IconWhatsApp = ({ size = 20, ...p }: P) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden focusable={false} {...p}>
@@ -33,7 +33,7 @@ export const IconCamera = ({ size, ...p }: P) => <svg {...base(size)} {...p}><pa
 export const IconExternal = ({ size, ...p }: P) => <svg {...base(size)} {...p}><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg>;
 export const IconCopy = ({ size, ...p }: P) => <svg {...base(size)} {...p}><rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" /></svg>;
 export const IconCheck = ({ size, ...p }: P) => <svg {...base(size)} {...p}><path d="M20 6 9 17l-5-5" /></svg>;
-export const IconChevronLeft = ({ size, ...p }: P) => <svg {...base(size)} {...p}><path d="m15 18-6-6 6-6" /></svg>;
+export const IconChevronLeft = ({ size, className, ...p }: P) => <svg {...base(size)} className={`rtl:-scale-x-100 ${className ?? ""}`} {...p}><path d="m15 18-6-6 6-6" /></svg>;
 export const IconQr = ({ size, ...p }: P) => <svg {...base(size)} {...p}><rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" /><rect x="3" y="14" width="7" height="7" rx="1" /><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 17h4v4h-4z" /></svg>;
 export const IconUsers = ({ size, ...p }: P) => <svg {...base(size)} {...p}><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8" /></svg>;
 export const IconUpload = ({ size, ...p }: P) => <svg {...base(size)} {...p}><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12" /></svg>;

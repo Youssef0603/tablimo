@@ -101,7 +101,7 @@ export function QrTools({ rid, restaurant, menuUrl, displayUrl, tables, tableQrE
               <>
                 <ul className="flex flex-wrap gap-2">
                   {tables.map((t) => (
-                    <li key={t.id} className="flex min-h-11 items-center gap-1 rounded-full bg-surface pl-4 font-semibold shadow-card">
+                    <li key={t.id} className="flex min-h-11 items-center gap-1 rounded-full bg-surface ps-4 font-semibold shadow-card">
                       {t.label}
                       {canManageTables ? (
                         <button type="button" aria-label={`Supprimer la table ${t.label}`} onClick={() => run(() => deleteTableCode(rid, t.id), { success: "Table supprimée" })} className="grid size-10 place-items-center rounded-full text-ink-muted"><IconX size={16} /></button>

@@ -16,7 +16,7 @@ export function StatusPill({ menu, now, t, onClick }: { menu: PublicMenu; now: D
     ? t.closesAt(fmt(s.closesAt!))
     : t.opensAt(fmt(s.next!.opensAt), s.next!.dayOffset === 0 ? t.today : s.next!.dayOffset === 1 ? t.tomorrow : t.days[s.next!.weekday]!);
   return (
-    <button type="button" onClick={onClick} className="inline-flex h-9 shrink-0 items-center gap-2 rounded-full bg-surface-muted pr-3.5 pl-3 text-sm whitespace-nowrap" aria-label={`${s.open ? t.openNow : t.closedNow}, ${text}. ${t.seeHours}`}>
+    <button type="button" onClick={onClick} className="inline-flex h-9 shrink-0 items-center gap-2 rounded-full bg-surface-muted pe-3.5 ps-3 text-sm whitespace-nowrap" aria-label={`${s.open ? t.openNow : t.closedNow}, ${text}. ${t.seeHours}`}>
       <span aria-hidden className={cn("size-2 rounded-full", s.open ? "bg-positive" : "bg-negative")} />
       <span className={cn("font-semibold", s.open ? "text-positive" : "text-negative")}>{s.open ? t.openNow : t.closedNow}</span>
       <span className="text-ink-muted">{text}</span>
@@ -25,9 +25,9 @@ export function StatusPill({ menu, now, t, onClick }: { menu: PublicMenu; now: D
 }
 
 export function Hero({
-  menu, t, locale, setLocale, hasEnglish, onShare,
+  menu, t, locale, setLocale, languages, onShare,
 }: {
-  menu: PublicMenu; t: MenuStrings; locale: Locale; setLocale: (l: Locale) => void; hasEnglish: boolean; onShare: () => void;
+  menu: PublicMenu; t: MenuStrings; locale: Locale; setLocale: (l: Locale) => void; languages: Locale[]; onShare: () => void;
 }) {
   const r = menu.restaurant;
   const subtitle = [r.cuisine, r.city].filter(Boolean).join(" · ");
@@ -41,12 +41,13 @@ export function Hero({
       <div aria-hidden className="absolute inset-0 bg-gradient-to-b from-black/35 via-black/0 to-black/80" />
 
       <div className="absolute inset-x-0 top-0 flex items-center justify-end gap-2 p-3 pt-[max(.75rem,env(safe-area-inset-top))]">
-        {hasEnglish && (
-          <div role="group" aria-label={t.language} className="flex h-10 items-center rounded-full bg-black/35 p-1 text-xs font-bold text-white backdrop-blur-md">
-            {(["fr", "en"] as const).map((l) => (
-              <button key={l} type="button" aria-pressed={locale === l} onClick={() => setLocale(l)}
-                className={cn("h-8 min-w-10 rounded-full px-2 uppercase tracking-wide transition-colors", locale === l ? "bg-white text-[#0e0e10]" : "text-white/85")}>
-                {l}
+        {languages.length > 1 && (
+          <div role="group" aria-label={t.language} dir="ltr" className="flex h-10 items-center rounded-full bg-black/35 p-1 text-xs font-bold text-white backdrop-blur-md">
+            {languages.map((l) => (
+              <button key={l} type="button" aria-pressed={locale === l} onClick={() => setLocale(l)} lang={l}
+                aria-label={{ fr: "Français", en: "English", ar: "العربية" }[l]}
+                className={cn("h-8 min-w-10 rounded-full px-2 uppercase transition-colors", l === "ar" ? "text-sm" : "tracking-wide", locale === l ? "bg-white text-[#0e0e10]" : "text-white/85")}>
+                {l === "ar" ? "ع" : l}
               </button>
             ))}
           </div>

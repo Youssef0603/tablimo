@@ -248,3 +248,113 @@ insert into public.subscriptions (restaurant_id, plan_id, status, starts_at, pai
 values
   ('b0000000-0000-4000-8000-000000000001', 'essentiel', 'active', current_date - 12, current_date + 18, 5000, 'wave', 'WAVE-DEMO-0002', 'a0000000-0000-4000-8000-000000000001'),
   ('b0000000-0000-4000-8000-000000000003', 'essentiel', 'active', current_date - 25, current_date + 4, 5000, 'orange_money', 'OM-DEMO-0003', 'a0000000-0000-4000-8000-000000000001');
+
+-- ---------------------------------------------------------------------------
+-- Arabic translations (all three demo menus)
+-- ---------------------------------------------------------------------------
+create function pg_temp.ar(r uuid, fr text, nm text, descr text default null) returns void language sql as $$
+  update public.dishes set name_ar = nm, description_ar = coalesce(descr, description_ar) where restaurant_id = r and name_fr = fr;
+$$;
+create function pg_temp.arc(r uuid, fr text, nm text) returns void language sql as $$
+  update public.categories set name_ar = nm where restaurant_id = r and name_fr = fr;
+$$;
+create function pg_temp.arv(r uuid, fr text, nm text) returns void language sql as $$
+  update public.dish_variants set name_ar = nm where restaurant_id = r and name_fr = fr;
+$$;
+
+do $$
+declare
+  m uuid := 'b0000000-0000-4000-8000-000000000001';
+  l uuid := 'b0000000-0000-4000-8000-000000000002';
+  c uuid := 'b0000000-0000-4000-8000-000000000003';
+begin
+  -- Maquis — Chez Tantie Awa
+  update public.restaurants set tagline_ar = 'الطعم الحقيقي للماكي الإيفواري' where id = m;
+  perform pg_temp.arc(m, 'Grillades', 'مشاوي');
+  perform pg_temp.arc(m, 'Plats ivoiriens', 'أطباق إيفوارية');
+  perform pg_temp.arc(m, 'Accompagnements', 'أطباق جانبية');
+  perform pg_temp.arc(m, 'Boissons', 'مشروبات');
+  perform pg_temp.ar(m, 'Poulet braisé', 'دجاج مشوي', 'دجاج بلدي متبّل ومشوي على الحطب، مع البصل والفلفل الحار.');
+  perform pg_temp.ar(m, 'Poisson thon braisé', 'سمك تونة مشوي', 'تونة كاملة مشوية مع صلصة الطماطم والبصل.');
+  perform pg_temp.ar(m, 'Carpe braisée', 'سمك بلطي مشوي', 'سمك طازج بتتبيلة الزنجبيل والثوم.');
+  perform pg_temp.ar(m, 'Choukouya de mouton', 'شوكويا لحم غنم', 'قطع لحم غنم مشوية مع البصل والفلفل والبهارات.');
+  perform pg_temp.ar(m, 'Brochettes de bœuf', 'أسياخ لحم بقر', '3 أسياخ متبّلة مع بطاطا اليام المقلية.');
+  perform pg_temp.ar(m, 'Garba', 'غاربا', 'أتيكيه مع تونة مقلية وفلفل حار وبصل. الطبق الكلاسيكي في أبيدجان.');
+  perform pg_temp.ar(m, 'Kedjenou de poulet', 'كيدجينو دجاج', 'دجاج مطهو ببطء في قدر فخاري مع الخضار، يُقدَّم مع الأتيكيه.');
+  perform pg_temp.ar(m, 'Attiéké poisson braisé', 'أتيكيه مع سمك مشوي', 'أتيكيه طازج مع سمك اليوم المشوي وصلصة الطماطم.');
+  perform pg_temp.ar(m, 'Sauce graine & riz', 'صلصة النخيل مع أرز', 'صلصة ثمار النخيل مع سمك مدخّن ولحم بقر.');
+  perform pg_temp.ar(m, 'Foutou banane sauce claire', 'فوتو موز مع صلصة خفيفة', 'موز مهروس مع صلصة دجاج خفيفة وباذنجان.');
+  perform pg_temp.ar(m, 'Placali sauce kplala', 'بلاكالي بصلصة كبلالا', 'عجينة الكسافا مع صلصة أوراق الجوت والسلطعون.');
+  perform pg_temp.ar(m, 'Alloco poulet', 'ألوكو مع دجاج', 'موز الجنة المقلي مع فخذ دجاج مشوي.');
+  perform pg_temp.ar(m, 'Attiéké', 'أتيكيه');
+  perform pg_temp.ar(m, 'Alloco', 'ألوكو (موز مقلي)');
+  perform pg_temp.ar(m, 'Frites d''igname', 'بطاطا اليام المقلية');
+  perform pg_temp.ar(m, 'Riz blanc', 'أرز أبيض');
+  perform pg_temp.ar(m, 'Bissap maison', 'بيساب منزلي', 'عصير الكركديه الطازج بالنعناع والزنجبيل.');
+  perform pg_temp.ar(m, 'Gnamakoudji', 'عصير الزنجبيل', 'زنجبيل معصور مع الليمون والأناناس.');
+  perform pg_temp.ar(m, 'Flag', 'بيرة فلاغ', 'بيرة محلية باردة جداً.');
+  perform pg_temp.ar(m, 'Bock', 'بيرة بوك');
+  perform pg_temp.ar(m, 'Coca-Cola', 'كوكا كولا');
+  perform pg_temp.ar(m, 'Eau minérale', 'مياه معدنية');
+  perform pg_temp.arv(m, 'Demi', 'نصف');
+  perform pg_temp.arv(m, 'Entier', 'كامل');
+  perform pg_temp.arv(m, 'Moyenne', 'وسط');
+  perform pg_temp.arv(m, 'Grande', 'كبيرة');
+  perform pg_temp.arv(m, 'Petite', 'صغيرة');
+  perform pg_temp.arv(m, '33 cl', '33 سل');
+  perform pg_temp.arv(m, '65 cl', '65 سل');
+  update public.daily_specials set title_ar = 'وجبة كيدجينو', description_ar = 'كيدجينو دجاج + أتيكيه + بيساب' where restaurant_id = m;
+
+  -- Lebanese — Le Cèdre
+  update public.restaurants set tagline_ar = 'مطبخ لبناني سخي منذ 1998', default_locale = 'fr' where id = l;
+  perform pg_temp.arc(l, 'Mezzés froids', 'مقبلات باردة');
+  perform pg_temp.arc(l, 'Mezzés chauds', 'مقبلات ساخنة');
+  perform pg_temp.arc(l, 'Chawarmas', 'شاورما');
+  perform pg_temp.arc(l, 'Grillades', 'مشاوي');
+  perform pg_temp.arc(l, 'Desserts', 'حلويات');
+  perform pg_temp.arc(l, 'Boissons', 'مشروبات');
+  perform pg_temp.ar(l, 'Houmous', 'حمّص', 'حمّص مطحون بالطحينة والليمون وزيت الزيتون.');
+  perform pg_temp.ar(l, 'Moutabal', 'متبّل', 'باذنجان مدخّن بالطحينة.');
+  perform pg_temp.ar(l, 'Taboulé', 'تبّولة', 'بقدونس، نعناع، طماطم، برغل، ليمون.');
+  perform pg_temp.ar(l, 'Fattouche', 'فتّوش', 'سلطة مقرمشة، خبز محمّص، سمّاق، دبس الرمّان.');
+  perform pg_temp.ar(l, 'Falafels', 'فلافل', '6 قطع مع صلصة الطراطور.');
+  perform pg_temp.ar(l, 'Kebbé', 'كبّة', '4 أقراص برغل محشوة باللحم والصنوبر.');
+  perform pg_temp.ar(l, 'Rakakat', 'رقاقات', 'لفائف مقرمشة بالجبنة.');
+  perform pg_temp.ar(l, 'Chawarma poulet', 'شاورما دجاج', 'دجاج متبّل، ثوم، مخلل، بطاطا مقلية.');
+  perform pg_temp.ar(l, 'Chawarma bœuf', 'شاورما لحمة', 'لحم متبّل، طحينة، طماطم، بصل بالبقدونس.');
+  perform pg_temp.ar(l, 'Chich taouk', 'شيش طاووق', 'أسياخ دجاج بالليمون والثوم، مع أرز أو بطاطا.');
+  perform pg_temp.ar(l, 'Kafta', 'كفتة', 'لحم مفروم بالأعشاب مشوي على الفحم.');
+  perform pg_temp.ar(l, 'Grillade mixte', 'مشاوي مشكّلة', 'شيش طاووق وكفتة ولحم مشوي لأصحاب الشهية.');
+  perform pg_temp.ar(l, 'Baklawa', 'بقلاوة', '4 قطع بقلاوة بالفستق.');
+  perform pg_temp.ar(l, 'Mouhallabié', 'مهلّبية', 'مهلّبية بماء الزهر.');
+  perform pg_temp.ar(l, 'Citronnade à la menthe', 'ليموناضة بالنعناع');
+  perform pg_temp.ar(l, 'Ayran', 'عيران', 'مشروب لبن مالح.');
+  perform pg_temp.ar(l, 'Cocktail de fruits frais', 'كوكتيل فواكه طازجة', 'مانجو، أناناس، فراولة حسب الموسم.');
+  perform pg_temp.arv(l, 'Sandwich', 'سندويش');
+  perform pg_temp.arv(l, 'Assiette', 'صحن');
+  update public.daily_specials set title_ar = 'مشاوي مشكّلة لشخصين', description_ar = 'مشاوي مشكّلة، مقبّلتان من اختيارك، ليموناضتان' where restaurant_id = l;
+
+  -- Café — Café du Plateau
+  update public.restaurants set tagline_ar = 'قهوة ومعجّنات وعصائر طازجة في قلب بلاتو' where id = c;
+  perform pg_temp.arc(c, 'Cafés & thés', 'قهوة وشاي');
+  perform pg_temp.arc(c, 'Petit-déjeuner', 'فطور');
+  perform pg_temp.arc(c, 'Jus frais', 'عصائر طازجة');
+  perform pg_temp.arc(c, 'Pâtisseries', 'حلويات');
+  perform pg_temp.ar(c, 'Expresso', 'إسبريسو', 'قهوة أرابيكا 100%، محمّصة في أبيدجان.');
+  perform pg_temp.ar(c, 'Cappuccino', 'كابتشينو');
+  perform pg_temp.ar(c, 'Café Touba', 'قهوة توبا', 'قهوة متبّلة بفلفل غينيا.');
+  perform pg_temp.ar(c, 'Thé à la menthe', 'شاي بالنعناع');
+  perform pg_temp.ar(c, 'Chocolat chaud', 'شوكولا ساخنة', 'كاكاو إيفواري وحليب كامل الدسم.');
+  perform pg_temp.ar(c, 'Formule petit-déj', 'وجبة الفطور', 'مشروب ساخن، عصير طازج، معجّنات وخبز محمّص.');
+  perform pg_temp.ar(c, 'Croissant', 'كرواسون');
+  perform pg_temp.ar(c, 'Pain au chocolat', 'كرواسون بالشوكولا');
+  perform pg_temp.ar(c, 'Omelette complète', 'أومليت كاملة', 'بيض، جبنة، لحم ديك رومي، خبز محمّص.');
+  perform pg_temp.ar(c, 'Jus de gingembre', 'عصير الزنجبيل');
+  perform pg_temp.ar(c, 'Jus d''ananas', 'عصير أناناس', 'أناناس بونوا معصور في الحال.');
+  perform pg_temp.ar(c, 'Smoothie mangue-passion', 'سموذي مانجو وفاكهة العاطفة');
+  perform pg_temp.ar(c, 'Cake banane', 'كيك الموز');
+  perform pg_temp.ar(c, 'Tarte coco', 'تارت جوز الهند');
+  perform pg_temp.arv(c, 'Normal', 'عادي');
+  perform pg_temp.arv(c, 'Grand', 'كبير');
+  update public.daily_specials set title_ar = 'وجبة الصباح', description_ar = 'حتى الساعة 11: كابتشينو + كرواسون + عصير أناناس' where restaurant_id = c;
+end $$;

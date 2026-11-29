@@ -97,14 +97,14 @@ isOneToOne: false
                   ]
                 },"categories": {
                   Row: {
-                    "created_at": string,"description_en": string | null,"description_fr": string | null,"id": string,"name_en": string | null,"name_fr": string,"position": number,"restaurant_id": string,"updated_at": string,"visible": boolean
+                    "created_at": string,"description_ar": string | null,"description_en": string | null,"description_fr": string | null,"id": string,"name_ar": string | null,"name_en": string | null,"name_fr": string,"position": number,"restaurant_id": string,"updated_at": string,"visible": boolean
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"description_en"?: string | null,"description_fr"?: string | null,"id"?: string,"name_en"?: string | null,"name_fr": string,"position"?: number,"restaurant_id": string,"updated_at"?: string,"visible"?: boolean
+                    "created_at"?: string,"description_ar"?: string | null,"description_en"?: string | null,"description_fr"?: string | null,"id"?: string,"name_ar"?: string | null,"name_en"?: string | null,"name_fr": string,"position"?: number,"restaurant_id": string,"updated_at"?: string,"visible"?: boolean
                   }
                   Update: {
-                    "created_at"?: string,"description_en"?: string | null,"description_fr"?: string | null,"id"?: string,"name_en"?: string | null,"name_fr"?: string,"position"?: number,"restaurant_id"?: string,"updated_at"?: string,"visible"?: boolean
+                    "created_at"?: string,"description_ar"?: string | null,"description_en"?: string | null,"description_fr"?: string | null,"id"?: string,"name_ar"?: string | null,"name_en"?: string | null,"name_fr"?: string,"position"?: number,"restaurant_id"?: string,"updated_at"?: string,"visible"?: boolean
                   }
                   Relationships: [
                     {
@@ -137,14 +137,14 @@ isOneToOne: false
                   ]
                 },"daily_specials": {
                   Row: {
-                    "created_at": string,"description_en": string | null,"description_fr": string | null,"dish_id": string | null,"id": string,"position": number,"price_fcfa": number | null,"restaurant_id": string,"title_en": string | null,"title_fr": string,"valid_on": string
+                    "created_at": string,"description_ar": string | null,"description_en": string | null,"description_fr": string | null,"dish_id": string | null,"id": string,"position": number,"price_fcfa": number | null,"restaurant_id": string,"title_ar": string | null,"title_en": string | null,"title_fr": string,"valid_on": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"description_en"?: string | null,"description_fr"?: string | null,"dish_id"?: string | null,"id"?: string,"position"?: number,"price_fcfa"?: number | null,"restaurant_id": string,"title_en"?: string | null,"title_fr": string,"valid_on": string
+                    "created_at"?: string,"description_ar"?: string | null,"description_en"?: string | null,"description_fr"?: string | null,"dish_id"?: string | null,"id"?: string,"position"?: number,"price_fcfa"?: number | null,"restaurant_id": string,"title_ar"?: string | null,"title_en"?: string | null,"title_fr": string,"valid_on": string
                   }
                   Update: {
-                    "created_at"?: string,"description_en"?: string | null,"description_fr"?: string | null,"dish_id"?: string | null,"id"?: string,"position"?: number,"price_fcfa"?: number | null,"restaurant_id"?: string,"title_en"?: string | null,"title_fr"?: string,"valid_on"?: string
+                    "created_at"?: string,"description_ar"?: string | null,"description_en"?: string | null,"description_fr"?: string | null,"dish_id"?: string | null,"id"?: string,"position"?: number,"price_fcfa"?: number | null,"restaurant_id"?: string,"title_ar"?: string | null,"title_en"?: string | null,"title_fr"?: string,"valid_on"?: string
                   }
                   Relationships: [
                     {
@@ -163,14 +163,14 @@ isOneToOne: false
                   ]
                 },"dish_variants": {
                   Row: {
-                    "created_at": string,"dish_id": string,"id": string,"name_en": string | null,"name_fr": string,"position": number,"price_fcfa": number,"restaurant_id": string
+                    "created_at": string,"dish_id": string,"id": string,"name_ar": string | null,"name_en": string | null,"name_fr": string,"position": number,"price_fcfa": number,"restaurant_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"dish_id": string,"id"?: string,"name_en"?: string | null,"name_fr": string,"position"?: number,"price_fcfa": number,"restaurant_id": string
+                    "created_at"?: string,"dish_id": string,"id"?: string,"name_ar"?: string | null,"name_en"?: string | null,"name_fr": string,"position"?: number,"price_fcfa": number,"restaurant_id": string
                   }
                   Update: {
-                    "created_at"?: string,"dish_id"?: string,"id"?: string,"name_en"?: string | null,"name_fr"?: string,"position"?: number,"price_fcfa"?: number,"restaurant_id"?: string
+                    "created_at"?: string,"dish_id"?: string,"id"?: string,"name_ar"?: string | null,"name_en"?: string | null,"name_fr"?: string,"position"?: number,"price_fcfa"?: number,"restaurant_id"?: string
                   }
                   Relationships: [
                     {
@@ -189,14 +189,14 @@ isOneToOne: false
                   ]
                 },"dishes": {
                   Row: {
-                    "available": boolean,"category_id": string,"created_at": string,"description_en": string | null,"description_fr": string | null,"id": string,"image_path": string | null,"name_en": string | null,"name_fr": string,"position": number,"price_fcfa": number | null,"restaurant_id": string,"tags": (string)[],"updated_at": string,"visible": boolean
+                    "available": boolean,"category_id": string,"created_at": string,"description_ar": string | null,"description_en": string | null,"description_fr": string | null,"id": string,"image_path": string | null,"name_ar": string | null,"name_en": string | null,"name_fr": string,"position": number,"price_fcfa": number | null,"restaurant_id": string,"tags": (string)[],"updated_at": string,"visible": boolean
                   }
                   ComputedFields: never
                   Insert: {
-                    "available"?: boolean,"category_id": string,"created_at"?: string,"description_en"?: string | null,"description_fr"?: string | null,"id"?: string,"image_path"?: string | null,"name_en"?: string | null,"name_fr": string,"position"?: number,"price_fcfa"?: number | null,"restaurant_id": string,"tags"?: (string)[],"updated_at"?: string,"visible"?: boolean
+                    "available"?: boolean,"category_id": string,"created_at"?: string,"description_ar"?: string | null,"description_en"?: string | null,"description_fr"?: string | null,"id"?: string,"image_path"?: string | null,"name_ar"?: string | null,"name_en"?: string | null,"name_fr": string,"position"?: number,"price_fcfa"?: number | null,"restaurant_id": string,"tags"?: (string)[],"updated_at"?: string,"visible"?: boolean
                   }
                   Update: {
-                    "available"?: boolean,"category_id"?: string,"created_at"?: string,"description_en"?: string | null,"description_fr"?: string | null,"id"?: string,"image_path"?: string | null,"name_en"?: string | null,"name_fr"?: string,"position"?: number,"price_fcfa"?: number | null,"restaurant_id"?: string,"tags"?: (string)[],"updated_at"?: string,"visible"?: boolean
+                    "available"?: boolean,"category_id"?: string,"created_at"?: string,"description_ar"?: string | null,"description_en"?: string | null,"description_fr"?: string | null,"id"?: string,"image_path"?: string | null,"name_ar"?: string | null,"name_en"?: string | null,"name_fr"?: string,"position"?: number,"price_fcfa"?: number | null,"restaurant_id"?: string,"tags"?: (string)[],"updated_at"?: string,"visible"?: boolean
                   }
                   Relationships: [
                     {
@@ -343,14 +343,14 @@ isOneToOne: false
                   ]
                 },"restaurants": {
                   Row: {
-                    "accent_color": string,"address": string | null,"city": string,"cover_path": string | null,"created_at": string,"created_by": string | null,"cuisine": string | null,"default_locale": string,"id": string,"latitude": number | null,"logo_path": string | null,"longitude": number | null,"maps_url": string | null,"menu_theme": string,"menu_updated_at": string,"name": string,"phone": string | null,"plan_id": string,"published": boolean,"slug": string,"status": Database["public"]['Enums']["restaurant_status"],"tagline_en": string | null,"tagline_fr": string | null,"timezone": string,"updated_at": string,"whatsapp": string | null
+                    "accent_color": string,"address": string | null,"city": string,"cover_path": string | null,"created_at": string,"created_by": string | null,"cuisine": string | null,"default_locale": string,"id": string,"latitude": number | null,"logo_path": string | null,"longitude": number | null,"maps_url": string | null,"menu_theme": string,"menu_updated_at": string,"name": string,"phone": string | null,"plan_id": string,"published": boolean,"slug": string,"status": Database["public"]['Enums']["restaurant_status"],"tagline_ar": string | null,"tagline_en": string | null,"tagline_fr": string | null,"timezone": string,"updated_at": string,"whatsapp": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "accent_color"?: string,"address"?: string | null,"city"?: string,"cover_path"?: string | null,"created_at"?: string,"created_by"?: string | null,"cuisine"?: string | null,"default_locale"?: string,"id"?: string,"latitude"?: number | null,"logo_path"?: string | null,"longitude"?: number | null,"maps_url"?: string | null,"menu_theme"?: string,"menu_updated_at"?: string,"name": string,"phone"?: string | null,"plan_id"?: string,"published"?: boolean,"slug": string,"status"?: Database["public"]['Enums']["restaurant_status"],"tagline_en"?: string | null,"tagline_fr"?: string | null,"timezone"?: string,"updated_at"?: string,"whatsapp"?: string | null
+                    "accent_color"?: string,"address"?: string | null,"city"?: string,"cover_path"?: string | null,"created_at"?: string,"created_by"?: string | null,"cuisine"?: string | null,"default_locale"?: string,"id"?: string,"latitude"?: number | null,"logo_path"?: string | null,"longitude"?: number | null,"maps_url"?: string | null,"menu_theme"?: string,"menu_updated_at"?: string,"name": string,"phone"?: string | null,"plan_id"?: string,"published"?: boolean,"slug": string,"status"?: Database["public"]['Enums']["restaurant_status"],"tagline_ar"?: string | null,"tagline_en"?: string | null,"tagline_fr"?: string | null,"timezone"?: string,"updated_at"?: string,"whatsapp"?: string | null
                   }
                   Update: {
-                    "accent_color"?: string,"address"?: string | null,"city"?: string,"cover_path"?: string | null,"created_at"?: string,"created_by"?: string | null,"cuisine"?: string | null,"default_locale"?: string,"id"?: string,"latitude"?: number | null,"logo_path"?: string | null,"longitude"?: number | null,"maps_url"?: string | null,"menu_theme"?: string,"menu_updated_at"?: string,"name"?: string,"phone"?: string | null,"plan_id"?: string,"published"?: boolean,"slug"?: string,"status"?: Database["public"]['Enums']["restaurant_status"],"tagline_en"?: string | null,"tagline_fr"?: string | null,"timezone"?: string,"updated_at"?: string,"whatsapp"?: string | null
+                    "accent_color"?: string,"address"?: string | null,"city"?: string,"cover_path"?: string | null,"created_at"?: string,"created_by"?: string | null,"cuisine"?: string | null,"default_locale"?: string,"id"?: string,"latitude"?: number | null,"logo_path"?: string | null,"longitude"?: number | null,"maps_url"?: string | null,"menu_theme"?: string,"menu_updated_at"?: string,"name"?: string,"phone"?: string | null,"plan_id"?: string,"published"?: boolean,"slug"?: string,"status"?: Database["public"]['Enums']["restaurant_status"],"tagline_ar"?: string | null,"tagline_en"?: string | null,"tagline_fr"?: string | null,"timezone"?: string,"updated_at"?: string,"whatsapp"?: string | null
                   }
                   Relationships: [
                     {
@@ -450,6 +450,7 @@ isOneToOne: false
 "published": boolean,
 "slug": string,
 "status": Database["public"]['Enums']["restaurant_status"],
+"tagline_ar": string | null,
 "tagline_en": string | null,
 "tagline_fr": string | null,
 "timezone": string,

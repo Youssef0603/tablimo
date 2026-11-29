@@ -1,6 +1,7 @@
 "use client";
 import { useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { IconGrip } from "@/components/icons";
+import { useT } from "@/i18n/client";
 import { cn } from "@/lib/cn";
 
 /**
@@ -16,6 +17,7 @@ export function SortableList<T extends { id: string }>({
   label: (item: T) => string;
   className?: string;
 }) {
+  const t = useT();
   const [order, setOrder] = useState<string[] | null>(null);
   const [dragging, setDragging] = useState<string | null>(null);
   const rects = useRef<{ id: string; mid: number }[]>([]);
@@ -70,7 +72,7 @@ export function SortableList<T extends { id: string }>({
           <button
             type="button"
             data-grip
-            aria-label={`Déplacer ${label(item)} (flèches haut/bas)`}
+            aria-label={t.move(label(item))}
             onPointerDown={(e) => start(e, id)}
             onPointerMove={move}
             onPointerUp={end}

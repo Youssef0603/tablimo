@@ -45,7 +45,7 @@ export default async function Home() {
       </header>
 
       <section className="relative mx-auto grid max-w-5xl gap-10 px-5 pt-6 pb-16 md:grid-cols-2 md:items-center md:pt-16">
-        <div aria-hidden className="absolute -top-40 -right-40 -z-10 size-[520px] rounded-full bg-[radial-gradient(circle,#ffd9c7_0%,transparent_65%)] opacity-80" />
+        <div aria-hidden className="absolute -top-40 -end-40 -z-10 size-[520px] rounded-full bg-[radial-gradient(circle,#ffd9c7_0%,transparent_65%)] opacity-80" />
         <div className="flex flex-col gap-6">
           <span className="w-fit rounded-full bg-surface-muted px-3 py-1 text-sm font-semibold">🇨🇮 Fait pour Abidjan</span>
           <h1 className="text-[42px] leading-[1.02] font-black tracking-[-0.035em] text-balance md:text-6xl">
@@ -62,7 +62,7 @@ export default async function Home() {
           <div className="overflow-hidden rounded-[44px] border-[10px] border-[#0e0e10] bg-[#0e0e10] shadow-[0_40px_80px_-20px_rgb(0_0_0/0.35)]">
             <Image src="/landing/menu-preview.webp" alt="Aperçu d'un menu Tablimo sur téléphone" width={720} height={1560} priority className="h-auto w-full" />
           </div>
-          <div className="absolute -bottom-5 -left-8 flex items-center gap-2 rounded-full bg-surface px-4 py-3 shadow-raised">
+          <div className="absolute -bottom-5 -start-8 flex items-center gap-2 rounded-full bg-surface px-4 py-3 shadow-raised">
             <span className="grid size-8 place-items-center rounded-full bg-[#e3f6ea] text-[#13803f]"><IconWhatsApp size={18} /></span>
             <span className="text-sm font-bold">Nouvelle commande</span>
           </div>

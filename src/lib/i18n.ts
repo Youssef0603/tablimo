@@ -40,12 +40,33 @@ const en: typeof fr = {
   days: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
 };
 
-export const menuStrings = { fr, en } satisfies Record<Locale, typeof fr>;
+const ar: typeof fr = {
+  openNow: "مفتوح", closedNow: "مغلق", closesAt: (t) => `حتى ${t}`,
+  opensAt: (t, day) => `يفتح ${day} الساعة ${t}`, today: "اليوم", tomorrow: "غداً",
+  call: "اتصال", directions: "الاتجاهات", share: "مشاركة", linkCopied: "تم نسخ الرابط",
+  search: "ابحث عن طبق", searchClose: "إغلاق البحث", noResults: (q) => `لا توجد أطباق لـ «${q}»`,
+  noResultsHint: "جرّب كلمة أخرى.", specials: "طبق اليوم", soldOut: "نفد اليوم",
+  from: "ابتداءً من", add: "إضافة", addToSelection: "أضف إلى اختياري", orderWhatsapp: "اطلب عبر واتساب",
+  mySelection: "اختياري", items: (n) => (n === 1 ? "طبق واحد" : n === 2 ? "طبقان" : `${n} أطباق`), total: "المجموع التقديري",
+  emptySelection: "اختيارك فارغ.", remove: "حذف", quantity: "الكمية", decrease: "إنقاص", increase: "زيادة",
+  selectionHint: "يُرسَل طلبك إلى المطعم عبر واتساب. الدفع في المطعم.",
+  hours: "أوقات العمل", closed: "مغلق", branches: "فروعنا",
+  popular: "الأكثر طلباً", todayBadge: "اليوم", viewSelection: "عرض اختياري",
+  choose: "اختر", required: "إلزامي", addPrice: (p) => `أضف · ${p}`, inSelection: (n) => `${n} في اختيارك`,
+  address: "العنوان", seeHours: "عرض أوقات العمل", whatsapp: "واتساب", quickAdd: (name) => `أضف ${name}`,
+  poweredBy: "قائمة من", createYours: "أنشئ قائمتك",
+  categories: "الأقسام", close: "إغلاق", language: "اللغة", added: "أُضيف إلى اختيارك",
+  emptyMenu: "القائمة قريباً", emptyMenuHint: "يقوم المطعم بإعداد قائمته. عد لاحقاً!",
+  offline: "أنت غير متصل. قد لا تكون القائمة محدّثة.",
+  days: ["الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت", "الأحد"],
+};
+
+export const menuStrings = { fr, en, ar } satisfies Record<Locale, typeof fr>;
 export type MenuStrings = typeof fr;
 
-/** Pick the translated field, falling back to French. */
+/** Pick the translated field (`name_en`, `name_ar`…), falling back to French. */
 export function tr<T extends object>(obj: T, field: string, locale: Locale): string {
   const o = obj as Record<string, unknown>;
-  const v = locale === "en" ? (o[`${field}_en`] as string | null | undefined) : null;
+  const v = locale !== "fr" ? (o[`${field}_${locale}`] as string | null | undefined) : null;
   return (v && v.trim()) || ((o[`${field}_fr`] as string | null | undefined) ?? "");
 }

@@ -22,6 +22,7 @@ export function DishSheet({
       open={dish !== null}
       onClose={onClose}
       title={dish ? tr(dish, "name", locale) : ""}
+      closeLabel={t.close}
       hero={dish?.image_path ? (
         <Img path={dish.image_path} sizes="(min-width: 640px) 512px, 100vw" max={800} alt={tr(dish, "name", locale)}
           className={cn("aspect-[4/3] w-full", !dish.available && "grayscale")} />

@@ -35,7 +35,7 @@ export function DishRow({ dish, locale, t, qty, canOrder, onOpen, onQuickAdd }: 
       {dish.image_path ? (
         <div className="pointer-events-none relative size-28 shrink-0">
           <Img path={dish.image_path} sizes="112px" max={400} className={cn("size-28 rounded-card", !dish.available && "opacity-50 grayscale")} />
-          {showAdd && <AddButton qty={qty} label={t.quickAdd(name)} onClick={onQuickAdd} className="pointer-events-auto absolute -right-1.5 -bottom-1.5" />}
+          {showAdd && <AddButton qty={qty} label={t.quickAdd(name)} onClick={onQuickAdd} className="pointer-events-auto absolute -end-1.5 -bottom-1.5" />}
         </div>
       ) : (
         showAdd && <AddButton qty={qty} label={t.quickAdd(name)} onClick={onQuickAdd} flat className="relative self-center" />

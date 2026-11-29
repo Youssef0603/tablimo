@@ -39,3 +39,13 @@ describe("misc helpers", () => {
     expect(tr({ name_fr: "Garba", name_en: "Garba EN" }, "name", "en")).toBe("Garba EN");
   });
 });
+
+describe("Arabic", () => {
+  it("translation picks Arabic and falls back to French", () => {
+    expect(tr({ name_fr: "Houmous", name_ar: "حمّص" }, "name", "ar")).toBe("حمّص");
+    expect(tr({ name_fr: "Houmous", name_ar: null }, "name", "ar")).toBe("Houmous");
+  });
+  it("search ignores Arabic diacritics (tashkeel)", () => {
+    expect(normalizeSearch("حمّص")).toBe(normalizeSearch("حمص"));
+  });
+});

@@ -21,8 +21,8 @@ export function BranchesEditor({ rid, branches, max }: { rid: string; branches: 
       <Card className="divide-y divide-line">
         {branches.map((b) => (
           <button key={b.id} type="button" onClick={() => setEdit({ id: b.id, name: b.name, address: b.address ?? "", phone: b.phone ? formatCIPhone(b.phone) : "", is_main: b.is_main })}
-            className="flex min-h-16 w-full flex-col items-start justify-center px-4 py-2 text-left">
-            <span className="font-semibold">{b.name}{b.is_main && <span className="ml-2 rounded-full bg-surface-muted px-2 py-0.5 text-xs text-ink-muted">Principal</span>}</span>
+            className="flex min-h-16 w-full flex-col items-start justify-center px-4 py-2 text-start">
+            <span className="font-semibold">{b.name}{b.is_main && <span className="ms-2 rounded-full bg-surface-muted px-2 py-0.5 text-xs text-ink-muted">Principal</span>}</span>
             <span className="text-sm text-ink-muted">{b.address ?? "Adresse non renseignée"}</span>
           </button>
         ))}

@@ -33,7 +33,7 @@ export function Toggle({
           aria-hidden
           className={cn(
             "inline-block size-6 rounded-full bg-white shadow-card transition-transform duration-150",
-            checked ? "translate-x-7" : "translate-x-1",
+            checked ? "translate-x-7 rtl:-translate-x-7" : "translate-x-1 rtl:-translate-x-1",
           )}
         />
       </button>

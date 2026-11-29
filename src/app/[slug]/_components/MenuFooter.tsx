@@ -23,7 +23,7 @@ function Schedule({ menu, t, todayWeekday }: { menu: PublicMenu; t: MenuStrings;
 
 export function HoursSheet({ open, onClose, menu, t, todayWeekday }: { open: boolean; onClose: () => void; menu: PublicMenu; t: MenuStrings; todayWeekday: number | null }) {
   return (
-    <Sheet open={open} onClose={onClose} title={t.hours}>
+    <Sheet open={open} onClose={onClose} title={t.hours} closeLabel={t.close}>
       <Schedule menu={menu} t={t} todayWeekday={todayWeekday} />
     </Sheet>
   );

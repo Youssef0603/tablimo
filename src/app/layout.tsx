@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
+import { Inter, Noto_Sans_Arabic } from "next/font/google";
 import { ClientMonitoring } from "@/components/app/ClientMonitoring";
 import { site } from "@/config/site";
 import "./globals.css";
@@ -8,6 +8,14 @@ const inter = Inter({
   variable: "--font-inter",
   subsets: ["latin"], // covers French (é, è, ç, œ…); latin-ext would add ~80 KB
   display: "swap",
+});
+
+// Arabic glyphs: downloaded only when Arabic text is on the page (unicode-range), never preloaded.
+const arabic = Noto_Sans_Arabic({
+  variable: "--font-arabic",
+  subsets: ["arabic"],
+  display: "swap",
+  preload: false,
 });
 
 export const metadata: Metadata = {
@@ -26,7 +34,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="fr" className={inter.variable}>
+    <html lang="fr" className={`${inter.variable} ${arabic.variable}`}>
       <body className="min-h-dvh antialiased">
         {children}
         <ClientMonitoring />
