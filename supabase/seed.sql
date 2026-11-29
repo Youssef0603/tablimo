@@ -223,7 +223,25 @@ end $$;
 
 -- A little demo traffic for the stats screens.
 insert into public.daily_counters (restaurant_id, day, metric, count)
-select r.id, d::date, m.metric, (30 + floor(random() * 120))::int
+select r.id, d::date, m.metric, (m.lo + floor(random() * m.spread))::int
 from public.restaurants r
 cross join generate_series(current_date - 13, current_date, interval '1 day') d
-cross join (values ('menu_view'::public.counter_metric), ('whatsapp_tap'::public.counter_metric)) m(metric);
+cross join (values ('menu_view'::public.counter_metric, 40, 120), ('whatsapp_tap'::public.counter_metric, 3, 15)) m(metric, lo, spread);
+
+insert into public.daily_counters (restaurant_id, day, metric, dish_id, count)
+select d.restaurant_id, g::date, 'dish_view', d.id, (2 + floor(random() * 25))::int
+from public.dishes d
+cross join generate_series(current_date - 13, current_date, interval '1 day') g
+where random() < 0.6;
+
+insert into public.daily_counters (restaurant_id, day, metric, table_label, count)
+select 'b0000000-0000-4000-8000-000000000002', g::date, 'menu_view', t.label, (3 + floor(random() * 20))::int
+from public.table_codes t
+cross join generate_series(current_date - 13, current_date, interval '1 day') g
+where t.restaurant_id = 'b0000000-0000-4000-8000-000000000002';
+
+insert into public.daily_counters (restaurant_id, day, metric, count)
+select r.id, g::date, m.metric, (1 + floor(random() * 8))::int
+from public.restaurants r
+cross join generate_series(current_date - 13, current_date, interval '1 day') g
+cross join (values ('share'::public.counter_metric), ('call_tap'::public.counter_metric), ('maps_tap'::public.counter_metric)) m(metric);

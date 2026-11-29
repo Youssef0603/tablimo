@@ -124,3 +124,20 @@ test("free plan sees table QR codes as a Pro feature", async ({ page }) => {
   await page.goto("/dashboard/b0000000-0000-4000-8000-000000000003/qr");
   await expect(page.getByText("Disponible avec la formule Pro.")).toBeVisible();
 });
+
+test("stats: KPIs, chart, top dishes, tables; free plan limited to 7 days", async ({ page }) => {
+  await loginWithEmail(page, "karim@tablimo.test", "/dashboard");
+  await page.goto("/dashboard/b0000000-0000-4000-8000-000000000002/stats?periode=30");
+  await expect(page.getByText("Vues du menu")).toBeVisible();
+  await expect(page.getByRole("img", { name: /Vues par jour/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Plats les plus consultés" })).toBeVisible();
+  await expect(page.getByText("Table TERRASSE")).toBeVisible();
+  await page.screenshot({ path: "test-results/screens/dash-stats.png", fullPage: true });
+});
+
+test("stats: free plan cannot pick 30 days", async ({ page }) => {
+  await loginWithEmail(page, "marie@tablimo.test", "/dashboard");
+  await page.goto("/dashboard/b0000000-0000-4000-8000-000000000003/stats?periode=30");
+  await expect(page.getByRole("link", { name: "7 jours" })).toHaveAttribute("aria-current", "page");
+  await expect(page.getByText("30 j · Pro")).toBeVisible();
+});
