@@ -122,3 +122,31 @@ describe("menu change tracking (cache key)", () => {
     expect(new Date(after).getTime()).toBeGreaterThan(new Date(before).getTime());
   });
 });
+
+describe("admin functions", () => {
+  it("only platform admins can list restaurants or write the audit log", async () => {
+    const { error } = await owner.rpc("admin_list_restaurants", {});
+    expect(error?.code).toBe("42501");
+    const { error: e2 } = await owner.rpc("log_admin_action", { p_restaurant: r.restaurant.id, p_action: "x" });
+    expect(e2?.code).toBe("42501");
+    const { data } = await admin.rpc("admin_list_restaurants", { p_query: "Roles" });
+    expect(data!.some((x) => x.id === r.restaurant.id)).toBe(true);
+  });
+
+  it("expired subscriptions fall back to the free plan (and are audited)", async () => {
+    await service().from("restaurants").update({ plan_id: "pro" }).eq("id", r.restaurant.id).throwOnError();
+    await service().from("subscriptions").update({ status: "expired" }).eq("restaurant_id", r.restaurant.id).throwOnError();
+    await service().from("subscriptions").insert({ restaurant_id: r.restaurant.id, plan_id: "pro", status: "active", paid_until: "2020-01-01" }).throwOnError();
+    const { data: n } = await service().rpc("expire_subscriptions");
+    expect(n).toBeGreaterThanOrEqual(1);
+    const { data } = await service().from("restaurants").select("plan_id").eq("id", r.restaurant.id).single();
+    expect(data!.plan_id).toBe("free");
+    const { data: log } = await service().from("audit_log").select("action").eq("restaurant_id", r.restaurant.id).eq("action", "subscription.expired");
+    expect(log!.length).toBeGreaterThan(0);
+  });
+
+  it("owners cannot run the expiry job", async () => {
+    const { error } = await owner.rpc("expire_subscriptions");
+    expect(error).not.toBeNull();
+  });
+});

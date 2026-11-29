@@ -1,0 +1,55 @@
+import { expect, test } from "@playwright/test";
+import { loginWithEmail } from "./helpers";
+
+test.describe.configure({ mode: "serial" });
+
+test("non-admins get a 404 on /admin", async ({ page }) => {
+  await loginWithEmail(page, "awa@tablimo.test", "/dashboard");
+  const res = await page.goto("/admin");
+  expect(res?.status()).toBe(404);
+});
+
+test("admin: create on behalf, record payment, support mode (audited), suspend", async ({ page, browser }) => {
+  test.setTimeout(90_000);
+  const stamp = Date.now().toString(36);
+  await loginWithEmail(page, "admin@tablimo.test", "/admin");
+  await expect(page.getByRole("heading", { name: /Restaurants/ })).toBeVisible();
+  await expect(page.getByText("Chez Tantie Awa")).toBeVisible();
+  await page.screenshot({ path: "test-results/screens/admin-list.png", fullPage: true });
+
+  await page.getByRole("link", { name: "Créer" }).click();
+  await page.getByLabel("Nom du restaurant").fill(`Garbadrome ${stamp}`);
+  await page.getByLabel("E-mail").fill(`owner-${stamp}@test.tablimo.dev`);
+  await page.getByRole("button", { name: "Créer le restaurant" }).click();
+  await expect(page.getByRole("heading", { name: `Garbadrome ${stamp}` })).toBeVisible();
+  await expect(page.getByText(`owner-${stamp}@test.tablimo.dev`)).toBeVisible();
+
+  // Manual payment -> Pro, paid until +1 month
+  await page.getByRole("button", { name: "Enregistrer le paiement" }).click();
+  await expect(page.getByText("Paiement enregistré")).toBeVisible();
+  await expect(page.getByText("subscription.payment_recorded")).toBeVisible();
+  await page.screenshot({ path: "test-results/screens/admin-restaurant.png", fullPage: true });
+
+  // Support mode
+  await page.getByRole("button", { name: /Ouvrir le tableau de bord/ }).click();
+  await expect(page.getByText(/Mode support/)).toBeVisible();
+  await page.goto("/admin/journal");
+  await expect(page.getByText("support.impersonate").first()).toBeVisible();
+
+  // Suspend Le Cèdre -> public menu goes 404, then reactivate
+  await page.goto("/admin?q=cedre");
+  await page.getByRole("link", { name: /Le Cèdre/ }).click();
+  await page.getByRole("switch", { name: "Restaurant actif" }).click();
+  await expect(page.getByText("Suspendu", { exact: true }).first()).toBeVisible();
+  const diner = await (await browser.newContext()).newPage();
+  expect((await diner.goto("/le-cedre"))?.status()).toBe(404);
+  await page.getByRole("switch", { name: "Restaurant actif" }).click();
+  await expect(page.getByText("Réactivé")).toBeVisible();
+  expect((await diner.goto("/le-cedre"))?.status()).toBe(200);
+});
+
+test("admin: plans are editable data", async ({ page }) => {
+  await loginWithEmail(page, "admin@tablimo.test", "/admin/formules");
+  await expect(page.getByRole("heading", { name: "Formules" })).toBeVisible();
+  await expect(page.getByLabel("Nom affiché").first()).toHaveValue("Gratuit");
+});

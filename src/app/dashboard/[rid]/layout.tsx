@@ -5,7 +5,9 @@ import { getRestaurantContext } from "@/server/services/restaurant-context";
 
 export default async function RestaurantDashboardLayout({ children, params }: { children: React.ReactNode; params: Promise<{ rid: string }> }) {
   const { rid } = await params;
-  const { restaurant, supportMode, memberships } = await getRestaurantContext(rid);
+  const { restaurant, supportMode, memberships, supabase } = await getRestaurantContext(rid);
+  // Every page an admin opens in someone else's dashboard is audited.
+  if (supportMode) await supabase.rpc("log_admin_action", { p_restaurant: rid, p_action: "support.page_view" });
   return (
     <div className="min-h-dvh pb-24">
       {supportMode && (

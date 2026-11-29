@@ -419,7 +419,12 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "create_restaurant":
+            "admin_list_restaurants":
+{ Args: { "p_filter"?: string,"p_query"?: string }; Returns: {
+              "created_at": string,"dishes": number,"id": string,"menu_updated_at": string,"name": string,"owner_email": string,"owner_phone": string,"paid_until": string,"plan_id": string,"plan_name": string,"published": boolean,"slug": string,"status": Database["public"]['Enums']["restaurant_status"],"views_7d": number
+            }[]
+                           },
+"create_restaurant":
 { Args: { "p_name": string,"p_slug": string }; Returns: {
               "accent_color": string,
 "address": string | null,
@@ -456,6 +461,9 @@ isOneToOne: false
 "duplicate_dish":
 { Args: { "p_dish": string }; Returns: string
                            },
+"expire_subscriptions":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
 "get_public_menu":
 { Args: { "p_slug": string }; Returns: Json
                            },
@@ -475,6 +483,9 @@ isOneToOne: false
 { Args: Record<PropertyKey, never>; Returns: {
               "menu_updated_at": string,"slug": string
             }[]
+                           },
+"log_admin_action":
+{ Args: { "p_action": string,"p_details"?: Json,"p_restaurant": string }; Returns: undefined
                            },
 "plan_limit":
 { Args: { "key": string,"rid": string }; Returns: number
