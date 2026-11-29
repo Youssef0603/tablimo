@@ -1,0 +1,115 @@
+"use client";
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { Locale } from "@/config/site";
+
+type Metric = "menu_view" | "dish_view" | "whatsapp_tap" | "share" | "call_tap" | "maps_tap";
+
+function safeGet(store: "local" | "session", key: string): string | null {
+  try { return (store === "local" ? localStorage : sessionStorage).getItem(key); } catch { return null; }
+}
+function safeSet(store: "local" | "session", key: string, value: string) {
+  try { (store === "local" ? localStorage : sessionStorage).setItem(key, value); } catch {}
+}
+
+/** Table label from ?t=12, remembered for the session. */
+export function useTableLabel(restaurantId: string): string | null {
+  const [table, setTable] = useState<string | null>(null);
+  useEffect(() => {
+    const key = `tablimo:t:${restaurantId}`;
+    const fromUrl = new URLSearchParams(window.location.search).get("t");
+    const valid = fromUrl && /^[A-Za-z0-9_-]{1,24}$/.test(fromUrl) ? fromUrl : null;
+    if (valid) safeSet("session", key, valid);
+    setTable(valid ?? safeGet("session", key));
+  }, [restaurantId]);
+  return table;
+}
+
+/** Lightweight analytics via sendBeacon; menu views counted once per session. */
+export function useTracker(restaurantId: string, table: string | null) {
+  const tableRef = useRef(table);
+  tableRef.current = table;
+  const track = useCallback((m: Metric, dishId?: string) => {
+    const payload = JSON.stringify({ r: restaurantId, m, d: dishId, t: tableRef.current ?? undefined });
+    try {
+      if (!navigator.sendBeacon?.("/api/track", new Blob([payload], { type: "application/json" }))) {
+        void fetch("/api/track", { method: "POST", body: payload, keepalive: true });
+      }
+    } catch {}
+  }, [restaurantId]);
+
+  useEffect(() => {
+    // Wait for the table label (if any) before counting the view.
+    const id = setTimeout(() => {
+      const key = `tablimo:viewed:${restaurantId}`;
+      if (safeGet("session", key)) return;
+      safeSet("session", key, "1");
+      track("menu_view");
+    }, 300);
+    return () => clearTimeout(id);
+  }, [restaurantId, track]);
+  return track;
+}
+
+export function useLocale(defaultLocale: Locale, enabled: boolean): [Locale, (l: Locale) => void] {
+  const [locale, setLocale] = useState<Locale>(defaultLocale);
+  useEffect(() => {
+    if (!enabled) return;
+    const saved = safeGet("local", "tablimo:locale");
+    if (saved === "fr" || saved === "en") setLocale(saved);
+  }, [enabled]);
+  useEffect(() => { document.documentElement.lang = locale; }, [locale]);
+  const set = useCallback((l: Locale) => { setLocale(l); safeSet("local", "tablimo:locale", l); }, []);
+  return [locale, set];
+}
+
+export function useNow(intervalMs = 60_000): Date | null {
+  const [now, setNow] = useState<Date | null>(null);
+  useEffect(() => {
+    setNow(new Date());
+    const id = setInterval(() => setNow(new Date()), intervalMs);
+    return () => clearInterval(id);
+  }, [intervalMs]);
+  return now;
+}
+
+export function useOnline(): boolean {
+  const [online, setOnline] = useState(true);
+  useEffect(() => {
+    const update = () => setOnline(navigator.onLine);
+    update();
+    window.addEventListener("online", update);
+    window.addEventListener("offline", update);
+    return () => { window.removeEventListener("online", update); window.removeEventListener("offline", update); };
+  }, []);
+  return online;
+}
+
+export interface SelectionItem { key: string; dishId: string; variantId: string | null; qty: number; }
+
+/** "Ma sélection" — kept per restaurant in localStorage so a reload doesn't lose it. */
+export function useSelection(restaurantId: string) {
+  const storageKey = `tablimo:sel:${restaurantId}`;
+  const [items, setItems] = useState<SelectionItem[]>([]);
+  const loaded = useRef(false);
+  useEffect(() => {
+    try {
+      const raw = safeGet("local", storageKey);
+      if (raw) setItems(JSON.parse(raw) as SelectionItem[]);
+    } catch {}
+    loaded.current = true;
+  }, [storageKey]);
+  useEffect(() => { if (loaded.current) safeSet("local", storageKey, JSON.stringify(items)); }, [items, storageKey]);
+
+  const add = useCallback((dishId: string, variantId: string | null, qty: number) => {
+    const key = `${dishId}:${variantId ?? ""}`;
+    setItems((xs) => {
+      const found = xs.find((x) => x.key === key);
+      return found ? xs.map((x) => (x.key === key ? { ...x, qty: Math.min(99, x.qty + qty) } : x)) : [...xs, { key, dishId, variantId, qty }];
+    });
+  }, []);
+  const setQty = useCallback((key: string, qty: number) => {
+    setItems((xs) => (qty <= 0 ? xs.filter((x) => x.key !== key) : xs.map((x) => (x.key === key ? { ...x, qty: Math.min(99, qty) } : x))));
+  }, []);
+  const clear = useCallback(() => setItems([]), []);
+  return { items, add, setQty, clear };
+}
