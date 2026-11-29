@@ -4,6 +4,9 @@ const PORT = 3100;
 export default defineConfig({
   testDir: "tests/e2e",
   outputDir: "test-results",
+  // Tests share one seeded database and one Mailpit inbox: run serially for determinism.
+  workers: 1,
+  retries: process.env.CI ? 1 : 0,
   use: {
     baseURL: `http://localhost:${PORT}`,
     ...devices["Galaxy S9+"],

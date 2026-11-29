@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { IconExternal } from "@/components/icons";
 import { BottomNav } from "@/components/dashboard/BottomNav";
+import { OfflineBanner } from "@/components/dashboard/OfflineBanner";
 import { getRestaurantContext } from "@/server/services/restaurant-context";
 
 export default async function RestaurantDashboardLayout({ children, params }: { children: React.ReactNode; params: Promise<{ rid: string }> }) {
@@ -29,6 +30,7 @@ export default async function RestaurantDashboardLayout({ children, params }: { 
           </a>
         </div>
       </header>
+      <OfflineBanner />
       <main className="mx-auto max-w-md px-4 pt-5">{children}</main>
       <BottomNav rid={rid} />
     </div>

@@ -42,10 +42,10 @@ test("admin: create on behalf, record payment, support mode (audited), suspend",
   await page.getByRole("switch", { name: "Restaurant actif" }).click();
   await expect(page.getByText("Suspendu", { exact: true }).first()).toBeVisible();
   const diner = await (await browser.newContext()).newPage();
-  expect((await diner.goto("/le-cedre"))?.status()).toBe(404);
+  await expect.poll(async () => (await diner.goto("/le-cedre"))?.status(), { timeout: 10_000 }).toBe(404);
   await page.getByRole("switch", { name: "Restaurant actif" }).click();
   await expect(page.getByText("Réactivé")).toBeVisible();
-  expect((await diner.goto("/le-cedre"))?.status()).toBe(200);
+  await expect.poll(async () => (await diner.goto("/le-cedre"))?.status(), { timeout: 10_000 }).toBe(200);
 });
 
 test("admin: plans are editable data", async ({ page }) => {

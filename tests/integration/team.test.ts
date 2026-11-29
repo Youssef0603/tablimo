@@ -3,8 +3,9 @@ import { makeRestaurant, service, userClient, type Client } from "./helpers";
 
 let current: Client;
 vi.mock("server-only", () => ({}));
-vi.mock("next/cache", () => ({ revalidateTag: vi.fn(), unstable_cache: (fn: unknown) => fn }));
-vi.mock("next/headers", () => ({ cookies: async () => ({ getAll: () => [], set: () => {} }) }));
+vi.mock("next/cache", () => ({ revalidateTag: vi.fn(), revalidatePath: vi.fn(), unstable_cache: (fn: unknown) => fn }));
+vi.mock("next/headers", () => ({ cookies: async () => ({ getAll: () => [], set: () => {} }), headers: async () => new Headers() }));
+vi.mock("next/server", () => ({ after: () => {} }));
 vi.mock("@/server/db/clients", () => ({ createUserClient: async () => current, createAnonClient: () => current }));
 
 const team = await import("@/server/actions/team");

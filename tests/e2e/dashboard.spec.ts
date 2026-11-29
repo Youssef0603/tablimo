@@ -38,6 +38,13 @@ test("owner journey: create restaurant, add dish with photo, publish, edit price
   const slug = (await page.getByText(/\/maquis-test-/).first().textContent())!.split("/").pop()!.trim();
   const diner = await (await browser.newContext({ viewport: { width: 360, height: 800 } })).newPage();
   await diner.goto(`/${slug}`);
+  // …then publishing makes it available (cached 404 purged).
+  await page.getByRole("switch", { name: "Menu en ligne" }).click();
+  await expect(page.getByText("Menu retiré")).toBeVisible();
+  await expect.poll(async () => (await diner.goto(`/${slug}`))?.status(), { timeout: 10_000 }).toBe(404);
+  await page.getByRole("switch", { name: "Menu en ligne" }).click();
+  await expect(page.getByText("Menu publié").last()).toBeVisible();
+  await expect.poll(async () => (await diner.goto(`/${slug}`))?.status(), { timeout: 10_000 }).toBe(200);
   await expect(diner.getByRole("heading", { level: 1, name })).toBeVisible();
   await expect(diner.getByRole("button", { name: /^Garba spécial/ })).toContainText("1 500 FCFA");
   await expect(diner.locator('img[src*=".webp"], img[src*=".jpg"]').first()).toBeVisible();
@@ -55,8 +62,7 @@ test("owner journey: create restaurant, add dish with photo, publish, edit price
   await expect(page.getByText("Garba spécial : épuisé")).toBeVisible();
 
   // Cache invalidated: the public menu shows the new price and sold-out state
-  await diner.reload();
-  await expect(diner.getByRole("button", { name: /^Garba spécial/ })).toContainText("2 000 FCFA");
+  await expect.poll(async () => { await diner.reload(); return diner.getByRole("button", { name: /^Garba spécial/ }).textContent(); }, { timeout: 10_000 }).toMatch(/2\s000\sFCFA/);
   await expect(diner.getByRole("button", { name: /Garba spécial — Épuisé/ })).toBeVisible();
 });
 

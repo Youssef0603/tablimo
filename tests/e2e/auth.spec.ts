@@ -24,18 +24,19 @@ test("dashboard requires sign-in", async ({ page }) => {
 test("sign in with phone OTP (new user sees onboarding empty state)", async ({ page }) => {
   await page.goto("/connexion");
   await page.locator("form[data-ready]").waitFor();
-  await page.getByLabel("Numéro de téléphone").fill("07 00 00 00 01");
+  await page.getByLabel("Numéro de téléphone").fill("07 00 00 00 02");
   await page.getByRole("button", { name: "Recevoir mon code" }).click();
   await page.getByLabel("Code à 6 chiffres").fill("123456");
   await page.getByRole("button", { name: "Me connecter" }).click();
   await expect(page).toHaveURL(/\/dashboard/);
   await expect(page.getByText("Aucun restaurant pour l'instant")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Créer mon restaurant" })).toBeVisible();
 });
 
 test("wrong code shows an error", async ({ page }) => {
   await page.goto("/connexion");
   await page.locator("form[data-ready]").waitFor();
-  await page.getByLabel("Numéro de téléphone").fill("0700000002");
+  await page.getByLabel("Numéro de téléphone").fill("0700000003");
   await page.getByRole("button", { name: "Recevoir mon code" }).click();
   await page.getByLabel("Code à 6 chiffres").fill("000000");
   await page.getByRole("button", { name: "Me connecter" }).click();
@@ -52,8 +53,9 @@ test("sign in with email code (seeded owner sees their restaurant)", async ({ pa
   const code = await latestCodeFor("awa@tablimo.test");
   await page.getByLabel("Code à 6 chiffres").fill(code);
   await page.getByRole("button", { name: "Me connecter" }).click();
-  await expect(page.getByRole("heading", { name: "Mes restaurants" })).toBeVisible();
-  await expect(page.getByText("Chez Tantie Awa")).toBeVisible();
-  await expect(page.getByText("Propriétaire · En ligne")).toBeVisible();
+  // A single restaurant: straight to its dashboard home.
+  await expect(page).toHaveURL(/\/dashboard\/b0000000-0000-4000-8000-000000000001$/);
+  await expect(page.getByRole("link", { name: "Changer un prix" })).toBeVisible();
+  await expect(page.getByText("Votre menu est en ligne")).toBeVisible();
   await page.screenshot({ path: "test-results/screens/dashboard.png", fullPage: true });
 });

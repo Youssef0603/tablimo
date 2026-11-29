@@ -42,7 +42,7 @@ export interface AccentTheme {
   accent: string;
   /** Text colour on top of `accent` (≥ 4.5:1). */
   onAccent: string;
-  /** Accent usable as text/icons on a white background (≥ 4.5:1). */
+  /** Accent usable as text/icons on white and on accentSoft (≥ 4.5:1). */
   accentText: string;
   /** Very light tint for backgrounds. */
   accentSoft: string;
@@ -68,12 +68,14 @@ export function accentTheme(input: string | null | undefined): AccentTheme {
       fill = cand;
     }
   }
+  // Text accent must stay readable on white AND on the soft tint (used for highlighted cards).
+  const soft = mix(base, WHITE, 0.9);
   let text = base;
-  for (let t = 0.05; t <= 1 && contrast(text, WHITE) < 4.5; t += 0.05) text = mix(base, BLACK, t);
+  for (let t = 0.05; t <= 1 && contrast(text, soft) < 4.5; t += 0.05) text = mix(base, BLACK, t);
   return {
     accent: rgbToHex(fill),
     onAccent: rgbToHex(on),
     accentText: rgbToHex(text),
-    accentSoft: rgbToHex(mix(base, WHITE, 0.9)),
+    accentSoft: rgbToHex(soft),
   };
 }

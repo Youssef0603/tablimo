@@ -9,6 +9,7 @@ describe("accentTheme", () => {
     const t = accentTheme(hex);
     expect(ratio(t.accent, t.onAccent)).toBeGreaterThanOrEqual(4.5);
     expect(ratio(t.accentText, "#ffffff")).toBeGreaterThanOrEqual(4.5);
+    expect(ratio(t.accentText, t.accentSoft)).toBeGreaterThanOrEqual(4.5);
   });
   it("keeps the owner's colour as fill when it already passes", () => {
     expect(accentTheme("#1E3A8A").accent).toBe("#1e3a8a");

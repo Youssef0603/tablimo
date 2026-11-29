@@ -8,7 +8,7 @@
 :root {
   --accent: #c24a27;
   --on-accent: #ffffff;
-  --accent-text: #c24a27;
+  --accent-text: #b64625;
   --accent-soft: #fceeea;
 }
 
@@ -27,7 +27,7 @@
 
   /* Brand + semantic */
   --color-brand: #e4572e;
-  --color-brand-ink: #c24a27;
+  --color-brand-ink: #b64625;
   --color-success: #1f7a4d;
   --color-success-soft: #e5f4ec;
   --color-warning: #8a5a00;

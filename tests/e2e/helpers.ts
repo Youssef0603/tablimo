@@ -23,9 +23,18 @@ export async function loginWithEmail(page: Page, email: string, next = "/dashboa
   await page.locator("form[data-ready]").waitFor();
   await page.getByRole("tab", { name: "E-mail" }).click();
   await page.getByLabel("Adresse e-mail").fill(email);
-  const t = Date.now();
+  let t = Date.now();
   await page.getByRole("button", { name: "Recevoir mon code" }).click();
-  await expect(page.getByLabel("Code à 6 chiffres")).toBeVisible();
+  // Supabase allows one code per user per second: retry once if a previous test just asked.
+  const codeField = page.getByLabel("Code à 6 chiffres");
+  const limited = page.getByText("Trop de tentatives");
+  await expect(codeField.or(limited)).toBeVisible();
+  if (await limited.isVisible()) {
+    await page.waitForTimeout(1500);
+    t = Date.now();
+    await page.getByRole("button", { name: "Recevoir mon code" }).click();
+  }
+  await expect(codeField).toBeVisible();
   await page.getByLabel("Code à 6 chiffres").fill(await latestCodeFor(email, t));
   await page.getByRole("button", { name: "Me connecter" }).click();
   await page.waitForURL((u) => !u.pathname.startsWith("/connexion"));

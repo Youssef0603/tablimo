@@ -18,6 +18,10 @@ const eslintConfig = [
       "out/**",
       "build/**",
       "next-env.d.ts",
+      ".open-next/**",
+      ".wrangler/**",
+      "public/sw.js",
+      "src/server/db/database.types.ts",
     ],
   },
 ];

@@ -4,11 +4,12 @@ import { makeRestaurant, service, userClient, type Client } from "./helpers";
 // Run the real server actions against the real database, as a chosen signed-in user.
 let current: Client;
 vi.mock("server-only", () => ({}));
-vi.mock("next/cache", () => ({ revalidateTag: vi.fn(), unstable_cache: (fn: unknown) => fn }));
-vi.mock("next/headers", () => ({ cookies: async () => ({ getAll: () => [], set: () => {} }) }));
+vi.mock("next/cache", () => ({ revalidateTag: vi.fn(), revalidatePath: vi.fn(), unstable_cache: (fn: unknown) => fn }));
+vi.mock("next/headers", () => ({ cookies: async () => ({ getAll: () => [], set: () => {} }), headers: async () => new Headers() }));
+vi.mock("next/server", () => ({ after: () => {} }));
 vi.mock("@/server/db/clients", () => ({ createUserClient: async () => current, createAnonClient: () => current }));
 
-const { revalidateTag } = await import("next/cache");
+const { revalidateTag, revalidatePath } = await import("next/cache");
 const menu = await import("@/server/actions/menu");
 const settings = await import("@/server/actions/restaurant");
 
@@ -35,6 +36,7 @@ describe("menu editing actions", () => {
     });
     expect(res.ok).toBe(true);
     expect(revalidateTag).toHaveBeenCalledWith(tag());
+    expect(revalidatePath).toHaveBeenCalledWith(`/${r.slug}`);
     const { data } = await service().from("dish_variants").select("name_fr, price_fcfa").eq("dish_id", res.ok ? res.data.id : "").order("position");
     expect(data).toEqual([{ name_fr: "Demi", price_fcfa: 4000 }, { name_fr: "Entier", price_fcfa: 7000 }]);
   });

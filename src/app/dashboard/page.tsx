@@ -6,10 +6,11 @@ import { requireSession } from "@/server/services/session";
 
 const roleLabel = { owner: "Propriétaire", manager: "Gérant", editor: "Éditeur" } as const;
 
-export default async function DashboardHome({ searchParams }: { searchParams: Promise<{ liste?: string }> }) {
+export default async function DashboardHome({ searchParams }: { searchParams: Promise<{ liste?: string; action?: string }> }) {
   const { user, memberships, isPlatformAdmin } = await requireSession();
-  const { liste } = await searchParams;
-  if (memberships.length === 1 && !liste && !isPlatformAdmin) redirect(`/dashboard/${memberships[0]!.restaurant!.id}`);
+  const { liste, action } = await searchParams;
+  const shortcut = action === "prix" || action === "menu-du-jour" ? `/${action}` : "";
+  if (memberships.length === 1 && !liste && !isPlatformAdmin) redirect(`/dashboard/${memberships[0]!.restaurant!.id}${shortcut}`);
   const who = user.email ?? user.phone ?? "";
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-6 px-4 py-6">

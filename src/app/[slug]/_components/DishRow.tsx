@@ -31,11 +31,11 @@ export function DishRow({ dish, locale, t, onOpen }: { dish: PublicDish; locale:
       className="flex w-full items-start gap-3 px-4 py-4 text-left transition-colors hover:bg-surface-muted/60 active:bg-surface-muted"
       aria-label={`${name}${dish.available ? "" : ` — ${t.soldOut}`}`}
     >
-      <div className={cn("flex min-w-0 flex-1 flex-col gap-1", !dish.available && "opacity-60")}>
-        <h3 className="text-base font-bold leading-snug">{name}</h3>
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <h3 className={cn("text-base font-bold leading-snug", !dish.available && "text-ink-muted")}>{name}</h3>
         {desc && <p className="line-clamp-2 text-sm text-ink-muted">{desc}</p>}
         <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1.5">
-          <PriceLabel dish={dish} t={t} className="text-base font-bold text-ink" />
+          <PriceLabel dish={dish} t={t} className={cn("text-base font-bold", dish.available ? "text-ink" : "text-ink-muted line-through")} />
           {!dish.available && (
             <span className="rounded-full bg-warning-soft px-2 py-0.5 text-xs font-bold text-warning">{t.soldOut}</span>
           )}
