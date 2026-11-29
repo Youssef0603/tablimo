@@ -107,3 +107,20 @@ test("screenshots: dashboard screens", async ({ page }) => {
   await page.getByRole("heading", { name: "Modifier le plat" }).waitFor();
   await page.screenshot({ path: "test-results/screens/dash-dish.png", fullPage: true });
 });
+
+test("QR screen downloads a print-ready PDF and table QR codes (Pro)", async ({ page }) => {
+  await loginWithEmail(page, "karim@tablimo.test", "/dashboard");
+  await page.goto("/dashboard/b0000000-0000-4000-8000-000000000002/qr");
+  await expect(page.getByRole("img", { name: /QR code vers/ })).toBeVisible();
+  const [pdf] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Télécharger le PDF à imprimer" }).click()]);
+  expect(pdf.suggestedFilename()).toBe("qr-le-cedre-a6.pdf");
+  const [tables] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: /Télécharger les 3 QR codes de table/ }).click()]);
+  expect(tables.suggestedFilename()).toBe("qr-tables-le-cedre-a6.pdf");
+  await page.screenshot({ path: "test-results/screens/dash-qr.png", fullPage: true });
+});
+
+test("free plan sees table QR codes as a Pro feature", async ({ page }) => {
+  await loginWithEmail(page, "marie@tablimo.test", "/dashboard");
+  await page.goto("/dashboard/b0000000-0000-4000-8000-000000000003/qr");
+  await expect(page.getByText("Disponible avec la formule Pro.")).toBeVisible();
+});
