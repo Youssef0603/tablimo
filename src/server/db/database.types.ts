@@ -343,14 +343,14 @@ isOneToOne: false
                   ]
                 },"restaurants": {
                   Row: {
-                    "accent_color": string,"address": string | null,"city": string,"cover_path": string | null,"created_at": string,"created_by": string | null,"cuisine": string | null,"default_locale": string,"id": string,"latitude": number | null,"logo_path": string | null,"longitude": number | null,"maps_url": string | null,"menu_updated_at": string,"name": string,"phone": string | null,"plan_id": string,"published": boolean,"slug": string,"status": Database["public"]['Enums']["restaurant_status"],"tagline_en": string | null,"tagline_fr": string | null,"timezone": string,"updated_at": string,"whatsapp": string | null
+                    "accent_color": string,"address": string | null,"city": string,"cover_path": string | null,"created_at": string,"created_by": string | null,"cuisine": string | null,"default_locale": string,"id": string,"latitude": number | null,"logo_path": string | null,"longitude": number | null,"maps_url": string | null,"menu_theme": string,"menu_updated_at": string,"name": string,"phone": string | null,"plan_id": string,"published": boolean,"slug": string,"status": Database["public"]['Enums']["restaurant_status"],"tagline_en": string | null,"tagline_fr": string | null,"timezone": string,"updated_at": string,"whatsapp": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "accent_color"?: string,"address"?: string | null,"city"?: string,"cover_path"?: string | null,"created_at"?: string,"created_by"?: string | null,"cuisine"?: string | null,"default_locale"?: string,"id"?: string,"latitude"?: number | null,"logo_path"?: string | null,"longitude"?: number | null,"maps_url"?: string | null,"menu_updated_at"?: string,"name": string,"phone"?: string | null,"plan_id"?: string,"published"?: boolean,"slug": string,"status"?: Database["public"]['Enums']["restaurant_status"],"tagline_en"?: string | null,"tagline_fr"?: string | null,"timezone"?: string,"updated_at"?: string,"whatsapp"?: string | null
+                    "accent_color"?: string,"address"?: string | null,"city"?: string,"cover_path"?: string | null,"created_at"?: string,"created_by"?: string | null,"cuisine"?: string | null,"default_locale"?: string,"id"?: string,"latitude"?: number | null,"logo_path"?: string | null,"longitude"?: number | null,"maps_url"?: string | null,"menu_theme"?: string,"menu_updated_at"?: string,"name": string,"phone"?: string | null,"plan_id"?: string,"published"?: boolean,"slug": string,"status"?: Database["public"]['Enums']["restaurant_status"],"tagline_en"?: string | null,"tagline_fr"?: string | null,"timezone"?: string,"updated_at"?: string,"whatsapp"?: string | null
                   }
                   Update: {
-                    "accent_color"?: string,"address"?: string | null,"city"?: string,"cover_path"?: string | null,"created_at"?: string,"created_by"?: string | null,"cuisine"?: string | null,"default_locale"?: string,"id"?: string,"latitude"?: number | null,"logo_path"?: string | null,"longitude"?: number | null,"maps_url"?: string | null,"menu_updated_at"?: string,"name"?: string,"phone"?: string | null,"plan_id"?: string,"published"?: boolean,"slug"?: string,"status"?: Database["public"]['Enums']["restaurant_status"],"tagline_en"?: string | null,"tagline_fr"?: string | null,"timezone"?: string,"updated_at"?: string,"whatsapp"?: string | null
+                    "accent_color"?: string,"address"?: string | null,"city"?: string,"cover_path"?: string | null,"created_at"?: string,"created_by"?: string | null,"cuisine"?: string | null,"default_locale"?: string,"id"?: string,"latitude"?: number | null,"logo_path"?: string | null,"longitude"?: number | null,"maps_url"?: string | null,"menu_theme"?: string,"menu_updated_at"?: string,"name"?: string,"phone"?: string | null,"plan_id"?: string,"published"?: boolean,"slug"?: string,"status"?: Database["public"]['Enums']["restaurant_status"],"tagline_en"?: string | null,"tagline_fr"?: string | null,"timezone"?: string,"updated_at"?: string,"whatsapp"?: string | null
                   }
                   Relationships: [
                     {
@@ -442,6 +442,7 @@ isOneToOne: false
 "logo_path": string | null,
 "longitude": number | null,
 "maps_url": string | null,
+"menu_theme": string,
 "menu_updated_at": string,
 "name": string,
 "phone": string | null,

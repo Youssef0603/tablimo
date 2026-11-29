@@ -1,6 +1,7 @@
 "use server";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { phoneAuthEmail } from "@/lib/auth-identity";
 import { normalizeCIPhone } from "@/lib/format";
 import { slugify } from "@/lib/slug";
 import { createServiceClient, createUserClient } from "@/server/db/clients";
@@ -22,22 +23,45 @@ const contact = z.object({
   phone: z.string().nullable().optional(),
 });
 
-/** Find a user by e-mail or Ivorian phone, or create a confirmed one (they sign in with a code). Service role, admin only. */
-async function findOrCreateUser({ email, phone }: Contact): Promise<{ id: string } | { error: string }> {
+/** Readable temporary password to give to the owner (they can change it in "Mon compte"). */
+function tempPassword(): string {
+  const words = ["attieke", "garba", "alloco", "bissap", "kedjenou", "placali", "foutou", "choukouya"];
+  const w = words[crypto.getRandomValues(new Uint32Array(1))[0]! % words.length]!;
+  return `${w}-${String(crypto.getRandomValues(new Uint32Array(1))[0]! % 10000).padStart(4, "0")}`;
+}
+
+/**
+ * Find a user by e-mail or Ivorian phone, or create one with a temporary password
+ * (no SMS / e-mail needed: the admin hands the password over). Service role, admin only.
+ */
+async function findOrCreateUser({ email, phone }: Contact): Promise<{ id: string; password?: string } | { error: string }> {
   const svc = createServiceClient();
   const e164 = phone ? normalizeCIPhone(phone) : null;
   if (phone && !e164) return { error: "Numéro invalide : 10 chiffres, ex. 07 07 12 34 56." };
   if (!email && !e164) return { error: "Indiquez l'e-mail ou le téléphone du propriétaire." };
   const q = svc.from("profiles").select("id");
-  const { data: found } = email
-    ? await q.eq("email", email.toLowerCase()).maybeSingle()
-    : await q.in("phone", [e164!, e164!.slice(1)]).maybeSingle();
+  const { data: found } = email ? await q.eq("email", email.toLowerCase()).maybeSingle() : await q.eq("phone", e164!).maybeSingle();
   if (found) return { id: found.id };
-  const { data, error } = await svc.auth.admin.createUser(
-    email ? { email: email.toLowerCase(), email_confirm: true } : { phone: e164!.slice(1), phone_confirm: true },
-  );
+  const password = tempPassword();
+  const { data, error } = await svc.auth.admin.createUser({
+    email: email ? email.toLowerCase() : phoneAuthEmail(e164!),
+    password,
+    email_confirm: true,
+    user_metadata: e164 ? { phone: e164 } : {},
+  });
   if (error || !data.user) return { error: "Impossible de créer le compte du propriétaire." };
-  return { id: data.user.id };
+  return { id: data.user.id, password };
+}
+
+/** Admin: set a new temporary password for a user (forgotten password, via WhatsApp support). */
+export async function resetUserPassword(rid: string, userId: string): Promise<ActionResult<{ password: string }>> {
+  const a = await requireAdmin();
+  if (!a) return fail(FORBIDDEN);
+  const password = tempPassword();
+  const { error } = await createServiceClient().auth.admin.updateUserById(userId, { password });
+  if (error) return fail("Impossible de réinitialiser le mot de passe.");
+  await a.supabase.rpc("log_admin_action", { p_restaurant: rid, p_action: "user.password_reset", p_details: { user_id: userId } });
+  return ok({ password });
 }
 
 async function slugOf(supabase: Awaited<ReturnType<typeof createUserClient>>, rid: string) {
@@ -45,7 +69,7 @@ async function slugOf(supabase: Awaited<ReturnType<typeof createUserClient>>, ri
   return data?.slug ?? null;
 }
 
-export async function adminCreateRestaurant(input: { name: string; slug?: string; whatsapp?: string } & Contact): Promise<ActionResult<{ id: string }>> {
+export async function adminCreateRestaurant(input: { name: string; slug?: string; whatsapp?: string } & Contact): Promise<ActionResult<{ id: string; password?: string }>> {
   const a = await requireAdmin();
   if (!a) return fail(FORBIDDEN);
   const p = z.object({ name: z.string().trim().min(2, "Nom requis").max(80), slug: z.string().optional(), whatsapp: z.string().optional() }).and(contact).safeParse(input);
@@ -66,11 +90,12 @@ export async function adminCreateRestaurant(input: { name: string; slug?: string
     const { error: me } = await a.supabase.from("memberships").insert({ restaurant_id: r.id, user_id: u.id, role: "owner" });
     if (me) return fail(friendlyError(me));
     await a.supabase.rpc("log_admin_action", { p_restaurant: r.id, p_action: "restaurant.owner_assigned", p_details: { user_id: u.id } });
+    return ok({ id: r.id, password: u.password });
   }
   return ok({ id: r.id });
 }
 
-export async function transferOwnership(rid: string, input: Contact & { demoteOthers?: boolean }): Promise<ActionResult> {
+export async function transferOwnership(rid: string, input: Contact & { demoteOthers?: boolean }): Promise<ActionResult<{ password?: string }>> {
   const a = await requireAdmin();
   if (!a) return fail(FORBIDDEN);
   const p = contact.safeParse(input);
@@ -84,7 +109,7 @@ export async function transferOwnership(rid: string, input: Contact & { demoteOt
     if (e2) return fail(friendlyError(e2));
   }
   await a.supabase.rpc("log_admin_action", { p_restaurant: rid, p_action: "restaurant.ownership_transferred", p_details: { to: u.id, demote_others: Boolean(input.demoteOthers) } });
-  return ok(undefined);
+  return ok({ password: u.password });
 }
 
 export async function recordPayment(rid: string, input: { plan_id: string; amount_fcfa: number; payment_method: string; payment_reference?: string; months: number; notes?: string }): Promise<ActionResult> {

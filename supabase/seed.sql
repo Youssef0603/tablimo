@@ -1,5 +1,5 @@
--- Local / staging seed data. Demo users sign in with magic link (emails land in Mailpit,
--- http://127.0.0.1:54324) — password "tablimo-demo" exists only for automated tests.
+-- Local / staging seed data. Demo accounts sign in with a password: "tablimo-demo".
+-- Awa signs in with her phone number (07 07 11 22 33), the others with their e-mail.
 
 -- ---------------------------------------------------------------------------
 -- Plans
@@ -15,19 +15,19 @@ insert into public.plans (id, name, price_fcfa_monthly, is_default, sort, limits
 -- ---------------------------------------------------------------------------
 -- Demo users
 -- ---------------------------------------------------------------------------
-create function pg_temp.add_user(uid uuid, mail text, fullname text) returns void language sql as $$
+create function pg_temp.add_user(uid uuid, mail text, fullname text, phone text default null) returns void language sql as $$
   insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
     raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
     confirmation_token, recovery_token, email_change_token_new, email_change)
   values ('00000000-0000-0000-0000-000000000000', uid, 'authenticated', 'authenticated', mail,
     extensions.crypt('tablimo-demo', extensions.gen_salt('bf')), now(),
-    '{"provider":"email","providers":["email"]}', jsonb_build_object('full_name', fullname), now(), now(), '', '', '', '');
+    '{"provider":"email","providers":["email"]}', jsonb_strip_nulls(jsonb_build_object('full_name', fullname, 'phone', phone)), now(), now(), '', '', '', '');
   insert into auth.identities (id, user_id, provider_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
   values (gen_random_uuid(), uid, uid::text, jsonb_build_object('sub', uid::text, 'email', mail, 'email_verified', true), 'email', now(), now(), now());
 $$;
 
 select pg_temp.add_user('a0000000-0000-4000-8000-000000000001', 'admin@tablimo.test', 'Youssef (admin)');
-select pg_temp.add_user('a0000000-0000-4000-8000-000000000002', 'awa@tablimo.test', 'Awa Koné');
+select pg_temp.add_user('a0000000-0000-4000-8000-000000000002', 'p2250707112233@phone.tablimo.com', 'Awa Koné', '+2250707112233');
 select pg_temp.add_user('a0000000-0000-4000-8000-000000000003', 'karim@tablimo.test', 'Karim Haddad');
 select pg_temp.add_user('a0000000-0000-4000-8000-000000000004', 'marie@tablimo.test', 'Marie-Laure Yao');
 select pg_temp.add_user('a0000000-0000-4000-8000-000000000005', 'koffi@tablimo.test', 'Koffi N''Guessan');
@@ -245,3 +245,6 @@ select r.id, g::date, m.metric, (1 + floor(random() * 8))::int
 from public.restaurants r
 cross join generate_series(current_date - 13, current_date, interval '1 day') g
 cross join (values ('share'::public.counter_metric), ('call_tap'::public.counter_metric), ('maps_tap'::public.counter_metric)) m(metric);
+
+-- Le Cèdre uses the dark menu theme.
+update public.restaurants set menu_theme = 'dark' where slug = 'le-cedre';

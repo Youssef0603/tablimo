@@ -10,19 +10,21 @@ import { normalizeSearch } from "@/lib/text";
 import { CategoryNav } from "./CategoryNav";
 import { DishRow } from "./DishRow";
 import { DishSheet } from "./DishSheet";
+import { Hero, InfoBar } from "./Hero";
 import { useLocale, useNow, useOnline, useSelection, useTableLabel, useTracker } from "./hooks";
-import { MenuFooter } from "./MenuFooter";
-import { MenuHeader } from "./MenuHeader";
+import { HoursSheet, MenuFooter } from "./MenuFooter";
+import { Popular } from "./Popular";
 import { resolveLines, SelectionBar, SelectionSheet } from "./Selection";
 import { Specials } from "./Specials";
 
 export function MenuView({ menu, renderedOn }: { menu: PublicMenu; renderedOn: string }) {
-  const theme = accentTheme(menu.restaurant.accent_color);
+  const mode = menu.restaurant.menu_theme === "dark" ? "dark" : "light";
+  const theme = accentTheme(menu.restaurant.accent_color, mode);
   const style = {
     "--accent": theme.accent, "--on-accent": theme.onAccent, "--accent-text": theme.accentText, "--accent-soft": theme.accentSoft,
   } as CSSProperties;
   return (
-    <div style={style} className="min-h-dvh bg-canvas">
+    <div data-theme={mode} style={style} className="min-h-dvh bg-canvas text-ink">
       <ToastProvider>
         <Menu menu={menu} renderedOn={renderedOn} />
       </ToastProvider>
@@ -33,10 +35,7 @@ export function MenuView({ menu, renderedOn }: { menu: PublicMenu; renderedOn: s
 function Menu({ menu, renderedOn }: { menu: PublicMenu; renderedOn: string }) {
   const r = menu.restaurant;
   const { toast } = useToast();
-  const hasEnglish = useMemo(
-    () => menu.categories.some((c) => c.name_en || c.dishes.some((d) => d.name_en)),
-    [menu],
-  );
+  const hasEnglish = useMemo(() => menu.categories.some((c) => c.name_en || c.dishes.some((d) => d.name_en)), [menu]);
   const [locale, setLocale] = useLocale(r.default_locale, hasEnglish);
   const t = menuStrings[locale];
   const now = useNow();
@@ -47,6 +46,7 @@ function Menu({ menu, renderedOn }: { menu: PublicMenu; renderedOn: string }) {
 
   const [openDishId, setOpenDishId] = useState<string | null>(null);
   const [selectionOpen, setSelectionOpen] = useState(false);
+  const [hoursOpen, setHoursOpen] = useState(false);
   const [searching, setSearching] = useState(false);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState<string | null>(menu.categories[0]?.id ?? null);
@@ -57,7 +57,12 @@ function Menu({ menu, renderedOn }: { menu: PublicMenu; renderedOn: string }) {
     return m;
   }, [menu]);
 
-  // "Today" in the restaurant's time zone (cached pages may be a few hours old).
+  const popular = useMemo(() => {
+    const withImg = [...dishes.values()].filter((d) => d.image_path && d.available);
+    const tagged = withImg.filter((d) => d.tags.includes("popular") || d.tags.includes("house"));
+    return (tagged.length >= 3 ? tagged : withImg).slice(0, 6);
+  }, [dishes]);
+
   const today = now ? zonedParts(now, r.timezone) : null;
   const todayIso = today?.isoDate ?? renderedOn;
   const specials = menu.specials.filter((s) => s.valid_on === todayIso);
@@ -68,8 +73,7 @@ function Menu({ menu, renderedOn }: { menu: PublicMenu; renderedOn: string }) {
     return menu.categories
       .map((c) => ({
         ...c,
-        dishes: c.dishes.filter((d) =>
-          normalizeSearch(`${d.name_fr} ${d.name_en ?? ""} ${d.description_fr ?? ""} ${d.description_en ?? ""} ${c.name_fr}`).includes(q)),
+        dishes: c.dishes.filter((d) => normalizeSearch(`${d.name_fr} ${d.name_en ?? ""} ${d.description_fr ?? ""} ${d.description_en ?? ""} ${c.name_fr}`).includes(q)),
       }))
       .filter((c) => c.dishes.length > 0);
   }, [menu, q]);
@@ -100,6 +104,13 @@ function Menu({ menu, renderedOn }: { menu: PublicMenu; renderedOn: string }) {
     track("dish_view", id);
   }, [dishes, track]);
 
+  /** "+" on a card: add straight away when there is nothing to choose, otherwise open the dish. */
+  const quickAdd = useCallback((d: PublicDish) => {
+    if (d.variants.length > 1) { openDish(d.id); return; }
+    selection.add(d.id, d.variants[0]?.id ?? null, 1);
+    toast(`${tr(d, "name", locale)} · ${t.added.toLowerCase()}`);
+  }, [locale, openDish, selection, t.added, toast]);
+
   const share = useCallback(async () => {
     track("share");
     const url = `${window.location.origin}/${r.slug}`;
@@ -113,46 +124,48 @@ function Menu({ menu, renderedOn }: { menu: PublicMenu; renderedOn: string }) {
   const lines = resolveLines(selection.items, dishes, locale);
   const count = lines.reduce((s, l) => s + l.item.qty, 0);
   const total = lines.reduce((s, l) => s + (l.unit ?? 0) * l.item.qty, 0);
+  const qtyOf = useCallback((id: string) => selection.items.filter((i) => i.dishId === id).reduce((s, i) => s + i.qty, 0), [selection.items]);
   const canOrder = Boolean(r.whatsapp);
 
   return (
     <div className="mx-auto max-w-2xl">
       {!online && (
-        <p role="status" className="flex items-center gap-2 bg-ink px-4 py-2 text-sm text-white">
+        <p role="status" className="sticky top-0 z-40 flex items-center justify-center gap-2 bg-ink px-4 py-2 text-sm text-canvas">
           <IconWifiOff size={16} /> {t.offline}
         </p>
       )}
-      <MenuHeader
-        menu={menu} t={t} locale={locale} setLocale={setLocale} hasEnglish={hasEnglish} now={now}
-        onShare={share} onCall={() => track("call_tap")} onMaps={() => track("maps_tap")}
-      />
+      <Hero menu={menu} t={t} locale={locale} setLocale={setLocale} hasEnglish={hasEnglish} onShare={share} />
+      <InfoBar menu={menu} t={t} locale={locale} now={now} onHours={() => setHoursOpen(true)} onCall={() => track("call_tap")} onMaps={() => track("maps_tap")} />
 
       {menu.categories.length === 0 ? (
         <EmptyState icon="🍽️" title={t.emptyMenu} description={t.emptyMenuHint} className="mt-6" />
       ) : (
         <>
-          <CategoryNav
-              className="mt-6"
-              items={menu.categories.map((c) => ({ id: c.id, label: tr(c, "name", locale) }))}
-              active={active} onSelect={scrollTo} t={t}
-              searching={searching} setSearching={setSearching} query={query} setQuery={setQuery}
-            />
-
-          {!q && specials.length > 0 && (
-            <div className="mt-5"><Specials specials={specials} locale={locale} t={t} onOpenDish={openDish} /></div>
+          {!q && !searching && (
+            <>
+              <Specials specials={specials} fallbackImage={r.cover_path} locale={locale} t={t} onOpenDish={openDish} />
+              <Popular dishes={popular} locale={locale} t={t} qtyOf={qtyOf} canOrder={canOrder} onOpen={openDish} onQuickAdd={quickAdd} />
+            </>
           )}
 
-          <div className="mt-5 flex flex-col gap-7">
-            {visibleCategories.length === 0 && (
-              <EmptyState icon="🔍" title={t.noResults(query)} description={t.noResultsHint} />
-            )}
+          <CategoryNav
+            className="mt-6"
+            items={menu.categories.map((c) => ({ id: c.id, label: tr(c, "name", locale) }))}
+            active={active} onSelect={scrollTo} t={t}
+            searching={searching} setSearching={setSearching} query={query} setQuery={setQuery}
+          />
+
+          <div className="flex flex-col gap-4 pt-2">
+            {visibleCategories.length === 0 && <EmptyState icon="🔍" title={t.noResults(query)} description={t.noResultsHint} />}
             {visibleCategories.map((c) => (
-              <section key={c.id} id={`c-${c.id}`} data-section={c.id} aria-labelledby={`h-${c.id}`} className="scroll-mt-16 px-4">
-                <h2 id={`h-${c.id}`} className="mb-2 text-xl font-extrabold tracking-tight">{tr(c, "name", locale)}</h2>
-                {tr(c, "description", locale) && <p className="-mt-1 mb-2 text-sm text-ink-muted">{tr(c, "description", locale)}</p>}
-                <ul className="divide-y divide-line overflow-hidden rounded-card border border-line/70 bg-surface shadow-card">
+              <section key={c.id} id={`c-${c.id}`} data-section={c.id} aria-labelledby={`h-${c.id}`} className="scroll-mt-16 px-4 pt-4">
+                <h2 id={`h-${c.id}`} className="text-[22px] font-extrabold">{tr(c, "name", locale)}</h2>
+                {tr(c, "description", locale) && <p className="mt-1 text-sm text-ink-muted">{tr(c, "description", locale)}</p>}
+                <ul className="mt-1 divide-y divide-line">
                   {c.dishes.map((d) => (
-                    <li key={d.id}><DishRow dish={d} locale={locale} t={t} onOpen={() => openDish(d.id)} /></li>
+                    <li key={d.id}>
+                      <DishRow dish={d} locale={locale} t={t} qty={qtyOf(d.id)} canOrder={canOrder} onOpen={() => openDish(d.id)} onQuickAdd={() => quickAdd(d)} />
+                    </li>
                   ))}
                 </ul>
               </section>
@@ -161,14 +174,15 @@ function Menu({ menu, renderedOn }: { menu: PublicMenu; renderedOn: string }) {
         </>
       )}
 
-      <MenuFooter menu={menu} t={t} todayWeekday={today?.weekday ?? null} />
+      <MenuFooter menu={menu} t={t} />
 
       <DishSheet
         dish={openDishId ? dishes.get(openDishId) ?? null : null}
         locale={locale} t={t} canOrder={canOrder}
         onClose={() => setOpenDishId(null)}
-        onAdd={(d, v, qty) => { selection.add(d.id, v, qty); setOpenDishId(null); toast(t.added, "success"); }}
+        onAdd={(d, v, qty) => { selection.add(d.id, v, qty); setOpenDishId(null); toast(`${tr(d, "name", locale)} · ${t.added.toLowerCase()}`); }}
       />
+      <HoursSheet open={hoursOpen} onClose={() => setHoursOpen(false)} menu={menu} t={t} todayWeekday={today?.weekday ?? null} />
       {canOrder && (
         <>
           <SelectionBar count={count} total={total} t={t} onOpen={() => setSelectionOpen(true)} />

@@ -39,7 +39,7 @@ export function PriceList({ rid, menu }: { rid: string; menu: EditableCategory[]
 
   return (
     <div className="flex flex-col gap-4">
-      <label className="flex min-h-12 items-center gap-2 rounded-full border border-line-strong bg-surface px-4 focus-within:border-accent-text">
+      <label className="flex min-h-12 items-center gap-2 rounded-full bg-surface px-4 shadow-card">
         <IconSearch size={18} className="text-ink-muted" />
         <span className="sr-only">Rechercher un plat</span>
         <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Rechercher un plat" className="flex-1 bg-transparent outline-none" />
@@ -48,7 +48,7 @@ export function PriceList({ rid, menu }: { rid: string; menu: EditableCategory[]
       {rows.map((c) => (
         <section key={c.id}>
           <h2 className="mb-1.5 text-sm font-bold uppercase tracking-wider text-ink-muted">{c.name_fr}</h2>
-          <ul className="divide-y divide-line overflow-hidden rounded-card border border-line/70 bg-surface shadow-card">
+          <ul className="divide-y divide-line overflow-hidden rounded-card bg-surface shadow-card">
             {c.rows.map((t) => (
               <li key={"dishId" in t.target ? t.target.dishId : t.target.variantId}>
                 <button type="button" onClick={() => open(t)} className="flex min-h-14 w-full items-center justify-between gap-3 px-4 py-2 text-left active:bg-surface-muted">

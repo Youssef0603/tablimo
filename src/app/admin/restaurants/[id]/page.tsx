@@ -4,7 +4,8 @@ import { Card } from "@/components/ui";
 import { formatFCFA } from "@/lib/format";
 import { startSupportSession } from "@/server/actions/admin";
 import { requireAdminPage } from "@/server/services/admin";
-import { AdminRestaurantActions } from "./actions";
+import { formatCIPhone } from "@/lib/format";
+import { AdminRestaurantActions, ResetPasswordButton } from "./actions";
 
 const METHOD: Record<string, string> = { wave: "Wave", orange_money: "Orange Money", mtn_momo: "MTN MoMo", moov_money: "Moov Money", cash: "Espèces", bank: "Virement", other: "Autre" };
 
@@ -43,7 +44,12 @@ export default async function AdminRestaurant({ params }: { params: Promise<{ id
         <ul className="flex flex-col gap-1 text-sm">
           {(members ?? []).map((m) => {
             const p = profileOf.get(m.user_id);
-            return <li key={m.user_id}><strong>{m.role}</strong> · {p?.full_name ?? ""} {p?.email ?? p?.phone ?? m.user_id}</li>;
+            return (
+              <li key={m.user_id} className="flex items-center justify-between gap-2">
+                <span><strong>{m.role}</strong> · {p?.full_name ?? ""} {p?.email ?? (p?.phone ? formatCIPhone(p.phone) : m.user_id)}</span>
+                <ResetPasswordButton rid={id} userId={m.user_id} />
+              </li>
+            );
           })}
           {(members ?? []).length === 0 && <li className="text-ink-muted">Aucun membre — transférez la propriété ci-dessus.</li>}
         </ul>

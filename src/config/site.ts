@@ -22,3 +22,6 @@ export const RESERVED_SLUGS = [
   "offline", "settings", "help", "aide", "tarifs", "pricing", "about", "legal",
   "privacy", "terms", "www", "mail", "support", "status",
 ] as const;
+
+/** WhatsApp number of the Tablimo team (support, forgotten passwords, plan payments). */
+export const SUPPORT_WHATSAPP = process.env.NEXT_PUBLIC_SUPPORT_WHATSAPP ?? "+2250700000000";

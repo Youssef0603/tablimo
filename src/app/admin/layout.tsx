@@ -10,7 +10,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   await requireAdminPage();
   return (
     <ToastProvider>
-      <div className="min-h-dvh">
+      <div className="min-h-dvh bg-surface-muted">
         <header className="sticky top-0 z-20 border-b border-line bg-ink text-white">
           <div className="mx-auto flex max-w-3xl items-center gap-2 overflow-x-auto px-4 py-2">
             <Link href="/admin" className="mr-2 min-h-11 shrink-0 content-center font-extrabold">{site.name} · Admin</Link>

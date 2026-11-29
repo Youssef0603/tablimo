@@ -1,0 +1,39 @@
+"use client";
+import type { Locale } from "@/config/site";
+import { tr, type MenuStrings } from "@/lib/i18n";
+import type { PublicDish } from "@/lib/menu-types";
+import { AddButton } from "./AddButton";
+import { Img } from "./Img";
+import { PriceLabel } from "./Price";
+
+/** Horizontal carousel of photo cards (popular dishes). */
+export function Popular({ dishes, locale, t, qtyOf, canOrder, onOpen, onQuickAdd }: {
+  dishes: PublicDish[]; locale: Locale; t: MenuStrings; qtyOf: (id: string) => number; canOrder: boolean;
+  onOpen: (id: string) => void; onQuickAdd: (d: PublicDish) => void;
+}) {
+  if (dishes.length < 2) return null;
+  return (
+    <section aria-labelledby="popular-title" className="pt-6">
+      <h2 id="popular-title" className="px-4 text-xl font-extrabold">{t.popular}</h2>
+      <ul className="no-scrollbar mt-3 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-4 px-4 pb-1">
+        {dishes.map((d) => {
+          const name = tr(d, "name", locale);
+          return (
+            <li key={d.id} className="relative w-[148px] shrink-0 snap-start">
+              <button type="button" onClick={() => onOpen(d.id)} className="block w-full text-left" aria-label={name}>
+                <div className="relative">
+                  <Img path={d.image_path!} sizes="148px" max={400} className="aspect-square w-full rounded-card" />
+                </div>
+                <p className="mt-2 line-clamp-2 text-sm leading-snug font-semibold">{name}</p>
+                <PriceLabel dish={d} t={t} className="text-sm text-ink-muted tabular-nums" />
+              </button>
+              {canOrder && d.available && (
+                <AddButton qty={qtyOf(d.id)} label={t.quickAdd(name)} onClick={() => onQuickAdd(d)} className="absolute top-[104px] right-2" />
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}

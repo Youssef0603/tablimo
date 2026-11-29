@@ -11,14 +11,17 @@ Every secret lives in environment variables; nothing secret is committed.
    pnpm supabase link --project-ref <ref>
    pnpm supabase db push          # applies supabase/migrations/*
    ```
-   Do **not** run `seed.sql` in production (demo data only).
-3. Auth settings (Dashboard → Authentication):
-   - Site URL `https://tablimo.com`, redirect URLs `https://tablimo.com/**`.
-   - E-mail: add an SMTP provider (e.g. Resend / Brevo free tier) and paste `supabase/templates/magic_link.html` as the Magic Link template (subject « Votre code de connexion Tablimo »).
-   - Phone (optional, paid per SMS): enable a provider (Twilio, Vonage…). Until then, owners sign in by e-mail.
-4. Make yourself platform admin (SQL editor), after signing in once:
+   Do **not** run `seed.sql` or `pnpm db:photos` in production (demo data only).
+3. Auth settings (Dashboard → Authentication) — **no e-mail or SMS provider needed**:
+   - Providers → Email: enabled, **"Confirm email" OFF** (owners sign in with phone or e-mail + password).
+   - Providers → Phone: leave disabled (phone numbers are used as a login with a password, no SMS is sent).
+   - Site URL `https://tablimo.com`.
+   - Set `NEXT_PUBLIC_SUPPORT_WHATSAPP` to your team's WhatsApp number (used for "mot de passe oublié").
+   - Later, if you want codes by SMS/e-mail, enable a provider here; the app can switch back to codes.
+4. Create your account on the site, then make yourself platform admin (SQL editor):
    ```sql
    insert into platform_admins (user_id) select id from auth.users where email = 'you@example.com';
+   -- signed up with a phone number? use: where email = 'p2250700000000@phone.tablimo.com'
    ```
 5. `pg_cron` is enabled by the migrations: subscriptions expire nightly (00:15 UTC).
 

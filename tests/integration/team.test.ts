@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it, vi } from "vitest";
-import { makeRestaurant, service, userClient, type Client } from "./helpers";
+import { makeRestaurant, phoneUserClient, service, userClient, type Client } from "./helpers";
 
 let current: Client;
 vi.mock("server-only", () => ({}));
@@ -43,6 +43,20 @@ describe("invitations", () => {
     const { data } = await service().from("memberships").select("role").eq("restaurant_id", r.restaurant.id).eq("user_id", invitee.id).single();
     expect(data!.role).toBe("editor");
     expect(await team.acceptInvitation(token)).toEqual({ ok: false, error: "Cette invitation a déjà été utilisée." });
+  });
+
+  it("invitation by phone number: the person signs up with that number (no SMS) and joins", async () => {
+    const phone = `+22505${String(Date.now()).slice(-8)}`;
+    current = owner;
+    const inv = await team.inviteMember(r.restaurant.id, { contact: phone.slice(4), role: "manager" });
+    expect(inv.ok).toBe(true);
+    const staff = await phoneUserClient(phone);
+    const { data: profile } = await service().from("profiles").select("phone, email").eq("id", staff.id).single();
+    expect(profile).toEqual({ phone, email: null }); // technical login e-mail is not exposed as a contact
+    current = staff.client;
+    expect(await team.acceptInvitation(inv.ok ? inv.data.token : "")).toEqual({ ok: true, data: { restaurantId: r.restaurant.id } });
+    current = owner;
+    expect((await team.removeMember(r.restaurant.id, staff.id)).ok).toBe(true);
   });
 
   it("editors cannot invite or change roles", async () => {

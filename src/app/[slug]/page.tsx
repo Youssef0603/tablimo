@@ -1,7 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
+import { preload } from "react-dom";
+import { imageSrcSet, imageUrl } from "@/lib/images";
 import { site } from "@/config/site";
-import { accentTheme } from "@/lib/color";
 import { dishPriceRange } from "@/lib/menu-seo";
 import { getPublicMenu, listPublicSlugs } from "@/server/services/public-menu";
 import { MenuView } from "./_components/MenuView";
@@ -42,7 +43,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export async function generateViewport({ params }: Props): Promise<Viewport> {
   const { slug } = await params;
   const menu = await getPublicMenu(slug);
-  return { themeColor: menu ? accentTheme(menu.restaurant.accent_color).accent : "#f7f6f4" };
+  return { themeColor: menu?.restaurant.menu_theme === "dark" ? "#0c0c0e" : "#ffffff" };
 }
 
 export default async function RestaurantMenuPage({ params }: Props) {
@@ -50,6 +51,10 @@ export default async function RestaurantMenuPage({ params }: Props) {
   const menu = await getPublicMenu(slug);
   if (!menu) notFound();
   const r = menu.restaurant;
+  // The cover photo is the largest element: start downloading it with the HTML, not after hydration.
+  if (r.cover_path) {
+    preload(imageUrl(r.cover_path, 800), { as: "image", fetchPriority: "high", imageSrcSet: imageSrcSet(r.cover_path, [400, 800]), imageSizes: "(min-width: 672px) 672px, 100vw" });
+  }
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Restaurant",
@@ -76,6 +81,7 @@ export default async function RestaurantMenuPage({ params }: Props) {
   };
   return (
     <>
+      {r.menu_theme === "dark" && <style>{"html,body{background:#0c0c0e;color-scheme:dark}"}</style>}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <MenuView menu={menu} renderedOn={new Date().toISOString().slice(0, 10)} />
     </>

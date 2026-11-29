@@ -26,11 +26,11 @@ export function HoursForm({ rid, initial }: { rid: string; initial: { weekday: n
                 <div key={i} className="mt-1 mb-2 flex items-center gap-2">
                   <label className="sr-only" htmlFor={`o-${d}-${i}`}>{label} ouverture</label>
                   <input id={`o-${d}-${i}`} type="time" value={s.opens_at} onChange={(e) => update(d, week[d]!.map((x, j) => (j === i ? { ...x, opens_at: e.target.value } : x)))}
-                    className="min-h-12 flex-1 rounded-md border border-line-strong bg-surface px-3 text-base" />
+                    className="min-h-12 flex-1 rounded-md bg-surface-muted px-3 text-base" />
                   <span aria-hidden>–</span>
                   <label className="sr-only" htmlFor={`c-${d}-${i}`}>{label} fermeture</label>
                   <input id={`c-${d}-${i}`} type="time" value={s.closes_at} onChange={(e) => update(d, week[d]!.map((x, j) => (j === i ? { ...x, closes_at: e.target.value } : x)))}
-                    className="min-h-12 flex-1 rounded-md border border-line-strong bg-surface px-3 text-base" />
+                    className="min-h-12 flex-1 rounded-md bg-surface-muted px-3 text-base" />
                   {week[d]!.length > 1 && (
                     <button type="button" aria-label="Retirer ce créneau" onClick={() => update(d, week[d]!.filter((_, j) => j !== i))} className="grid size-11 place-items-center text-ink-muted"><IconX size={18} /></button>
                   )}

@@ -1,12 +1,13 @@
 import { expect, test } from "@playwright/test";
-import { loginWithEmail, loginWithPhone, PNG_BYTES } from "./helpers";
+import { freshPhone, loginWithEmail, loginWithPhone, PNG_BYTES, signUpWithPhone } from "./helpers";
 
 test.describe.configure({ mode: "serial" });
 
 test("owner journey: create restaurant, add dish with photo, publish, edit price — public menu updates", async ({ page, browser }) => {
   test.setTimeout(90_000);
   const name = `Maquis Test ${Date.now().toString(36)}`;
-  await loginWithPhone(page, "07 00 00 00 01", "/dashboard/nouveau");
+  await signUpWithPhone(page, freshPhone(), "Owner Test");
+  await expect(page).toHaveURL(/\/dashboard\/nouveau/);
 
   // Onboarding
   await page.getByLabel("Nom du restaurant").fill(name);
@@ -32,7 +33,7 @@ test("owner journey: create restaurant, add dish with photo, publish, edit price
   await page.getByRole("link", { name: "Accueil" }).click();
   await page.getByRole("switch", { name: "Menu en ligne" }).click();
   await expect(page.getByText("Menu publié")).toBeVisible();
-  await expect(page.getByText("Votre menu est en ligne")).toBeVisible();
+  await expect(page.getByText("Vos clients voient votre menu")).toBeVisible();
 
   // Public menu (separate, signed-out browser)
   const slug = (await page.getByText(/\/maquis-test-/).first().textContent())!.split("/").pop()!.trim();
@@ -46,7 +47,8 @@ test("owner journey: create restaurant, add dish with photo, publish, edit price
   await expect(page.getByText("Menu publié").last()).toBeVisible();
   await expect.poll(async () => (await diner.goto(`/${slug}`))?.status(), { timeout: 10_000 }).toBe(200);
   await expect(diner.getByRole("heading", { level: 1, name })).toBeVisible();
-  await expect(diner.getByRole("button", { name: /^Garba spécial/ })).toContainText("1 500 FCFA");
+  const garbaRow = diner.locator("li").filter({ has: diner.getByRole("button", { name: /^Garba spécial/ }) }).last();
+  await expect(garbaRow).toContainText(/1\s500\sFCFA/);
   await expect(diner.locator('img[src*=".webp"], img[src*=".jpg"]').first()).toBeVisible();
 
   // Quick action: change price (≤ 2 taps from home)
@@ -62,7 +64,7 @@ test("owner journey: create restaurant, add dish with photo, publish, edit price
   await expect(page.getByText("Garba spécial : épuisé")).toBeVisible();
 
   // Cache invalidated: the public menu shows the new price and sold-out state
-  await expect.poll(async () => { await diner.reload(); return diner.getByRole("button", { name: /^Garba spécial/ }).textContent(); }, { timeout: 10_000 }).toMatch(/2\s000\sFCFA/);
+  await expect.poll(async () => { await diner.reload(); return garbaRow.textContent(); }, { timeout: 10_000 }).toMatch(/2\s000\sFCFA/);
   await expect(diner.getByRole("button", { name: /Garba spécial — Épuisé/ })).toBeVisible();
 });
 
@@ -100,7 +102,7 @@ test("a user cannot open another restaurant's dashboard", async ({ page }) => {
 
 test("screenshots: dashboard screens", async ({ page }) => {
   test.setTimeout(120_000);
-  await loginWithEmail(page, "awa@tablimo.test", "/dashboard");
+  await loginWithPhone(page, "07 07 11 22 33", "/dashboard");
   const base = "/dashboard/b0000000-0000-4000-8000-000000000001";
   for (const [name, path] of [["dash-home", ""], ["dash-menu", "/menu"], ["dash-prix", "/prix"], ["dash-dispo", "/disponibilite"], ["dash-mdj", "/menu-du-jour"], ["dash-reglages", "/reglages"], ["dash-apparence", "/reglages/apparence"], ["dash-horaires", "/reglages/horaires"]] as const) {
     await page.goto(base + path);

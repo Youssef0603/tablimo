@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import { IconChart, IconHome, IconList, IconSettings } from "@/components/icons";
 import { cn } from "@/lib/cn";
 
+/** Floating pill tab bar (thumb-friendly). */
 export function BottomNav({ rid }: { rid: string }) {
   const path = usePathname();
   const base = `/dashboard/${rid}`;
@@ -11,11 +12,11 @@ export function BottomNav({ rid }: { rid: string }) {
     { href: base, label: "Accueil", icon: IconHome, match: (p: string) => p === base || ["/prix", "/disponibilite", "/menu-du-jour"].some((s) => p.startsWith(base + s)) },
     { href: `${base}/menu`, label: "Menu", icon: IconList, match: (p: string) => p.startsWith(`${base}/menu`) && !p.startsWith(`${base}/menu-du-jour`) },
     { href: `${base}/stats`, label: "Stats", icon: IconChart, match: (p: string) => p.startsWith(`${base}/stats`) },
-    { href: `${base}/reglages`, label: "Réglages", icon: IconSettings, match: (p: string) => p.startsWith(`${base}/reglages`) },
+    { href: `${base}/reglages`, label: "Réglages", icon: IconSettings, match: (p: string) => p.startsWith(`${base}/reglages`) || p.startsWith(`${base}/qr`) || p.startsWith(`${base}/equipe`) },
   ];
   return (
-    <nav aria-label="Navigation principale" className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur">
-      <ul className="mx-auto grid max-w-md grid-cols-4">
+    <nav aria-label="Navigation principale" className="fixed inset-x-0 bottom-0 z-30 px-3 pb-[max(.75rem,env(safe-area-inset-bottom))]">
+      <ul className="mx-auto grid max-w-md grid-cols-4 rounded-full bg-surface/95 p-1.5 shadow-raised backdrop-blur-xl">
         {items.map(({ href, label, icon: Icon, match }) => {
           const active = match(path);
           return (
@@ -23,9 +24,9 @@ export function BottomNav({ rid }: { rid: string }) {
               <Link
                 href={href}
                 aria-current={active ? "page" : undefined}
-                className={cn("flex min-h-16 flex-col items-center justify-center gap-1 text-xs font-semibold", active ? "text-accent-text" : "text-ink-muted")}
+                className={cn("flex min-h-13 flex-col items-center justify-center gap-0.5 rounded-full text-[11px] font-semibold transition-colors", active ? "bg-ink text-canvas" : "text-ink-muted")}
               >
-                <Icon size={22} strokeWidth={active ? 2.4 : 2} />
+                <Icon size={21} strokeWidth={active ? 2.4 : 2} />
                 {label}
               </Link>
             </li>

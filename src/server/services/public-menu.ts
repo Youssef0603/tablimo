@@ -6,6 +6,8 @@ import { createAnonClient } from "@/server/db/clients";
 import type { PublicMenu } from "@/lib/menu-types";
 
 export const menuTag = (slug: string) => `menu:${slug.toLowerCase()}`;
+/** Bump when the shape of get_public_menu() changes, so cached menus from a previous deploy are ignored. */
+const MENU_CACHE_VERSION = "v2";
 export const MENU_SLUGS_TAG = "menu-slugs";
 
 /**
@@ -22,7 +24,7 @@ export function getPublicMenu(slug: string): Promise<PublicMenu | null> {
       if (error) throw new Error(`get_public_menu failed: ${error.message}`);
       return (data as unknown as PublicMenu | null) ?? null;
     },
-    ["public-menu", key],
+    ["public-menu", MENU_CACHE_VERSION, key],
     { tags: [menuTag(key)], revalidate: 3600 },
   )();
 }

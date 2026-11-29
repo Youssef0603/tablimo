@@ -1,45 +1,79 @@
 @import "tailwindcss";
 
 /*
- * Tablimo design tokens.
- * Use only these tokens (via Tailwind utilities like bg-surface, text-ink-muted, rounded-card…).
- * --accent* are overridden per restaurant on the diner menu (see lib/color.ts).
+ * Tablimo design tokens — clean, photo-first, modern.
+ * Use only these tokens (bg-surface, text-ink-muted, rounded-card…).
+ * Colours are CSS variables so a restaurant menu can switch to the dark theme
+ * ([data-theme="dark"]) and use its own accent (--accent*, see lib/color.ts).
  */
 :root {
+  --canvas: #ffffff;
+  --surface: #ffffff;
+  --surface-muted: #f3f3f4;
+  --surface-raised: #ffffff;
+  --line: #ececee;
+  --line-strong: #d6d6da;
+  --ink: #0e0e10;
+  --ink-muted: #616168;
+  --ink-subtle: #8b8b93;
+  --overlay: rgb(14 14 16 / 0.5);
+  --positive: #13803f;
+  --negative: #c0271b;
+
   --accent: #c24a27;
   --on-accent: #ffffff;
   --accent-text: #b64625;
   --accent-soft: #fceeea;
 }
 
-@theme {
-  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+[data-theme="dark"] {
+  --canvas: #0c0c0e;
+  --surface: #161618;
+  --surface-muted: #222225;
+  --surface-raised: #1c1c1f;
+  --line: #2a2a2e;
+  --line-strong: #3a3a40;
+  --ink: #f5f5f6;
+  --ink-muted: #a9a9b0;
+  --ink-subtle: #7d7d85;
+  --overlay: rgb(0 0 0 / 0.65);
+  --positive: #4ade80;
+  --negative: #ff8a80;
+  color-scheme: dark;
+}
 
-  /* Neutrals (warm) */
-  --color-canvas: #f7f6f4;
-  --color-surface: #ffffff;
-  --color-surface-muted: #f1efec;
-  --color-line: #e6e3de;
-  --color-line-strong: #cfcac2;
-  --color-ink: #1c1a17;
-  --color-ink-muted: #5f5a52;
-  --color-ink-subtle: #77716a;
+@theme inline {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 
-  /* Brand + semantic */
-  --color-brand: #e4572e;
-  --color-brand-ink: #b64625;
-  --color-success: #1f7a4d;
-  --color-success-soft: #e5f4ec;
-  --color-warning: #8a5a00;
-  --color-warning-soft: #fdf3dc;
-  --color-danger: #b42318;
-  --color-danger-soft: #fdecea;
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-surface-raised: var(--surface-raised);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-ink-subtle: var(--ink-subtle);
 
-  /* Per-restaurant accent (CSS vars set at runtime) */
+  --color-positive: var(--positive);
+  --color-negative: var(--negative);
   --color-accent: var(--accent);
   --color-on-accent: var(--on-accent);
   --color-accent-text: var(--accent-text);
   --color-accent-soft: var(--accent-soft);
+}
+
+@theme {
+  /* Brand + semantic */
+  --color-brand: #e4572e;
+  --color-brand-ink: #b64625;
+  --color-success: #13803f;
+  --color-success-soft: #e3f6ea;
+  --color-warning: #8a5a00;
+  --color-warning-soft: #fdf3dc;
+  --color-danger: #c0271b;
+  --color-danger-soft: #fdecea;
+  --color-whatsapp: #128c4b;
 
   /* Type scale (mobile-first) */
   --text-xs: 0.75rem;
@@ -47,30 +81,34 @@
   --text-sm: 0.875rem;
   --text-sm--line-height: 1.25rem;
   --text-base: 1rem;
-  --text-base--line-height: 1.5rem;
+  --text-base--line-height: 1.45rem;
   --text-lg: 1.125rem;
-  --text-lg--line-height: 1.625rem;
+  --text-lg--line-height: 1.55rem;
   --text-xl: 1.375rem;
   --text-xl--line-height: 1.75rem;
   --text-2xl: 1.75rem;
-  --text-2xl--line-height: 2.125rem;
+  --text-2xl--line-height: 2.05rem;
   --text-3xl: 2.25rem;
   --text-3xl--line-height: 2.5rem;
+  --text-4xl: 2.75rem;
+  --text-4xl--line-height: 2.95rem;
 
   /* Radius */
-  --radius-sm: 0.5rem;
-  --radius-md: 0.75rem;
-  --radius-card: 1rem;
-  --radius-sheet: 1.5rem;
+  --radius-sm: 0.625rem;
+  --radius-md: 0.875rem;
+  --radius-card: 1.25rem;
+  --radius-sheet: 1.75rem;
 
   /* Elevation */
-  --shadow-card: 0 1px 2px rgb(28 26 23 / 0.06), 0 1px 1px rgb(28 26 23 / 0.04);
-  --shadow-raised: 0 8px 24px rgb(28 26 23 / 0.12), 0 2px 6px rgb(28 26 23 / 0.08);
+  --shadow-card: 0 1px 2px rgb(14 14 16 / 0.04), 0 4px 16px rgb(14 14 16 / 0.05);
+  --shadow-raised: 0 12px 32px rgb(14 14 16 / 0.16), 0 2px 8px rgb(14 14 16 / 0.08);
+  --shadow-float: 0 2px 6px rgb(14 14 16 / 0.18);
 
   --animate-shimmer: shimmer 1.4s ease-in-out infinite;
-  --animate-sheet-in: sheet-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
-  --animate-fade-in: fade-in 160ms ease-out;
-  --animate-toast-in: toast-in 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-sheet-in: sheet-in 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-fade-in: fade-in 180ms ease-out;
+  --animate-toast-in: toast-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-pop: pop 260ms cubic-bezier(0.2, 0.9, 0.3, 1.4);
 
   @keyframes shimmer {
     0% { background-position: -200% 0; }
@@ -88,6 +126,10 @@
     from { transform: translateY(12px); opacity: 0; }
     to { transform: translateY(0); opacity: 1; }
   }
+  @keyframes pop {
+    0% { transform: scale(0.6); }
+    100% { transform: scale(1); }
+  }
 }
 
 html {
@@ -96,15 +138,18 @@ html {
 }
 
 body {
-  background: var(--color-canvas);
-  color: var(--color-ink);
+  background: var(--canvas);
+  color: var(--ink);
   font-family: var(--font-sans);
+  font-feature-settings: "cv11", "ss01";
 }
 
+h1, h2, h3 { letter-spacing: -0.02em; }
+
 :focus-visible {
-  outline: 3px solid var(--color-accent-text);
+  outline: 3px solid var(--accent-text);
   outline-offset: 2px;
-  border-radius: 4px;
+  border-radius: 6px;
 }
 
 @media (prefers-reduced-motion: reduce) {

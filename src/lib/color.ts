@@ -52,7 +52,7 @@ export interface AccentTheme {
  * Build a theme that always meets WCAG AA, whatever colour the owner picks.
  * The fill keeps the owner's colour; text-on-white variant is darkened until it passes.
  */
-export function accentTheme(input: string | null | undefined): AccentTheme {
+export function accentTheme(input: string | null | undefined, mode: "light" | "dark" = "light"): AccentTheme {
   const base = hexToRgb(input ?? "") ?? hexToRgb(DEFAULT_ACCENT)!;
   let fill = base;
   let on = WHITE;
@@ -68,14 +68,17 @@ export function accentTheme(input: string | null | undefined): AccentTheme {
       fill = cand;
     }
   }
+  if (mode === "dark") {
+    // Dark menus: soft tint is a deep version of the colour, text accent is lightened.
+    const surface: RGB = [22, 22, 24];
+    const soft = mix(base, surface, 0.8);
+    let text = base;
+    for (let t = 0.05; t <= 1 && contrast(text, soft) < 4.5; t += 0.05) text = mix(base, WHITE, t);
+    return { accent: rgbToHex(fill), onAccent: rgbToHex(on), accentText: rgbToHex(text), accentSoft: rgbToHex(soft) };
+  }
   // Text accent must stay readable on white AND on the soft tint (used for highlighted cards).
   const soft = mix(base, WHITE, 0.9);
   let text = base;
   for (let t = 0.05; t <= 1 && contrast(text, soft) < 4.5; t += 0.05) text = mix(base, BLACK, t);
-  return {
-    accent: rgbToHex(fill),
-    onAccent: rgbToHex(on),
-    accentText: rgbToHex(text),
-    accentSoft: rgbToHex(soft),
-  };
+  return { accent: rgbToHex(fill), onAccent: rgbToHex(on), accentText: rgbToHex(text), accentSoft: rgbToHex(soft) };
 }

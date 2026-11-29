@@ -10,7 +10,7 @@ export default async function AppearancePage({ params }: { params: Promise<{ rid
     <>
       <PageHeader title="Apparence" back={`/dashboard/${rid}/reglages`} subtitle="Votre menu prend vos couleurs." />
       <RequireRole role={role} min="manager">
-        <AppearanceForm rid={rid} logo={r.logo_path} cover={r.cover_path} accent={r.accent_color} name={r.name} />
+        <AppearanceForm rid={rid} logo={r.logo_path} cover={r.cover_path} accent={r.accent_color} name={r.name} theme={r.menu_theme as "light" | "dark"} />
       </RequireRole>
     </>
   );

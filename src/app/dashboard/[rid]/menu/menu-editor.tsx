@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
-import { IconPlus, IconSettings } from "@/components/icons";
+import { IconCamera, IconPlus, IconSettings } from "@/components/icons";
 import { Button, Card, EmptyState, Input, Sheet, Toggle } from "@/components/ui";
 import { SortableList } from "@/components/dashboard/SortableList";
 import { useAction } from "@/components/dashboard/use-action";
@@ -55,7 +55,7 @@ export function MenuEditor({ rid, menu }: { rid: string; menu: EditableCategory[
           items={menu}
           label={(c) => c.name_fr}
           onReorder={(ids) => run(() => reorderCategories(rid, ids), { success: "Ordre enregistré" })}
-          className="divide-y divide-line overflow-hidden rounded-card border border-line/70 bg-surface shadow-card"
+          className="divide-y divide-line overflow-hidden rounded-card bg-surface shadow-card"
           render={(c, handle) => (
             <div className="flex items-center gap-2 py-1 pr-4 pl-1">{handle}<span className="font-bold">{c.name_fr}</span><span className="ml-auto text-sm text-ink-muted">{c.dishes.length}</span></div>
           )}
@@ -78,12 +78,12 @@ export function MenuEditor({ rid, menu }: { rid: string; menu: EditableCategory[
                 items={c.dishes}
                 label={(d) => d.name_fr}
                 onReorder={(ids) => run(() => reorderDishes(rid, c.id, ids), { success: "Ordre enregistré" })}
-                className="divide-y divide-line overflow-hidden rounded-t-card border border-b-0 border-line/70 bg-surface shadow-card"
+                className="divide-y divide-line overflow-hidden rounded-t-card bg-surface shadow-card"
                 render={(d, handle) => <DishLine rid={rid} dish={d} handle={handle} />}
               />
             )}
             <Link href={`/dashboard/${rid}/menu/plat/nouveau?categorie=${c.id}`}
-              className={cn("flex min-h-12 items-center justify-center gap-2 border border-line/70 bg-surface text-sm font-bold text-accent-text shadow-card", c.dishes.length ? "rounded-b-card" : "rounded-card border-dashed")}>
+              className={cn("flex min-h-12 items-center justify-center gap-2 border-t border-line bg-surface text-sm font-bold text-accent-text shadow-card", c.dishes.length ? "rounded-b-card" : "rounded-card border-t-0")}>
               <IconPlus size={18} /> Ajouter un plat
             </Link>
           </section>
@@ -103,9 +103,9 @@ function DishLine({ rid, dish, handle }: { rid: string; dish: EditableDish; hand
       <Link href={`/dashboard/${rid}/menu/plat/${dish.id}`} className="flex min-h-14 min-w-0 flex-1 items-center gap-3">
         {dish.image_path ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={imageUrl(dish.image_path, 400)} alt="" width={48} height={48} loading="lazy" className="size-12 shrink-0 rounded-md object-cover" />
+          <img src={imageUrl(dish.image_path, 400)} alt="" width={56} height={56} loading="lazy" className="size-14 shrink-0 rounded-xl object-cover" />
         ) : (
-          <span aria-hidden className="grid size-12 shrink-0 place-items-center rounded-md bg-surface-muted text-lg">🍽️</span>
+          <span aria-hidden className="grid size-14 shrink-0 place-items-center rounded-xl bg-surface-muted text-ink-subtle"><IconCamera size={20} /></span>
         )}
         <span className="min-w-0">
           <span className={cn("block truncate font-semibold", !dish.visible && "text-ink-muted line-through")}>{dish.name_fr}</span>

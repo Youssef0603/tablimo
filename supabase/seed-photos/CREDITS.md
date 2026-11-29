@@ -1,0 +1,59 @@
+# Demo photo credits
+
+Used only for local/staging demo data. Unsplash License, or Wikimedia Commons (CC0 / CC BY-SA 4.0, credit required) as listed per photo.
+
+- `cover-maquis` — Keesha's Kitchen — Unsplash License — https://unsplash.com/photos/PqG32DYCTM8
+- `cover-lebanese` — Chetanya Sharma — Unsplash License — https://unsplash.com/photos/zyeyksoJf78
+- `cover-cafe` — Fahmi Fakhrudin — Unsplash License — https://unsplash.com/photos/nzyzAUsbV0M
+- `poulet-braise` — Sven Lippmann — Unsplash License — https://unsplash.com/photos/hsoJOlqsBeU
+- `poisson-braise` — Michael Lock — Unsplash License — https://unsplash.com/photos/hVnClpnYUUk
+- `carpe-braisee` — Abhijit Biswas — Unsplash License — https://unsplash.com/photos/6fmwFzYbLqk
+- `choukouya` — Marckandy — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Choukouya_de_mouton.JPG
+- `brochettes` — Edouard TAMBA — Unsplash License — https://unsplash.com/photos/4jRyugKbQdw
+- `garba` — Modjou — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Un_plat_de_garba_2.jpg
+- `kedjenou` — African Hope — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Kedjenou_poulet_sauce_claire.JPG
+- `attieke-poisson` — Kod B — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Attieke_serves_with_fried_carp.jpg
+- `sauce-graine` — VK bro — Unsplash License — https://unsplash.com/photos/al9eh9QkdPA
+- `foutou` — Rejoice Denhere — Unsplash License — https://unsplash.com/photos/Z4u67tvjYEo
+- `placali` — Gourmet Lenz — Unsplash License — https://unsplash.com/photos/K7HWtKAHDfc
+- `alloco-poulet` — Zakouski — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Atti%C3%A9k%C3%A9,_alloco,_poulet.jpg
+- `alloco` — Griffin Wooldridge — Unsplash License — https://unsplash.com/photos/iZizDMsDeIo
+- `attieke` — Samigolden07 — CC0 — https://commons.wikimedia.org/wiki/File:Atti%C3%A9k%C3%A9_poisson_fum%C3%A9_(APF).jpg
+- `riz-blanc` — Pille R. Priske — Unsplash License — https://unsplash.com/photos/xmuIgjuQG0M
+- `frites-igname` — Joyce Panda — Unsplash License — https://unsplash.com/photos/lpsbMRRqMQw
+- `bissap` — Gabi Miranda — Unsplash License — https://unsplash.com/photos/d2l4XbFILG8
+- `gnamakoudji` — Farsai Chaikulngamdee — Unsplash License — https://unsplash.com/photos/ktwdY1TnefE
+- `biere` — Timothy Dykes — Unsplash License — https://unsplash.com/photos/Lq1rOaigDoY
+- `coca` — Qasim Malick — Unsplash License — https://unsplash.com/photos/i597Mg_WSPw
+- `eau` — TAKA SAIEN — Unsplash License — https://unsplash.com/photos/4f9JXwc-wHM
+- `houmous` — Andrea Niebuhr — Unsplash License — https://unsplash.com/photos/gQezj6tMnGY
+- `moutabal` — Chez Le Libanais — Unsplash License — https://unsplash.com/photos/GfjSm9IvI3Q
+- `taboule` — Chez Le Libanais — Unsplash License — https://unsplash.com/photos/m5YZbsHYeWk
+- `fattouche` — Chez Le Libanais — Unsplash License — https://unsplash.com/photos/r1ojWpwr4Uc
+- `falafel` — Chez Le Libanais — Unsplash License — https://unsplash.com/photos/9oepWGu1bSQ
+- `kebbe` — Chez Le Libanais — Unsplash License — https://unsplash.com/photos/Go_BsrnVId4
+- `rakakat` — Chez Le Libanais — Unsplash License — https://unsplash.com/photos/ZaBkGjr2Nag
+- `chawarma-poulet` — Syed Hussaini — Unsplash License — https://unsplash.com/photos/SbdKIToYH1c
+- `chawarma-boeuf` — Alexander Mils — Unsplash License — https://unsplash.com/photos/SNLfVYmL8os
+- `chich-taouk` — Mihir Sabnis — Unsplash License — https://unsplash.com/photos/FOZbF67e-DE
+- `kafta` — Christopher Chung — Unsplash License — https://unsplash.com/photos/1gM1sC9gXEY
+- `grillade-mixte` — Markus Winkler — Unsplash License — https://unsplash.com/photos/WHtVB-RiW2I
+- `baklava` — Benjamin Chambon — Unsplash License — https://unsplash.com/photos/OEDeQheVySQ
+- `mouhallabie` — Zulkarnain Nasution — Unsplash License — https://unsplash.com/photos/9j89eqlrqSo
+- `citronnade` — Ahmadreza Rezaie — Unsplash License — https://unsplash.com/photos/U-EKeLfuTGU
+- `ayran` — Ellie Ellien — Unsplash License — https://unsplash.com/photos/D0DY3mA3T7Q
+- `cocktail-fruits` — Alice Pasqual — Unsplash License — https://unsplash.com/photos/ru4Hqo9pF1o
+- `expresso` — Nathan Dumlao — Unsplash License — https://unsplash.com/photos/dAYJfrtVjh0
+- `cappuccino` — Sepehr Moazed — Unsplash License — https://unsplash.com/photos/7zow7-ZranQ
+- `cafe-touba` — Jarek Ceborski — Unsplash License — https://unsplash.com/photos/IhqDpFz7I8Q
+- `the-menthe` — Massimo Adami — Unsplash License — https://unsplash.com/photos/Lj6OgKfNkdI
+- `chocolat-chaud` — Karthick Gislen — Unsplash License — https://unsplash.com/photos/yDW7zDoDRQo
+- `formule-petit-dej` — Cathrine Skovly — Unsplash License — https://unsplash.com/photos/U9psvXI8Kvw
+- `croissant` — Richard Bell — Unsplash License — https://unsplash.com/photos/ikkTOvSkdEg
+- `pain-au-chocolat` — Vicky Nguyen — Unsplash License — https://unsplash.com/photos/XDS-YmjUUvY
+- `omelette` — Amin Zabardast — Unsplash License — https://unsplash.com/photos/TpdD-DDOF6Q
+- `jus-gingembre` — Jaqueline Pelzer — Unsplash License — https://unsplash.com/photos/i2NCZH0XLaE
+- `jus-ananas` — Hogir saeed — Unsplash License — https://unsplash.com/photos/OzrNJBy1EK4
+- `smoothie-mangue` — Julia Zyablova — Unsplash License — https://unsplash.com/photos/KlVIYmGVRQ8
+- `cake-banane` — Diego Arenas de Rodrigo — Unsplash License — https://unsplash.com/photos/v9tfW-F6zt4
+- `tarte-coco` — Ashley Byrd — Unsplash License — https://unsplash.com/photos/38i8KHiLEgE

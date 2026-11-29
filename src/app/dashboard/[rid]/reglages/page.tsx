@@ -3,6 +3,7 @@ import type { ComponentType, SVGProps } from "react";
 import { IconChevronRight, IconClock, IconPin, IconCrown, IconInfo, IconLink, IconPalette, IconQr, IconUpload, IconUsers } from "@/components/icons";
 import { PageHeader } from "@/components/dashboard/PageHeader";
 import { site } from "@/config/site";
+import { isPhoneAuthEmail } from "@/lib/auth-identity";
 import { atLeast, getRestaurantContext } from "@/server/services/restaurant-context";
 
 type Item = { href: string; label: string; hint: string; icon: ComponentType<SVGProps<SVGSVGElement> & { size?: number }>; min: "editor" | "manager" | "owner" };
@@ -22,11 +23,12 @@ export default async function SettingsPage({ params }: { params: Promise<{ rid: 
     { href: `${base}/import`, label: "Importer un menu papier", hint: "Photo ou PDF de votre menu actuel", icon: IconUpload, min: "editor" },
     { href: `/dashboard/${rid}/equipe`, label: "Équipe", hint: "Inviter des collaborateurs", icon: IconUsers, min: "owner" },
     { href: `${base}/formule`, label: "Formule", hint: plan?.name ?? "", icon: IconCrown, min: "manager" },
+    { href: `${base}/compte`, label: "Mon compte", hint: "Nom, mot de passe", icon: IconUsers, min: "editor" },
   ];
   return (
     <>
       <PageHeader title="Réglages" />
-      <ul className="divide-y divide-line overflow-hidden rounded-card border border-line/70 bg-surface shadow-card">
+      <ul className="divide-y divide-line overflow-hidden rounded-card bg-surface shadow-card">
         {items.filter((i) => atLeast(role, i.min)).map(({ href, label, hint, icon: Icon }) => (
           <li key={href}>
             <Link href={href} className="flex min-h-16 items-center gap-3 px-4 py-2 active:bg-surface-muted">
@@ -38,7 +40,7 @@ export default async function SettingsPage({ params }: { params: Promise<{ rid: 
         ))}
       </ul>
       <div className="mt-6 flex flex-col items-center gap-2 text-sm text-ink-muted">
-        <p>Connecté : {user.email ?? user.phone}</p>
+        <p>Connecté : {isPhoneAuthEmail(user.email) ? "par téléphone" : user.email}</p>
         <form action="/auth/signout" method="post"><button className="min-h-11 font-semibold text-danger">Se déconnecter</button></form>
       </div>
     </>

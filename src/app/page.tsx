@@ -1,77 +1,116 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
-import { IconChevronRight, IconQr, IconStar, IconTag, IconWhatsApp } from "@/components/icons";
-import { ButtonLink, Card } from "@/components/ui";
+import { IconCheck, IconQr, IconStar, IconTag, IconWhatsApp } from "@/components/icons";
 import { site } from "@/config/site";
 
 export const metadata: Metadata = {
   title: { absolute: `${site.name} — Le menu digital des restaurants d'Abidjan` },
-  description: "Votre menu sur le téléphone de vos clients en un scan. Sans application. Changez vos prix en quelques secondes. Commandes sur WhatsApp.",
+  description: "Votre menu sur le téléphone de vos clients en un scan. Photos, prix en FCFA, menu du jour et commandes WhatsApp. Sans application.",
   alternates: { canonical: "/" },
 };
 
 const FEATURES = [
-  { icon: IconQr, title: "Un scan, et le menu s'affiche", text: "Pas d'application à installer, pas de compte. Même sur un petit téléphone en 3G." },
-  { icon: IconTag, title: "Prix et plats modifiés en 5 secondes", text: "Un plat épuisé ? Un nouveau prix ? Changez-le depuis votre téléphone, c'est en ligne tout de suite." },
-  { icon: IconWhatsApp, title: "Commandes sur WhatsApp", text: "Vos clients choisissent leurs plats et vous envoient la commande sur votre WhatsApp." },
-  { icon: IconStar, title: "Menu du jour mis en avant", text: "Votre formule du jour s'affiche en haut du menu, avec photo et prix en FCFA." },
+  { icon: IconQr, title: "Un scan, c'est ouvert", text: "Pas d'application, pas de compte. Rapide même en 3G.", tint: "bg-[#e9f0ff] text-[#2453b8]" },
+  { icon: IconTag, title: "Prix modifiés en 5 s", text: "Plat épuisé, nouveau prix : changez-le depuis votre téléphone.", tint: "bg-[#fff1e8] text-[#b4501f]" },
+  { icon: IconWhatsApp, title: "Commandes WhatsApp", text: "Le client choisit ses plats et vous envoie sa commande.", tint: "bg-[#e3f6ea] text-[#13803f]" },
+  { icon: IconStar, title: "Menu du jour en vedette", text: "Votre formule du jour s'affiche en grand, en haut du menu.", tint: "bg-[#fff6db] text-[#8a5a00]" },
 ];
 
 const DEMOS = [
-  { slug: "chez-tantie-awa", name: "Chez Tantie Awa", kind: "Maquis · Marcory", color: "#D35400" },
-  { slug: "le-cedre", name: "Le Cèdre", kind: "Libanais · Zone 4", color: "#1F6F50" },
-  { slug: "cafe-du-plateau", name: "Café du Plateau", kind: "Café · Plateau", color: "#6B4226" },
+  { slug: "chez-tantie-awa", name: "Chez Tantie Awa", kind: "Maquis · Marcory" },
+  { slug: "le-cedre", name: "Le Cèdre", kind: "Libanais · Zone 4" },
+  { slug: "cafe-du-plateau", name: "Café du Plateau", kind: "Café · Plateau" },
+];
+
+const PLANS = [
+  { name: "Gratuit", price: "0 FCFA", items: ["Menu illimité dans le temps", "60 plats, 20 photos", "QR code à imprimer", "Commandes WhatsApp"] },
+  { name: "Pro", price: "10 000 FCFA / mois", items: ["500 plats et photos", "QR code par table", "Statistiques sur 1 an", "Sans mention Tablimo", "Équipe et plusieurs adresses"], highlight: true },
 ];
 
 export default function Home() {
   return (
-    <main className="mx-auto flex max-w-md flex-col gap-10 px-5 pt-10 pb-16">
-      <header className="flex items-center justify-between">
-        <span className="text-xl font-extrabold tracking-tight text-brand-ink">{site.name}</span>
-        <Link href="/connexion" className="min-h-11 content-center rounded-md px-3 text-sm font-semibold">Se connecter</Link>
+    <main className="overflow-x-clip">
+      <header className="mx-auto flex max-w-5xl items-center justify-between px-5 py-4">
+        <span className="text-xl font-black tracking-tight">{site.name}<span className="text-brand">.</span></span>
+        <Link href="/connexion" className="flex h-10 items-center rounded-full bg-surface-muted px-4 text-sm font-semibold">Se connecter</Link>
       </header>
 
-      <section className="flex flex-col gap-5">
-        <h1 className="text-3xl font-extrabold tracking-tight text-balance">Votre menu sur le téléphone de vos clients, en un scan.</h1>
-        <p className="text-lg text-ink-muted">Pour les maquis, restaurants, cafés et lounges d&apos;Abidjan. Créez votre menu en 10 minutes, imprimez vos QR codes, c&apos;est prêt.</p>
-        <div className="flex flex-col gap-3">
-          <ButtonLink href="/connexion?next=%2Fdashboard%2Fnouveau" size="lg" block>Créer mon menu gratuitement</ButtonLink>
-          <ButtonLink href="/chez-tantie-awa" variant="secondary" size="lg" block>Voir un menu exemple</ButtonLink>
+      <section className="relative mx-auto grid max-w-5xl gap-10 px-5 pt-6 pb-16 md:grid-cols-2 md:items-center md:pt-16">
+        <div aria-hidden className="absolute -top-40 -right-40 -z-10 size-[520px] rounded-full bg-[radial-gradient(circle,#ffd9c7_0%,transparent_65%)] opacity-80" />
+        <div className="flex flex-col gap-6">
+          <span className="w-fit rounded-full bg-surface-muted px-3 py-1 text-sm font-semibold">🇨🇮 Fait pour Abidjan</span>
+          <h1 className="text-[42px] leading-[1.02] font-black tracking-[-0.035em] text-balance md:text-6xl">
+            Le menu qui donne <span className="text-brand">faim</span>, en un scan.
+          </h1>
+          <p className="text-lg text-ink-muted">Photos, prix en FCFA, menu du jour et commandes WhatsApp. Pour les maquis, restaurants, cafés et lounges. Sans application.</p>
+          <div className="flex flex-col gap-3 sm:flex-row">
+            <Link href="/connexion?next=%2Fdashboard%2Fnouveau" className="flex h-14 items-center justify-center rounded-full bg-ink px-7 text-[17px] font-bold text-canvas">Créer mon menu gratuit</Link>
+            <Link href="/chez-tantie-awa" className="flex h-14 items-center justify-center rounded-full bg-surface-muted px-7 text-[17px] font-bold">Voir un exemple</Link>
+          </div>
+          <p className="text-sm text-ink-muted">Prêt en 10 minutes · Paiement Wave ou Orange Money</p>
         </div>
-        <p className="text-sm text-ink-muted">Gratuit pour commencer · Sans engagement · Paiement par Wave ou Orange Money</p>
+        <div className="relative mx-auto w-[280px] md:w-[320px]">
+          <div className="overflow-hidden rounded-[44px] border-[10px] border-[#0e0e10] bg-[#0e0e10] shadow-[0_40px_80px_-20px_rgb(0_0_0/0.35)]">
+            <Image src="/landing/menu-preview.webp" alt="Aperçu d'un menu Tablimo sur téléphone" width={720} height={1560} priority className="h-auto w-full" />
+          </div>
+          <div className="absolute -bottom-5 -left-8 flex items-center gap-2 rounded-full bg-surface px-4 py-3 shadow-raised">
+            <span className="grid size-8 place-items-center rounded-full bg-[#e3f6ea] text-[#13803f]"><IconWhatsApp size={18} /></span>
+            <span className="text-sm font-bold">Nouvelle commande</span>
+          </div>
+        </div>
       </section>
 
-      <section aria-labelledby="features" className="flex flex-col gap-3">
-        <h2 id="features" className="sr-only">Fonctionnalités</h2>
-        {FEATURES.map(({ icon: Icon, title, text }) => (
-          <Card key={title} className="flex gap-4 p-4">
-            <span className="grid size-11 shrink-0 place-items-center rounded-full bg-accent-soft text-accent-text"><Icon size={22} /></span>
-            <div>
-              <h3 className="font-bold">{title}</h3>
-              <p className="text-sm text-ink-muted">{text}</p>
-            </div>
-          </Card>
-        ))}
+      <section aria-labelledby="features" className="mx-auto max-w-5xl px-5 py-10">
+        <h2 id="features" className="text-3xl font-black tracking-tight">Tout ce qu&apos;il faut. Rien de compliqué.</h2>
+        <ul className="mt-6 grid gap-3 sm:grid-cols-2">
+          {FEATURES.map(({ icon: Icon, title, text, tint }) => (
+            <li key={title} className="flex gap-4 rounded-card bg-surface-muted p-5">
+              <span className={`grid size-12 shrink-0 place-items-center rounded-2xl ${tint}`}><Icon size={24} /></span>
+              <div><h3 className="text-lg font-bold">{title}</h3><p className="text-[15px] text-ink-muted">{text}</p></div>
+            </li>
+          ))}
+        </ul>
       </section>
 
-      <section aria-labelledby="demos" className="flex flex-col gap-3">
-        <h2 id="demos" className="text-xl font-extrabold">Ils sont déjà en ligne</h2>
-        <ul className="flex flex-col gap-2">
+      <section aria-labelledby="demos" className="mx-auto max-w-5xl px-5 py-10">
+        <h2 id="demos" className="text-3xl font-black tracking-tight">Essayez-les</h2>
+        <ul className="mt-6 grid gap-3 sm:grid-cols-3">
           {DEMOS.map((d) => (
             <li key={d.slug}>
-              <Link href={`/${d.slug}`} className="flex min-h-16 items-center gap-3 rounded-card border border-line/70 bg-surface px-4 shadow-card">
-                <span aria-hidden className="grid size-10 place-items-center rounded-md font-extrabold text-white" style={{ background: d.color }}>{d.name.charAt(0)}</span>
-                <span className="flex-1"><span className="block font-bold">{d.name}</span><span className="block text-sm text-ink-muted">{d.kind}</span></span>
-                <IconChevronRight className="text-ink-subtle" />
+              <Link href={`/${d.slug}`} className="group block overflow-hidden rounded-card bg-surface shadow-card">
+                <div className="relative aspect-[16/10] overflow-hidden bg-surface-muted">
+                  <Image src={`/landing/${d.slug}.webp`} alt="" fill sizes="(min-width: 640px) 33vw, 100vw" className="object-cover transition-transform duration-500 group-hover:scale-105" />
+                </div>
+                <div className="p-4"><p className="font-bold">{d.name}</p><p className="text-sm text-ink-muted">{d.kind}</p></div>
               </Link>
             </li>
           ))}
         </ul>
       </section>
 
-      <footer className="border-t border-line pt-6 text-sm text-ink-muted">
-        © {site.name} · Abidjan, Côte d&apos;Ivoire
-      </footer>
+      <section aria-labelledby="pricing" className="mx-auto max-w-5xl px-5 py-10">
+        <h2 id="pricing" className="text-3xl font-black tracking-tight">Des prix simples</h2>
+        <ul className="mt-6 grid gap-3 sm:grid-cols-2">
+          {PLANS.map((p) => (
+            <li key={p.name} className={p.highlight ? "rounded-card bg-ink p-6 text-canvas" : "rounded-card bg-surface-muted p-6"}>
+              <p className="text-lg font-bold">{p.name}</p>
+              <p className="mt-1 text-3xl font-black">{p.price}</p>
+              <ul className="mt-4 flex flex-col gap-2">
+                {p.items.map((i) => <li key={i} className="flex items-center gap-2 text-[15px]"><IconCheck size={18} strokeWidth={3} className={p.highlight ? "text-[#4ade80]" : "text-success"} />{i}</li>)}
+              </ul>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="mx-auto max-w-5xl px-5 pt-6 pb-16">
+        <div className="flex flex-col items-start gap-5 rounded-[28px] bg-brand p-8 text-white md:flex-row md:items-center md:justify-between">
+          <p className="text-3xl leading-tight font-black tracking-tight">Votre menu en ligne ce soir.</p>
+          <Link href="/connexion?next=%2Fdashboard%2Fnouveau" className="flex h-14 items-center rounded-full bg-white px-7 text-[17px] font-bold text-[#0e0e10]">Commencer gratuitement</Link>
+        </div>
+        <p className="mt-10 text-sm text-ink-muted">© {site.name} · Abidjan, Côte d&apos;Ivoire</p>
+      </section>
     </main>
   );
 }

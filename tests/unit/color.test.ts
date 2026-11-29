@@ -11,6 +11,12 @@ describe("accentTheme", () => {
     expect(ratio(t.accentText, "#ffffff")).toBeGreaterThanOrEqual(4.5);
     expect(ratio(t.accentText, t.accentSoft)).toBeGreaterThanOrEqual(4.5);
   });
+  it.each(samples)("dark theme is accessible for %s", (hex) => {
+    const t = accentTheme(hex, "dark");
+    expect(ratio(t.accent, t.onAccent)).toBeGreaterThanOrEqual(4.5);
+    expect(ratio(t.accentText, "#161618")).toBeGreaterThanOrEqual(4.5);
+    expect(ratio(t.accentText, t.accentSoft)).toBeGreaterThanOrEqual(4.5);
+  });
   it("keeps the owner's colour as fill when it already passes", () => {
     expect(accentTheme("#1E3A8A").accent).toBe("#1e3a8a");
     expect(accentTheme("#FFD400").onAccent).toBe("#000000");

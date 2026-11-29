@@ -13,12 +13,14 @@
     "test:e2e": "playwright test",
     "db:start": "supabase start -x vector,logflare,edge-runtime,imgproxy,realtime",
     "db:stop": "supabase stop",
-    "db:reset": "supabase db reset",
+    "db:reset": "supabase db reset && tsx scripts/seed-photos.mts",
     "db:types": "supabase gen types typescript > src/server/db/database.types.ts",
     "screenshots": "playwright test tests/e2e/screenshots.spec.ts",
     "cf:build": "opennextjs-cloudflare build",
     "cf:preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
-    "cf:deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy"
+    "cf:deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
+    "photos:prepare": "tsx scripts/seed-photos.mts prepare",
+    "db:photos": "tsx scripts/seed-photos.mts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
@@ -44,6 +46,7 @@
     "dotenv": "^18.0.10",
     "eslint": "^9",
     "eslint-config-next": "15.5.29",
+    "sharp": "0.35.5",
     "supabase": "^3.4.0",
     "tailwindcss": "^4",
     "tsx": "^4.23.15",

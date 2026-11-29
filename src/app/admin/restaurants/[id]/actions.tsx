@@ -2,7 +2,7 @@
 import { useState, type FormEvent } from "react";
 import { Button, Card, Input, Toggle, fieldClass } from "@/components/ui";
 import { useAction } from "@/components/dashboard/use-action";
-import { recordPayment, setRestaurantPlan, setRestaurantStatus, transferOwnership } from "@/server/actions/admin";
+import { recordPayment, resetUserPassword, setRestaurantPlan, setRestaurantStatus, transferOwnership } from "@/server/actions/admin";
 
 const METHODS = [["wave", "Wave"], ["orange_money", "Orange Money"], ["mtn_momo", "MTN MoMo"], ["moov_money", "Moov Money"], ["cash", "Espèces"], ["bank", "Virement"], ["other", "Autre"]] as const;
 
@@ -11,6 +11,7 @@ export function AdminRestaurantActions({ rid, status, planId, plans }: { rid: st
   const paid = plans.filter((p) => p.price_fcfa_monthly > 0);
   const [pay, setPay] = useState({ plan_id: paid[0]?.id ?? "", months: "1", method: "wave", reference: "", amount: String(paid[0]?.price_fcfa_monthly ?? "") });
   const [owner, setOwner] = useState({ email: "", phone: "", demote: true });
+  const [newPassword, setNewPassword] = useState<string | null>(null);
 
   async function submitPayment(e: FormEvent) {
     e.preventDefault();
@@ -19,7 +20,7 @@ export function AdminRestaurantActions({ rid, status, planId, plans }: { rid: st
   async function submitOwner(e: FormEvent) {
     e.preventDefault();
     const res = await run(() => transferOwnership(rid, { email: owner.email || null, phone: owner.phone || null, demoteOthers: owner.demote }), { success: "Propriété transférée" });
-    if (res.ok) setOwner({ email: "", phone: "", demote: true });
+    if (res.ok) { setOwner({ email: "", phone: "", demote: true }); setNewPassword(res.data.password ?? null); }
   }
 
   return (
@@ -67,7 +68,18 @@ export function AdminRestaurantActions({ rid, status, planId, plans }: { rid: st
           <Toggle label="Les propriétaires actuels deviennent gérants" checked={owner.demote} onChange={(v) => setOwner({ ...owner, demote: v })} />
           <Button type="submit" variant="secondary" loading={pending} disabled={!owner.email && !owner.phone}>Transférer</Button>
         </form>
+        {newPassword && <p className="rounded-md bg-success-soft p-3 text-[15px]">Nouveau compte créé. Mot de passe temporaire : <strong className="font-mono">{newPassword}</strong></p>}
       </Card>
     </>
+  );
+}
+
+export function ResetPasswordButton({ rid, userId }: { rid: string; userId: string }) {
+  const { run, pending } = useAction();
+  const [pw, setPw] = useState<string | null>(null);
+  if (pw) return <span className="rounded-md bg-success-soft px-2 py-1 font-mono text-sm font-bold">{pw}</span>;
+  return (
+    <button type="button" disabled={pending} onClick={async () => { const r = await run(() => resetUserPassword(rid, userId), { refresh: false }); if (r.ok) setPw(r.data.password); }}
+      className="min-h-9 rounded-full bg-surface-muted px-3 text-xs font-semibold">Nouveau mot de passe</button>
   );
 }

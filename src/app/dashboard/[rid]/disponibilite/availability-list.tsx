@@ -19,7 +19,7 @@ export function AvailabilityList({ rid, menu }: { rid: string; menu: EditableCat
       {menu.filter((c) => c.dishes.length).map((c) => (
         <section key={c.id}>
           <h2 className="mb-1.5 text-sm font-bold uppercase tracking-wider text-ink-muted">{c.name_fr}</h2>
-          <ul className="divide-y divide-line overflow-hidden rounded-card border border-line/70 bg-surface px-4 shadow-card">
+          <ul className="divide-y divide-line overflow-hidden rounded-card bg-surface px-4 shadow-card">
             {c.dishes.map((d) => (
               <li key={d.id} className="py-1">
                 <Toggle

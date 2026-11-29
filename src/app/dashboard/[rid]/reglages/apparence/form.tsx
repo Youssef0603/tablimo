@@ -2,17 +2,18 @@
 import { useState, type CSSProperties } from "react";
 import { PhotoPicker } from "@/components/dashboard/PhotoPicker";
 import { useAction } from "@/components/dashboard/use-action";
-import { Button, Card } from "@/components/ui";
+import { Button, Card, Tabs } from "@/components/ui";
 import { accentTheme } from "@/lib/color";
 import { cn } from "@/lib/cn";
 import { updateRestaurant } from "@/server/actions/restaurant";
 
 const PRESETS = ["#D35400", "#C0392B", "#B03A5B", "#7D3C98", "#1F4E8C", "#0E7C86", "#1F6F50", "#5D7A1F", "#B7950B", "#6B4226", "#2C3E50", "#1C1A17"];
 
-export function AppearanceForm({ rid, logo, cover, accent, name }: { rid: string; logo: string | null; cover: string | null; accent: string; name: string }) {
+export function AppearanceForm({ rid, logo, cover, accent, name, theme: initialTheme }: { rid: string; logo: string | null; cover: string | null; accent: string; name: string; theme: "light" | "dark" }) {
   const { run, pending } = useAction();
   const [color, setColor] = useState(accent.toUpperCase());
-  const theme = accentTheme(color);
+  const [mode, setMode] = useState(initialTheme);
+  const theme = accentTheme(color, mode);
   const preview = { "--accent": theme.accent, "--on-accent": theme.onAccent, "--accent-text": theme.accentText, "--accent-soft": theme.accentSoft } as CSSProperties;
 
   return (
@@ -36,13 +37,19 @@ export function AppearanceForm({ rid, logo, cover, accent, name }: { rid: string
         </label>
       </fieldset>
 
-      <div style={preview} className="overflow-hidden rounded-card border border-line shadow-card" aria-label="Aperçu">
+      <fieldset className="flex flex-col gap-2">
+        <legend className="mb-2 text-sm font-semibold">Style du menu</legend>
+        <Tabs label="Style du menu" value={mode} onChange={(v) => setMode(v as "light" | "dark")} items={[{ id: "light", label: "☀️ Clair" }, { id: "dark", label: "🌙 Sombre" }]} />
+        <p className="text-sm text-ink-muted">Le style sombre est idéal pour les lounges, bars et restaurants le soir.</p>
+      </fieldset>
+
+      <div data-theme={mode} style={preview} className="overflow-hidden rounded-card shadow-card" aria-label="Aperçu">
         <div className="h-16 bg-accent" />
         <div className="flex flex-col gap-3 bg-canvas p-4">
-          <p className="text-lg font-extrabold">{name}</p>
+          <p className="text-lg font-extrabold text-ink">{name}</p>
           <div className="flex gap-2">
             <span className="rounded-full bg-accent px-4 py-2 text-sm font-semibold text-on-accent">Plats</span>
-            <span className="rounded-full border border-line bg-surface px-4 py-2 text-sm font-semibold">Boissons</span>
+            <span className="rounded-full bg-surface-muted px-4 py-2 text-sm font-semibold text-ink">Boissons</span>
           </div>
           <p className="text-sm font-extrabold uppercase tracking-wider text-accent-text">Menu du jour</p>
         </div>
@@ -51,8 +58,8 @@ export function AppearanceForm({ rid, logo, cover, accent, name }: { rid: string
         <p className="text-sm text-ink-muted">Cette couleur est légèrement assombrie sur les boutons pour rester lisible.</p>
       )}
 
-      <Button size="lg" block loading={pending} disabled={color === accent.toUpperCase()} onClick={() => run(() => updateRestaurant(rid, { accent_color: color }), { success: "Couleur enregistrée" })}>
-        Enregistrer la couleur
+      <Button size="lg" block loading={pending} disabled={color === accent.toUpperCase() && mode === initialTheme} onClick={() => run(() => updateRestaurant(rid, { accent_color: color, menu_theme: mode }), { success: "Apparence enregistrée" })}>
+        Enregistrer
       </Button>
     </div>
   );

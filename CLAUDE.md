@@ -39,7 +39,7 @@ It must work for **thousands of restaurants** and **heavy scan traffic** while k
 - SEO-friendly (restaurant name, dishes) and good Open Graph previews when shared on WhatsApp.
 
 ### 3.2 Restaurant owner dashboard (mobile-first web app, installable as PWA)
-- Sign in with phone number (OTP) or email magic link. No passwords to forget.
+- Sign in with phone number or email + password (decided by the owner on 2026-11-29: no paid SMS/e-mail provider at launch). Forgotten password: WhatsApp support, admin resets it. SMS codes can be added later.
 - Onboarding: restaurant name, logo, cover, accent colour, address, hours, WhatsApp number.
 - Menu editor: categories (reorder by drag), dishes (add/edit/duplicate/delete, reorder), photos (upload from phone camera; auto-compress and crop), variants/options, tags, availability toggle (one tap), translations.
 - **Quick actions**: "change a price", "mark sold out", "set menu of the day" reachable in ≤ 2 taps from the home screen.
@@ -94,7 +94,7 @@ Requirements and constraints:
 
 1. Propose architecture + data model + cost estimate (section 4). Wait for approval.
 2. Project setup, design system, CI, environments.
-3. Database schema, RLS policies, auth (phone OTP / magic link), roles, tenant-isolation tests.
+3. Database schema, RLS policies, auth (phone/email + password), roles, tenant-isolation tests.
 4. Public diner menu (read from seed data), with caching and image pipeline. Polish UI/UX until it looks excellent on a phone.
 5. Owner dashboard: onboarding + menu editor + quick actions + photos.
 6. Menu of the day, opening hours / open-closed status, WhatsApp order button.

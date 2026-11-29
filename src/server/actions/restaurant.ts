@@ -57,6 +57,7 @@ const settingsInput = z.object({
   cover_path: z.string().nullable().optional(),
   published: z.boolean().optional(),
   default_locale: z.enum(["fr", "en"]).optional(),
+  menu_theme: z.enum(["light", "dark"]).optional(),
 });
 
 export async function updateRestaurant(rid: string, input: z.input<typeof settingsInput>): Promise<ActionResult> {

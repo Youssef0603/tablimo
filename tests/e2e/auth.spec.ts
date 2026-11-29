@@ -1,61 +1,49 @@
 import { expect, test } from "@playwright/test";
-
-const MAILPIT = "http://127.0.0.1:54324";
-
-async function latestCodeFor(email: string): Promise<string> {
-  for (let i = 0; i < 20; i++) {
-    const res = await fetch(`${MAILPIT}/api/v1/search?query=${encodeURIComponent(`to:${email}`)}&limit=1`);
-    const json = (await res.json()) as { messages: { ID: string }[] };
-    if (json.messages?.[0]) {
-      const msg = (await (await fetch(`${MAILPIT}/api/v1/message/${json.messages[0].ID}`)).json()) as { Text: string; HTML: string };
-      const m = /(\d{6})/.exec(msg.Text || msg.HTML);
-      if (m) return m[1]!;
-    }
-    await new Promise((r) => setTimeout(r, 300));
-  }
-  throw new Error("no email");
-}
+import { freshPhone, loginWithEmail, loginWithPhone, signUpWithPhone } from "./helpers";
 
 test("dashboard requires sign-in", async ({ page }) => {
   await page.goto("/dashboard");
   await expect(page).toHaveURL(/\/connexion\?next=%2Fdashboard/);
 });
 
-test("sign in with phone OTP (new user sees onboarding empty state)", async ({ page }) => {
-  await page.goto("/connexion");
-  await page.locator("form[data-ready]").waitFor();
-  await page.getByLabel("Numéro de téléphone").fill("07 00 00 00 02");
-  await page.getByRole("button", { name: "Recevoir mon code" }).click();
-  await page.getByLabel("Code à 6 chiffres").fill("123456");
-  await page.getByRole("button", { name: "Me connecter" }).click();
-  await expect(page).toHaveURL(/\/dashboard/);
-  await expect(page.getByText("Aucun restaurant pour l'instant")).toBeVisible();
-  await expect(page.getByRole("link", { name: "Créer mon restaurant" })).toBeVisible();
+test("sign up with phone + password, no SMS: lands on onboarding", async ({ page }) => {
+  await signUpWithPhone(page, freshPhone(), "Aminata Traoré");
+  await expect(page).toHaveURL(/\/dashboard\/nouveau/);
+  await expect(page.getByRole("heading", { name: "Créons votre menu" })).toBeVisible();
 });
 
-test("wrong code shows an error", async ({ page }) => {
-  await page.goto("/connexion");
+test("a phone number can only have one account", async ({ page }) => {
+  const phone = freshPhone();
+  await signUpWithPhone(page, phone);
+  await page.context().clearCookies();
+  await page.goto("/connexion?mode=inscription");
   await page.locator("form[data-ready]").waitFor();
-  await page.getByLabel("Numéro de téléphone").fill("0700000003");
-  await page.getByRole("button", { name: "Recevoir mon code" }).click();
-  await page.getByLabel("Code à 6 chiffres").fill("000000");
-  await page.getByRole("button", { name: "Me connecter" }).click();
-  await expect(page.getByText("Code incorrect ou expiré.")).toBeVisible();
+  await page.getByLabel("Votre nom").fill("Autre");
+  await page.getByLabel("Numéro de téléphone").fill(phone);
+  await page.getByLabel("Mot de passe", { exact: true }).fill("motdepasse-456");
+  await page.getByRole("button", { name: "Créer mon compte" }).click();
+  await expect(page.getByText("Ce numéro a déjà un compte. Connectez-vous.")).toBeVisible();
 });
 
-test("sign in with email code (seeded owner sees their restaurant)", async ({ page }) => {
+test("wrong password shows an error; forgotten password goes to WhatsApp support", async ({ page }) => {
   await page.goto("/connexion");
   await page.locator("form[data-ready]").waitFor();
-  await page.getByRole("tab", { name: "E-mail" }).click();
-  await page.getByLabel("Adresse e-mail").fill("awa@tablimo.test");
-  await page.getByRole("button", { name: "Recevoir mon code" }).click();
-  await expect(page.getByLabel("Code à 6 chiffres")).toBeVisible();
-  const code = await latestCodeFor("awa@tablimo.test");
-  await page.getByLabel("Code à 6 chiffres").fill(code);
-  await page.getByRole("button", { name: "Me connecter" }).click();
-  // A single restaurant: straight to its dashboard home.
+  await page.getByLabel("Numéro de téléphone").fill("07 07 11 22 33");
+  await page.getByLabel("Mot de passe", { exact: true }).fill("pas-le-bon");
+  await page.getByRole("button", { name: "Se connecter" }).click();
+  await expect(page.getByText("Numéro ou mot de passe incorrect.")).toBeVisible();
+  await page.getByRole("button", { name: "Mot de passe oublié ?" }).click();
+  await expect(page.getByRole("link", { name: /Demander un nouveau mot de passe/ })).toHaveAttribute("href", /^https:\/\/wa\.me\//);
+});
+
+test("owner signs in with phone + password and lands on their dashboard", async ({ page }) => {
+  await loginWithPhone(page, "07 07 11 22 33", "/dashboard");
   await expect(page).toHaveURL(/\/dashboard\/b0000000-0000-4000-8000-000000000001$/);
   await expect(page.getByRole("link", { name: "Changer un prix" })).toBeVisible();
-  await expect(page.getByText("Votre menu est en ligne")).toBeVisible();
-  await page.screenshot({ path: "test-results/screens/dashboard.png", fullPage: true });
+  await expect(page.getByText("Vos clients voient votre menu")).toBeVisible();
+});
+
+test("sign in with e-mail + password", async ({ page }) => {
+  await loginWithEmail(page, "marie@tablimo.test", "/dashboard");
+  await expect(page).toHaveURL(/\/dashboard\/b0000000-0000-4000-8000-000000000003$/);
 });

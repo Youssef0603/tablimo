@@ -25,7 +25,7 @@ export function Tabs({
     ref.current?.querySelector<HTMLButtonElement>(`[data-tab="${t.id}"]`)?.focus();
   }
   return (
-    <div ref={ref} role="tablist" aria-label={label} onKeyDown={onKey} className={cn("flex gap-1 rounded-md bg-surface-muted p-1", className)}>
+    <div ref={ref} role="tablist" aria-label={label} onKeyDown={onKey} className={cn("flex gap-1 rounded-full bg-surface-muted p-1", className)}>
       {items.map((t) => {
         const selected = t.id === value;
         return (
@@ -39,7 +39,7 @@ export function Tabs({
             tabIndex={selected ? 0 : -1}
             onClick={() => onChange(t.id)}
             className={cn(
-              "min-h-10 flex-1 rounded-sm px-3 text-sm font-semibold transition-colors",
+              "min-h-10 flex-1 rounded-full px-3 text-sm font-semibold transition-colors",
               selected ? "bg-surface text-ink shadow-card" : "text-ink-muted hover:text-ink",
             )}
           >

@@ -1,52 +1,40 @@
 import { deflateSync } from "node:zlib";
-import { expect, type Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
 
-const MAILPIT = "http://127.0.0.1:54324";
+export const DEMO_PASSWORD = "tablimo-demo";
 
-async function latestCodeFor(email: string, after: number): Promise<string> {
-  for (let i = 0; i < 30; i++) {
-    const res = await fetch(`${MAILPIT}/api/v1/search?query=${encodeURIComponent(`to:${email}`)}&limit=1`);
-    const json = (await res.json()) as { messages: { ID: string; Created: string }[] };
-    const m = json.messages?.[0];
-    if (m && new Date(m.Created).getTime() >= after - 2000) {
-      const msg = (await (await fetch(`${MAILPIT}/api/v1/message/${m.ID}`)).json()) as { Text: string; HTML: string };
-      const code = /(\d{6})/.exec(msg.Text || msg.HTML);
-      if (code) return code[1]!;
-    }
-    await new Promise((r) => setTimeout(r, 300));
-  }
-  throw new Error(`no email for ${email}`);
-}
-
-export async function loginWithEmail(page: Page, email: string, next = "/dashboard") {
+async function openLogin(page: Page, next: string) {
   await page.goto(`/connexion?next=${encodeURIComponent(next)}`);
   await page.locator("form[data-ready]").waitFor();
+}
+
+export async function loginWithEmail(page: Page, email: string, next = "/dashboard", password = DEMO_PASSWORD) {
+  await openLogin(page, next);
   await page.getByRole("tab", { name: "E-mail" }).click();
   await page.getByLabel("Adresse e-mail").fill(email);
-  let t = Date.now();
-  await page.getByRole("button", { name: "Recevoir mon code" }).click();
-  // Supabase allows one code per user per second: retry once if a previous test just asked.
-  const codeField = page.getByLabel("Code à 6 chiffres");
-  const limited = page.getByText("Trop de tentatives");
-  await expect(codeField.or(limited)).toBeVisible();
-  if (await limited.isVisible()) {
-    await page.waitForTimeout(1500);
-    t = Date.now();
-    await page.getByRole("button", { name: "Recevoir mon code" }).click();
-  }
-  await expect(codeField).toBeVisible();
-  await page.getByLabel("Code à 6 chiffres").fill(await latestCodeFor(email, t));
-  await page.getByRole("button", { name: "Me connecter" }).click();
+  await page.getByLabel("Mot de passe", { exact: true }).fill(password);
+  await page.getByRole("button", { name: "Se connecter" }).click();
   await page.waitForURL((u) => !u.pathname.startsWith("/connexion"));
 }
 
-export async function loginWithPhone(page: Page, phone: string, next = "/dashboard") {
-  await page.goto(`/connexion?next=${encodeURIComponent(next)}`);
-  await page.locator("form[data-ready]").waitFor();
+export async function loginWithPhone(page: Page, phone: string, next = "/dashboard", password = DEMO_PASSWORD) {
+  await openLogin(page, next);
   await page.getByLabel("Numéro de téléphone").fill(phone);
-  await page.getByRole("button", { name: "Recevoir mon code" }).click();
-  await page.getByLabel("Code à 6 chiffres").fill("123456");
-  await page.getByRole("button", { name: "Me connecter" }).click();
+  await page.getByLabel("Mot de passe", { exact: true }).fill(password);
+  await page.getByRole("button", { name: "Se connecter" }).click();
+  await page.waitForURL((u) => !u.pathname.startsWith("/connexion"));
+}
+
+/** A fresh, unused Ivorian mobile number for sign-up tests. */
+export const freshPhone = () => `05${String(Date.now()).slice(-8)}`;
+
+export async function signUpWithPhone(page: Page, phone: string, name = "Test Owner", password = "motdepasse-123") {
+  await page.goto("/connexion?mode=inscription");
+  await page.locator("form[data-ready]").waitFor();
+  await page.getByLabel("Votre nom").fill(name);
+  await page.getByLabel("Numéro de téléphone").fill(phone);
+  await page.getByLabel("Mot de passe", { exact: true }).fill(password);
+  await page.getByRole("button", { name: "Créer mon compte" }).click();
   await page.waitForURL((u) => !u.pathname.startsWith("/connexion"));
 }
 

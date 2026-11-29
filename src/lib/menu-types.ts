@@ -31,6 +31,7 @@ export interface PublicRestaurant {
   maps_url: string | null; latitude: number | null; longitude: number | null;
   timezone: string; default_locale: "fr" | "en";
   menu_updated_at: string; show_branding: boolean;
+  menu_theme: "light" | "dark";
 }
 export interface PublicBranch { name: string; address: string | null; phone: string | null; whatsapp: string | null; }
 export interface PublicMenu {

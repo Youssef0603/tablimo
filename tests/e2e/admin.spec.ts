@@ -1,10 +1,10 @@
 import { expect, test } from "@playwright/test";
-import { loginWithEmail } from "./helpers";
+import { loginWithEmail, loginWithPhone } from "./helpers";
 
 test.describe.configure({ mode: "serial" });
 
 test("non-admins get a 404 on /admin", async ({ page }) => {
-  await loginWithEmail(page, "awa@tablimo.test", "/dashboard");
+  await loginWithPhone(page, "07 07 11 22 33", "/dashboard");
   const res = await page.goto("/admin");
   expect(res?.status()).toBe(404);
 });
@@ -21,6 +21,10 @@ test("admin: create on behalf, record payment, support mode (audited), suspend",
   await page.getByLabel("Nom du restaurant").fill(`Garbadrome ${stamp}`);
   await page.getByLabel("E-mail").fill(`owner-${stamp}@test.tablimo.dev`);
   await page.getByRole("button", { name: "Créer le restaurant" }).click();
+  await expect(page.getByText("Mot de passe temporaire")).toBeVisible();
+  const temp = (await page.locator("dd.font-mono").textContent())!.trim();
+  expect(temp).toMatch(/^[a-z]+-\d{4}$/);
+  await page.getByRole("button", { name: "Ouvrir le restaurant" }).click();
   await expect(page.getByRole("heading", { name: `Garbadrome ${stamp}` })).toBeVisible();
   await expect(page.getByText(`owner-${stamp}@test.tablimo.dev`)).toBeVisible();
 

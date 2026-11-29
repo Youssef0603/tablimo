@@ -10,22 +10,23 @@ Cloudflare Workers via OpenNext (R2 page cache, D1 tag cache) · Vitest · Playw
 Requirements: Node 24 (`nvm use`), pnpm 10, Docker.
 ```bash
 pnpm install
-pnpm db:start                 # local Supabase in Docker: migrations + demo seed
+pnpm db:start                 # local Supabase in Docker
+pnpm db:reset                 # migrations + demo seed + demo photos
 # .env.local: copy .env.example and fill from `pnpm supabase status`
 pnpm dev                      # http://localhost:3000
 ```
 
-### Demo accounts (local only)
-Sign in at `/connexion`. E-mail codes arrive in Mailpit: http://127.0.0.1:54324
+### Demo accounts (local only) — password `tablimo-demo`
+Sign in at `/connexion` (phone or e-mail + password; no SMS or e-mail is ever sent).
 
 | Who | Sign in with | Access |
 |---|---|---|
 | Platform admin | admin@tablimo.test | `/admin` + every restaurant (support mode) |
-| Owner, maquis (free plan) | awa@tablimo.test | Chez Tantie Awa |
-| Owner, Lebanese (Pro plan) | karim@tablimo.test | Le Cèdre (table QR, 2 branches) |
+| Owner, maquis (free plan) | phone **07 07 11 22 33** | Chez Tantie Awa |
+| Owner, Lebanese (Pro plan, dark theme) | karim@tablimo.test | Le Cèdre (table QR, 2 branches) |
 | Owner, café (free plan) | marie@tablimo.test | Café du Plateau |
 | Editor | koffi@tablimo.test | Chez Tantie Awa (menu only) |
-| New user | phone 07 00 00 00 01, code 123456 | onboarding |
+| New owner | « Créer un compte » | onboarding |
 
 Public menus: `/chez-tantie-awa`, `/le-cedre?t=T1`, `/cafe-du-plateau`.
 

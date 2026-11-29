@@ -1,12 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { Plus_Jakarta_Sans } from "next/font/google";
+import { Inter } from "next/font/google";
 import { ClientMonitoring } from "@/components/app/ClientMonitoring";
 import { site } from "@/config/site";
 import "./globals.css";
 
-const jakarta = Plus_Jakarta_Sans({
-  variable: "--font-jakarta",
-  subsets: ["latin", "latin-ext"],
+const inter = Inter({
+  variable: "--font-inter",
+  subsets: ["latin"], // covers French (é, è, ç, œ…); latin-ext would add ~80 KB
   display: "swap",
 });
 
@@ -21,12 +21,12 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#f7f6f4",
+  themeColor: "#ffffff",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="fr" className={jakarta.variable}>
+    <html lang="fr" className={inter.variable}>
       <body className="min-h-dvh antialiased">
         {children}
         <ClientMonitoring />

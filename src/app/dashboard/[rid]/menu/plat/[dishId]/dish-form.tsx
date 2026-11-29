@@ -103,7 +103,7 @@ export function DishForm({ rid, dish, categories, defaultCategory, translations 
             const on = f.tags.includes(t);
             return (
               <button key={t} type="button" aria-pressed={on} onClick={() => set("tags", on ? f.tags.filter((x) => x !== t) : [...f.tags, t])}
-                className={cn("min-h-11 rounded-full border px-3.5 text-sm font-semibold", on ? "border-accent-text bg-accent-soft text-accent-text" : "border-line-strong bg-surface text-ink-muted")}>
+                className={cn("min-h-11 rounded-full px-3.5 text-sm font-semibold transition-colors", on ? "bg-ink text-canvas" : "bg-surface text-ink-muted shadow-card")}>
                 <span aria-hidden>{DISH_TAGS[t].icon}</span> {DISH_TAGS[t].fr}
               </button>
             );
@@ -111,7 +111,7 @@ export function DishForm({ rid, dish, categories, defaultCategory, translations 
         </div>
       </fieldset>
 
-      <div className="flex flex-col divide-y divide-line rounded-card border border-line/70 bg-surface px-4">
+      <div className="flex flex-col divide-y divide-line rounded-card bg-surface px-4">
         <Toggle label="Disponible aujourd'hui" description={f.available ? "Les clients peuvent le commander" : "Affiché « Épuisé »"} checked={f.available} onChange={(v) => set("available", v)} />
         <Toggle label="Visible sur le menu" description={f.visible ? "Affiché sur le menu" : "Caché aux clients"} checked={f.visible} onChange={(v) => set("visible", v)} />
       </div>
@@ -135,7 +135,7 @@ export function DishForm({ rid, dish, categories, defaultCategory, translations 
 
       {error && <p role="alert" className="rounded-md bg-danger-soft p-3 text-sm font-semibold text-danger">{error}</p>}
 
-      <div className="sticky bottom-20 z-10 -mx-4 bg-canvas/95 px-4 py-3 backdrop-blur">
+      <div className="sticky bottom-20 z-10 -mx-4 bg-surface-muted/90 px-4 py-3 backdrop-blur">
         <Button type="submit" size="lg" block loading={pending}>{dish ? "Enregistrer" : "Ajouter le plat"}</Button>
       </div>
 

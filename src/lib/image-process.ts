@@ -28,7 +28,8 @@ export async function processImage(file: Blob, opts: { aspect?: number; quality?
       const ctx = canvas.getContext("2d")!;
       ctx.imageSmoothingQuality = "high";
       ctx.drawImage(bitmap, sx, sy, sw, sh, 0, 0, w, h);
-      let blob = await toBlob(canvas, "image/webp", opts.quality ?? 0.78);
+      // Thumbnails (400px) are what diners download most: encode them lighter.
+      let blob = await toBlob(canvas, "image/webp", opts.quality ?? (width === 400 ? 0.62 : 0.72));
       let ext: "webp" | "jpg" = "webp";
       if (!blob || blob.type !== "image/webp") { blob = await toBlob(canvas, "image/jpeg", 0.8); ext = "jpg"; }
       if (!blob) throw new Error("encode failed");

@@ -1,67 +1,119 @@
 import Link from "next/link";
-import { IconBan, IconCheck, IconChevronRight, IconPlus, IconStar, IconTag } from "@/components/icons";
+import { IconBan, IconChart, IconCheck, IconChevronRight, IconPlus, IconQr, IconStar, IconTag } from "@/components/icons";
 import { Card } from "@/components/ui";
 import { site } from "@/config/site";
 import { zonedParts } from "@/lib/hours";
+import { imageUrl } from "@/lib/images";
 import { getRestaurantContext, atLeast } from "@/server/services/restaurant-context";
 import { CopyLink } from "./_components/CopyLink";
 import { PublishToggle } from "./_components/PublishToggle";
 
+const nf = new Intl.NumberFormat("fr-FR");
+
 export default async function DashboardHome({ params }: { params: Promise<{ rid: string }> }) {
   const { rid } = await params;
-  const { supabase, restaurant: r, role } = await getRestaurantContext(rid);
+  const { supabase, restaurant: r, role, user } = await getRestaurantContext(rid);
   const today = zonedParts(new Date(), r.timezone).isoDate;
   const weekAgo = new Date(Date.now() - 6 * 864e5).toISOString().slice(0, 10);
 
-  const [{ count: dishCount }, { count: hoursCount }, { data: specials }, { data: views }, { count: soldOut }] = await Promise.all([
+  const [{ count: dishCount }, { count: hoursCount }, { data: specials }, { data: counters }, { count: soldOut }, { data: profile }] = await Promise.all([
     supabase.from("dishes").select("*", { count: "exact", head: true }).eq("restaurant_id", rid),
     supabase.from("opening_hours").select("*", { count: "exact", head: true }).eq("restaurant_id", rid),
     supabase.from("daily_specials").select("title_fr").eq("restaurant_id", rid).eq("valid_on", today),
-    supabase.from("daily_counters").select("day, count").eq("restaurant_id", rid).eq("metric", "menu_view").gte("day", weekAgo),
+    supabase.from("daily_counters").select("day, metric, count").eq("restaurant_id", rid).in("metric", ["menu_view", "whatsapp_tap"]).gte("day", weekAgo),
     supabase.from("dishes").select("*", { count: "exact", head: true }).eq("restaurant_id", rid).eq("available", false),
+    supabase.from("profiles").select("full_name").eq("id", user.id).maybeSingle(),
   ]);
-  const viewsToday = (views ?? []).filter((v) => v.day === today).reduce((s, v) => s + v.count, 0);
-  const viewsWeek = (views ?? []).reduce((s, v) => s + v.count, 0);
+  const sum = (metric: string, day?: string) => (counters ?? []).filter((c) => c.metric === metric && (!day || c.day === day)).reduce((s, c) => s + c.count, 0);
 
   const checklist = [
     { done: (dishCount ?? 0) > 0, label: "Ajouter vos plats", href: `/dashboard/${rid}/menu` },
     { done: Boolean(r.whatsapp), label: "Numéro WhatsApp", href: `/dashboard/${rid}/reglages/infos` },
-    { done: Boolean(r.logo_path), label: "Logo et couleur", href: `/dashboard/${rid}/reglages/apparence` },
+    { done: Boolean(r.logo_path && r.cover_path), label: "Logo et photo de couverture", href: `/dashboard/${rid}/reglages/apparence` },
     { done: (hoursCount ?? 0) > 0, label: "Horaires d'ouverture", href: `/dashboard/${rid}/reglages/horaires` },
     { done: r.published, label: "Publier le menu", href: null },
   ];
   const setupDone = checklist.every((c) => c.done);
   const base = `/dashboard/${rid}`;
+  const firstName = profile?.full_name?.split(" ")[0];
+  const hour = Number(new Intl.DateTimeFormat("en-GB", { hour: "numeric", hourCycle: "h23", timeZone: r.timezone }).format(new Date()));
 
   const quick = [
-    { href: `${base}/prix`, label: "Changer un prix", icon: IconTag },
-    { href: `${base}/disponibilite`, label: "Marquer épuisé", icon: IconBan, badge: soldOut ? `${soldOut}` : undefined },
-    { href: `${base}/menu-du-jour`, label: "Menu du jour", icon: IconStar, badge: specials?.length ? `${specials.length}` : undefined },
+    { href: `${base}/prix`, label: "Changer un prix", icon: IconTag, tint: "bg-[#fff1e8] text-[#b4501f]" },
+    { href: `${base}/disponibilite`, label: "Plat épuisé", icon: IconBan, tint: "bg-[#fdecec] text-[#b42318]", badge: soldOut ? `${soldOut}` : undefined },
+    { href: `${base}/menu-du-jour`, label: "Menu du jour", icon: IconStar, tint: "bg-[#fff6db] text-[#8a5a00]", badge: specials?.length ? `${specials.length}` : undefined },
+    { href: `${base}/qr`, label: "QR codes", icon: IconQr, tint: "bg-[#e9f0ff] text-[#2453b8]" },
   ];
 
   return (
     <div className="flex flex-col gap-5">
-      <h1 className="sr-only">Accueil — {r.name}</h1>
+      <h1 className="text-[26px] font-extrabold">{hour < 12 ? "Bonjour" : hour < 18 ? "Bon après-midi" : "Bonsoir"}{firstName ? ` ${firstName}` : ""} 👋</h1>
 
-      <section aria-label="Actions rapides" className="grid grid-cols-3 gap-2">
-        {quick.map(({ href, label, icon: Icon, badge }) => (
-          <Link key={href} href={href} className="relative flex min-h-28 flex-col items-center justify-center gap-2 rounded-card border border-line/70 bg-surface p-2 text-center shadow-card active:scale-[0.98]">
-            <span className="grid size-11 place-items-center rounded-full bg-accent-soft text-accent-text"><Icon size={22} /></span>
-            <span className="text-sm font-bold leading-tight">{label}</span>
-            {badge && <span className="absolute top-2 right-2 grid min-w-6 place-items-center rounded-full bg-accent px-1.5 text-xs font-bold text-on-accent">{badge}</span>}
+      {/* Live menu card */}
+      <Card className="overflow-hidden">
+        <div className="relative h-36 bg-accent" style={{ background: r.cover_path ? undefined : r.accent_color }}>
+          {r.cover_path && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={imageUrl(r.cover_path, 800)} alt="" className="absolute inset-0 size-full object-cover" />
+          )}
+          <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/70 to-black/0" />
+          <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-4 text-white">
+            <div>
+              <p className="flex items-center gap-1.5 text-sm font-semibold">
+                <span className={r.published ? "size-2 rounded-full bg-[#4ade80]" : "size-2 rounded-full bg-white/60"} aria-hidden />
+                {r.published ? "En ligne" : "Brouillon"}
+              </p>
+              <p className="text-lg font-extrabold">{r.published ? "Vos clients voient votre menu" : "Votre menu n'est pas encore publié"}</p>
+            </div>
+          </div>
+        </div>
+        <div className="flex flex-col gap-3 p-4">
+          <CopyLink url={`${site.url}/${r.slug}`} display={`${site.domain}/${r.slug}`} />
+          {atLeast(role, "manager") && (
+            <div className="flex items-center justify-between gap-3">
+              <span className="text-[15px] font-semibold">Menu visible par les clients</span>
+              <PublishToggle rid={rid} published={r.published} />
+            </div>
+          )}
+        </div>
+      </Card>
+
+      <section aria-label="Actions rapides" className="grid grid-cols-2 gap-3">
+        {quick.map(({ href, label, icon: Icon, tint, badge }) => (
+          <Link key={href} href={href} className="relative flex min-h-24 flex-col justify-between gap-3 rounded-card bg-surface p-4 shadow-card active:scale-[0.98]">
+            <span className={`grid size-10 place-items-center rounded-full ${tint}`}><Icon size={20} /></span>
+            <span className="text-[15px] leading-tight font-bold">{label}</span>
+            {badge && <span className="absolute top-3 right-3 grid h-6 min-w-6 place-items-center rounded-full bg-ink px-1.5 text-xs font-bold text-canvas">{badge}</span>}
           </Link>
         ))}
       </section>
 
-      <Link href={`${base}/menu/plat/nouveau`} className="flex min-h-14 items-center justify-center gap-2 rounded-card bg-accent font-bold text-on-accent shadow-card active:scale-[0.99]">
-        <IconPlus /> Ajouter un plat
+      <Link href={`${base}/menu/plat/nouveau`} className="flex h-14 items-center justify-center gap-2 rounded-full bg-accent text-[17px] font-bold text-on-accent active:scale-[0.99]">
+        <IconPlus size={22} strokeWidth={2.6} /> Ajouter un plat
+      </Link>
+
+      <Link href={`${base}/stats`} className="block">
+        <Card className="flex items-center gap-4 p-4">
+          <span className="grid size-10 shrink-0 place-items-center rounded-full bg-surface-muted"><IconChart size={20} /></span>
+          <div className="grid flex-1 grid-cols-3 gap-2">
+            <div><p className="text-xl font-extrabold tabular-nums">{nf.format(sum("menu_view", today))}</p><p className="text-xs text-ink-muted">vues aujourd&apos;hui</p></div>
+            <div><p className="text-xl font-extrabold tabular-nums">{nf.format(sum("menu_view"))}</p><p className="text-xs text-ink-muted">sur 7 jours</p></div>
+            <div><p className="text-xl font-extrabold tabular-nums">{nf.format(sum("whatsapp_tap"))}</p><p className="text-xs text-ink-muted">commandes WA</p></div>
+          </div>
+          <IconChevronRight size={18} className="text-ink-subtle" />
+        </Card>
       </Link>
 
       {!setupDone && (
         <Card className="p-4">
-          <h2 className="text-lg font-bold">Bien démarrer</h2>
-          <p className="text-sm text-ink-muted">{checklist.filter((c) => c.done).length} / {checklist.length} étapes terminées</p>
-          <ul className="mt-3 flex flex-col">
+          <div className="flex items-baseline justify-between">
+            <h2 className="text-lg font-bold">Bien démarrer</h2>
+            <span className="text-sm font-semibold text-ink-muted">{checklist.filter((c) => c.done).length}/{checklist.length}</span>
+          </div>
+          <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-surface-muted" aria-hidden>
+            <div className="h-full rounded-full bg-success" style={{ width: `${(checklist.filter((c) => c.done).length / checklist.length) * 100}%` }} />
+          </div>
+          <ul className="mt-2 flex flex-col">
             {checklist.map((c) => {
               const content = (
                 <>
@@ -85,24 +137,6 @@ export default async function DashboardHome({ params }: { params: Promise<{ rid:
           </ul>
         </Card>
       )}
-
-      <Card className="flex flex-col gap-3 p-4">
-        <div className="flex items-center justify-between gap-3">
-          <div>
-            <h2 className="font-bold">{r.published ? "Votre menu est en ligne" : "Votre menu n'est pas encore en ligne"}</h2>
-            <p className="text-sm text-ink-muted">{r.published ? "Vos clients peuvent le consulter." : "Publiez-le quand vous êtes prêt."}</p>
-          </div>
-          {atLeast(role, "manager") && <PublishToggle rid={rid} published={r.published} />}
-        </div>
-        <CopyLink url={`${site.url}/${r.slug}`} display={`${site.domain}/${r.slug}`} />
-      </Card>
-
-      <Link href={`${base}/stats`} className="block">
-        <Card className="grid grid-cols-2 divide-x divide-line p-4">
-          <div><p className="text-sm text-ink-muted">Vues aujourd&apos;hui</p><p className="text-2xl font-extrabold tabular-nums">{viewsToday}</p></div>
-          <div className="pl-4"><p className="text-sm text-ink-muted">7 derniers jours</p><p className="text-2xl font-extrabold tabular-nums">{viewsWeek}</p></div>
-        </Card>
-      </Link>
     </div>
   );
 }

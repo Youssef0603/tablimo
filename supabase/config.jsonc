@@ -306,9 +306,9 @@
     },
 
     "sms": {
-      // Phone OTP. Locally, only the test numbers below work (no SMS is sent).
-      // Production: configure a provider (e.g. Twilio) in the Supabase dashboard.
-      "enabled": true,
+      // Not used: phone users sign in with a password (no SMS cost). Kept off on purpose.
+      // To add SMS codes later, enable it here and configure a provider in the Supabase dashboard.
+      "enabled": false,
       "enable_signup": true,
       "enable_confirmations": false,
       "template": "Tablimo : votre code est {{ .Code }}",
