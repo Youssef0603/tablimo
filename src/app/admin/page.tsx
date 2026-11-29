@@ -4,7 +4,7 @@ import { cn } from "@/lib/cn";
 import { requireAdminPage } from "@/server/services/admin";
 
 const FILTERS = [
-  { id: "all", label: "Tous" }, { id: "paid", label: "Payants" }, { id: "expiring", label: "Expire sous 7 j" },
+  { id: "all", label: "Tous" }, { id: "paid", label: "À jour" }, { id: "unpaid", label: "Impayés" }, { id: "expiring", label: "Expire sous 7 j" },
   { id: "unpublished", label: "Non publiés" }, { id: "suspended", label: "Suspendus" },
 ];
 const fmtDate = (d: string | null) => (d ? new Date(d).toLocaleDateString("fr-CI", { day: "numeric", month: "short", year: "numeric" }) : "—");
@@ -43,7 +43,7 @@ export default async function AdminRestaurants({ searchParams }: { searchParams:
                 <Card className="flex flex-col gap-1 p-4 hover:border-line-strong">
                   <div className="flex items-start justify-between gap-3">
                     <p className="font-bold">{r.name}</p>
-                    <span className={cn("shrink-0 rounded-full px-2 py-0.5 text-xs font-bold", r.plan_id === "free" ? "bg-surface-muted text-ink-muted" : "bg-success-soft text-success")}>{r.plan_name}</span>
+                    <span className={cn("shrink-0 rounded-full px-2 py-0.5 text-xs font-bold", r.subscription_active ? "bg-success-soft text-success" : "bg-danger-soft text-danger")}>{r.plan_name} · {r.subscription_active ? "payé" : "impayé"}</span>
                   </div>
                   <p className="text-sm text-ink-muted">/{r.slug} · {r.owner_email ?? r.owner_phone ?? "sans propriétaire"}</p>
                   <p className="text-sm text-ink-muted">

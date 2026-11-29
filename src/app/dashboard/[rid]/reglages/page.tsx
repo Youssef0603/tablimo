@@ -22,7 +22,7 @@ export default async function SettingsPage({ params }: { params: Promise<{ rid: 
     { href: `/dashboard/${rid}/qr`, label: "QR codes", hint: "Imprimer les chevalets de table", icon: IconQr, min: "editor" },
     { href: `${base}/import`, label: "Importer un menu papier", hint: "Photo ou PDF de votre menu actuel", icon: IconUpload, min: "editor" },
     { href: `/dashboard/${rid}/equipe`, label: "Équipe", hint: "Inviter des collaborateurs", icon: IconUsers, min: "owner" },
-    { href: `${base}/formule`, label: "Formule", hint: plan?.name ?? "", icon: IconCrown, min: "manager" },
+    { href: `${base}/formule`, label: "Abonnement", hint: plan?.name ?? "", icon: IconCrown, min: "manager" },
     { href: `${base}/compte`, label: "Mon compte", hint: "Nom, mot de passe", icon: IconUsers, min: "editor" },
   ];
   return (

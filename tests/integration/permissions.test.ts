@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from "vitest";
-import { makeRestaurant, service, uniq, userClient, type Client } from "./helpers";
+import { anon, makeRestaurant, service, uniq, userClient, type Client } from "./helpers";
 
 let owner: Client, manager: Client, editor: Client, admin: Client;
 let ids: Record<"owner" | "manager" | "editor" | "admin", string>;
@@ -24,7 +24,7 @@ describe("creating a restaurant", () => {
   it("makes the creator the owner, on the default plan, active", async () => {
     const { data } = await service().from("memberships").select("user_id, role").eq("restaurant_id", r.restaurant.id).eq("role", "owner");
     expect(data).toEqual([{ user_id: ids.owner, role: "owner" }]);
-    expect(r.restaurant.plan_id).toBe("free");
+    expect(r.restaurant.plan_id).toBe("essentiel");
     expect(r.restaurant.status).toBe("active");
   });
 
@@ -109,7 +109,7 @@ describe("platform-only fields", () => {
       amount_fcfa: 10000, payment_method: "wave", recorded_by: ids.admin,
     }).throwOnError();
     const { data } = await owner.from("subscriptions").select("plan_id, paid_until").eq("restaurant_id", r.restaurant.id);
-    expect(data).toEqual([{ plan_id: "pro", paid_until: "2030-01-01" }]);
+    expect(data).toEqual(expect.arrayContaining([{ plan_id: "pro", paid_until: "2030-01-01" }]));
   });
 });
 
@@ -133,16 +133,38 @@ describe("admin functions", () => {
     expect(data!.some((x) => x.id === r.restaurant.id)).toBe(true);
   });
 
-  it("expired subscriptions fall back to the free plan (and are audited)", async () => {
-    await service().from("restaurants").update({ plan_id: "pro" }).eq("id", r.restaurant.id).throwOnError();
-    await service().from("subscriptions").update({ status: "expired" }).eq("restaurant_id", r.restaurant.id).throwOnError();
-    await service().from("subscriptions").insert({ restaurant_id: r.restaurant.id, plan_id: "pro", status: "active", paid_until: "2020-01-01" }).throwOnError();
-    const { data: n } = await service().rpc("expire_subscriptions");
+  it("expired subscriptions (after the grace period) take the menu offline, and are audited", async () => {
+    const svc = service();
+    await svc.from("subscriptions").delete().eq("restaurant_id", r.restaurant.id).throwOnError();
+    const iso = (d: number) => new Date(Date.now() + d * 864e5).toISOString().slice(0, 10);
+    await svc.from("subscriptions").insert({ restaurant_id: r.restaurant.id, plan_id: "pro", status: "active", paid_until: iso(-2) }).throwOnError();
+    // Within the 3-day grace period: still online.
+    expect((await anon().rpc("get_public_menu", { p_slug: r.slug })).data).not.toBeNull();
+    await svc.from("subscriptions").update({ paid_until: iso(-4) }).eq("restaurant_id", r.restaurant.id).throwOnError();
+    expect((await anon().rpc("get_public_menu", { p_slug: r.slug })).data).toBeNull();
+    const { data: n } = await svc.rpc("expire_subscriptions");
     expect(n).toBeGreaterThanOrEqual(1);
-    const { data } = await service().from("restaurants").select("plan_id").eq("id", r.restaurant.id).single();
-    expect(data!.plan_id).toBe("free");
-    const { data: log } = await service().from("audit_log").select("action").eq("restaurant_id", r.restaurant.id).eq("action", "subscription.expired");
+    const { data: log } = await svc.from("audit_log").select("action").eq("restaurant_id", r.restaurant.id).eq("action", "subscription.expired");
     expect(log!.length).toBeGreaterThan(0);
+    // Paying again brings it back.
+    await svc.from("subscriptions").insert({ restaurant_id: r.restaurant.id, plan_id: "pro", status: "active", paid_until: iso(30) }).throwOnError();
+    expect((await anon().rpc("get_public_menu", { p_slug: r.slug })).data).not.toBeNull();
+  });
+
+  it("an unpaid restaurant is never public, even when published", async () => {
+    const draft = await makeRestaurant(owner, "Impaye", false);
+    await owner.from("restaurants").update({ published: true }).eq("id", draft.restaurant.id).throwOnError();
+    expect((await anon().rpc("get_public_menu", { p_slug: draft.slug })).data).toBeNull();
+    const { data } = await owner.rpc("subscription_state", { rid: draft.restaurant.id });
+    expect((data as { active: boolean }).active).toBe(false);
+  });
+
+  it("there is no free plan (enforced by the database)", async () => {
+    const { data } = await anon().from("plans").select("id, price_fcfa_monthly");
+    expect(data!.length).toBeGreaterThan(0);
+    expect(data!.every((p) => p.price_fcfa_monthly > 0)).toBe(true);
+    const { error } = await admin.from("plans").upsert({ id: "gratuit", name: "Gratuit", price_fcfa_monthly: 0 });
+    expect(error?.code).toBe("23514");
   });
 
   it("owners cannot run the expiry job", async () => {

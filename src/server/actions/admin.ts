@@ -1,4 +1,5 @@
 "use server";
+import { revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { phoneAuthEmail } from "@/lib/auth-identity";
@@ -193,5 +194,6 @@ export async function savePlan(input: z.input<typeof planSchema>): Promise<Actio
   const { error } = await a.supabase.from("plans").upsert(p.data);
   if (error) return fail(friendlyError(error));
   await a.supabase.rpc("log_admin_action", { p_restaurant: null as unknown as string, p_action: "plan.saved", p_details: p.data });
+  revalidateTag("plans");
   return ok(undefined);
 }

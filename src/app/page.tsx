@@ -2,7 +2,11 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { IconCheck, IconQr, IconStar, IconTag, IconWhatsApp } from "@/components/icons";
+import { unstable_cache } from "next/cache";
 import { site } from "@/config/site";
+import { formatFCFA } from "@/lib/format";
+import { planFeatures, type PlanInfo } from "@/lib/plans";
+import { createAnonClient } from "@/server/db/clients";
 
 export const metadata: Metadata = {
   title: { absolute: `${site.name} — Le menu digital des restaurants d'Abidjan` },
@@ -23,12 +27,16 @@ const DEMOS = [
   { slug: "cafe-du-plateau", name: "Café du Plateau", kind: "Café · Plateau" },
 ];
 
-const PLANS = [
-  { name: "Gratuit", price: "0 FCFA", items: ["Menu illimité dans le temps", "60 plats, 20 photos", "QR code à imprimer", "Commandes WhatsApp"] },
-  { name: "Pro", price: "10 000 FCFA / mois", items: ["500 plats et photos", "QR code par table", "Statistiques sur 1 an", "Sans mention Tablimo", "Équipe et plusieurs adresses"], highlight: true },
-];
+export const revalidate = 3600;
 
-export default function Home() {
+const getPlans = unstable_cache(async (): Promise<PlanInfo[]> => {
+  const { data } = await createAnonClient().from("plans").select("id, name, price_fcfa_monthly, limits, features").eq("active", true).order("sort");
+  return (data ?? []).map((p) => ({ id: p.id, name: p.name, price: p.price_fcfa_monthly, limits: p.limits as Record<string, number>, features: p.features as Record<string, boolean> }));
+}, ["landing-plans"], { revalidate: 3600, tags: ["plans"] });
+
+export default async function Home() {
+  const plans = await getPlans().catch(() => []);
+  const from = plans.length ? Math.min(...plans.map((p) => p.price)) : null;
   return (
     <main className="overflow-x-clip">
       <header className="mx-auto flex max-w-5xl items-center justify-between px-5 py-4">
@@ -43,12 +51,12 @@ export default function Home() {
           <h1 className="text-[42px] leading-[1.02] font-black tracking-[-0.035em] text-balance md:text-6xl">
             Le menu qui donne <span className="text-brand">faim</span>, en un scan.
           </h1>
-          <p className="text-lg text-ink-muted">Photos, prix en FCFA, menu du jour et commandes WhatsApp. Pour les maquis, restaurants, cafés et lounges. Sans application.</p>
+          <p className="text-lg text-ink-muted">Photos, prix en FCFA, menu du jour et commandes WhatsApp. Pour les maquis, restaurants, cafés et lounges. Sans application pour vos clients.</p>
           <div className="flex flex-col gap-3 sm:flex-row">
-            <Link href="/connexion?next=%2Fdashboard%2Fnouveau" className="flex h-14 items-center justify-center rounded-full bg-ink px-7 text-[17px] font-bold text-canvas">Créer mon menu gratuit</Link>
+            <Link href="/connexion?next=%2Fdashboard%2Fnouveau" className="flex h-14 items-center justify-center rounded-full bg-ink px-7 text-[17px] font-bold text-canvas">Créer mon menu</Link>
             <Link href="/chez-tantie-awa" className="flex h-14 items-center justify-center rounded-full bg-surface-muted px-7 text-[17px] font-bold">Voir un exemple</Link>
           </div>
-          <p className="text-sm text-ink-muted">Prêt en 10 minutes · Paiement Wave ou Orange Money</p>
+          <p className="text-sm text-ink-muted">Prêt en 10 minutes · {from ? `Dès ${formatFCFA(from)}/mois · ` : ""}Paiement Wave ou Orange Money</p>
         </div>
         <div className="relative mx-auto w-[280px] md:w-[320px]">
           <div className="overflow-hidden rounded-[44px] border-[10px] border-[#0e0e10] bg-[#0e0e10] shadow-[0_40px_80px_-20px_rgb(0_0_0/0.35)]">
@@ -91,23 +99,27 @@ export default function Home() {
 
       <section aria-labelledby="pricing" className="mx-auto max-w-5xl px-5 py-10">
         <h2 id="pricing" className="text-3xl font-black tracking-tight">Des prix simples</h2>
+        <p className="mt-2 text-ink-muted">Préparez votre menu, puis activez-le. Sans engagement : payez au mois, par Wave ou Orange Money.</p>
         <ul className="mt-6 grid gap-3 sm:grid-cols-2">
-          {PLANS.map((p) => (
-            <li key={p.name} className={p.highlight ? "rounded-card bg-ink p-6 text-canvas" : "rounded-card bg-surface-muted p-6"}>
-              <p className="text-lg font-bold">{p.name}</p>
-              <p className="mt-1 text-3xl font-black">{p.price}</p>
-              <ul className="mt-4 flex flex-col gap-2">
-                {p.items.map((i) => <li key={i} className="flex items-center gap-2 text-[15px]"><IconCheck size={18} strokeWidth={3} className={p.highlight ? "text-[#4ade80]" : "text-success"} />{i}</li>)}
-              </ul>
-            </li>
-          ))}
+          {plans.map((p, i) => {
+            const highlight = i === plans.length - 1 && plans.length > 1;
+            return (
+              <li key={p.id} className={highlight ? "rounded-card bg-ink p-6 text-canvas" : "rounded-card bg-surface-muted p-6"}>
+                <p className="text-lg font-bold">{p.name}</p>
+                <p className="mt-1 text-3xl font-black tabular-nums">{formatFCFA(p.price)}<span className="text-base font-semibold opacity-70"> /mois</span></p>
+                <ul className="mt-4 flex flex-col gap-2">
+                  {planFeatures(p).map((item) => <li key={item} className="flex items-center gap-2 text-[15px]"><IconCheck size={18} strokeWidth={3} className={highlight ? "text-[#4ade80]" : "text-success"} />{item}</li>)}
+                </ul>
+              </li>
+            );
+          })}
         </ul>
       </section>
 
       <section className="mx-auto max-w-5xl px-5 pt-6 pb-16">
         <div className="flex flex-col items-start gap-5 rounded-[28px] bg-brand p-8 text-white md:flex-row md:items-center md:justify-between">
           <p className="text-3xl leading-tight font-black tracking-tight">Votre menu en ligne ce soir.</p>
-          <Link href="/connexion?next=%2Fdashboard%2Fnouveau" className="flex h-14 items-center rounded-full bg-white px-7 text-[17px] font-bold text-[#0e0e10]">Commencer gratuitement</Link>
+          <Link href="/connexion?next=%2Fdashboard%2Fnouveau" className="flex h-14 items-center rounded-full bg-white px-7 text-[17px] font-bold text-[#0e0e10]">Créer mon menu</Link>
         </div>
         <p className="mt-10 text-sm text-ink-muted">© {site.name} · Abidjan, Côte d&apos;Ivoire</p>
       </section>

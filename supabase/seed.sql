@@ -4,13 +4,7 @@
 -- ---------------------------------------------------------------------------
 -- Plans
 -- ---------------------------------------------------------------------------
-insert into public.plans (id, name, price_fcfa_monthly, is_default, sort, limits, features) values
-('free', 'Gratuit', 0, true, 0,
-  '{"max_dishes": 60, "max_photos": 20, "stats_history_days": 7, "max_branches": 1, "max_table_codes": 0, "max_members": 1}',
-  '{"remove_branding": false, "translations": true, "table_qr": false, "menu_import_help": false}'),
-('pro', 'Pro', 10000, false, 1,
-  '{"max_dishes": 500, "max_photos": 500, "stats_history_days": 365, "max_branches": 5, "max_table_codes": 100, "max_members": 10}',
-  '{"remove_branding": true, "translations": true, "table_qr": true, "menu_import_help": true}');
+-- Plans (Essentiel, Pro) are created by migration 20261129000700_paid_only.sql.
 
 -- ---------------------------------------------------------------------------
 -- Demo users
@@ -75,7 +69,7 @@ begin
   insert into public.restaurants (id, slug, name, tagline_fr, tagline_en, cuisine, accent_color, whatsapp, phone, address, maps_url, latitude, longitude, published, status, plan_id)
   values (r, 'chez-tantie-awa', 'Chez Tantie Awa', 'Le vrai goût du maquis ivoirien', 'Authentic Ivorian maquis flavours', 'Maquis ivoirien',
     '#D35400', '+2250707112233', '+2250707112233', 'Rue Pierre et Marie Curie, Zone 4C, Marcory',
-    'https://maps.google.com/?q=5.2950,-3.9900', 5.2950, -3.9900, true, 'active', 'free');
+    'https://maps.google.com/?q=5.2950,-3.9900', 5.2950, -3.9900, true, 'active', 'essentiel');
   insert into public.memberships (restaurant_id, user_id, role) values
     (r, 'a0000000-0000-4000-8000-000000000002', 'owner'),
     (r, 'a0000000-0000-4000-8000-000000000005', 'editor');
@@ -187,7 +181,7 @@ begin
   insert into public.restaurants (id, slug, name, tagline_fr, tagline_en, cuisine, accent_color, whatsapp, phone, address, maps_url, latitude, longitude, published, status, plan_id)
   values (r, 'cafe-du-plateau', 'Café du Plateau', 'Café, viennoiseries & jus frais au cœur du Plateau', 'Coffee, pastries & fresh juice in the heart of Plateau', 'Café',
     '#6B4226', '+2250101334455', '+2250101334455', 'Avenue Chardy, Plateau',
-    'https://maps.google.com/?q=5.3230,-4.0170', 5.3230, -4.0170, true, 'active', 'free');
+    'https://maps.google.com/?q=5.3230,-4.0170', 5.3230, -4.0170, true, 'active', 'essentiel');
   insert into public.memberships (restaurant_id, user_id, role) values (r, 'a0000000-0000-4000-8000-000000000004', 'owner');
   insert into public.branches (restaurant_id, name, slug, address, is_main) values (r, 'Plateau', 'plateau', 'Avenue Chardy', true);
 
@@ -248,3 +242,9 @@ cross join (values ('share'::public.counter_metric), ('call_tap'::public.counter
 
 -- Le Cèdre uses the dark menu theme.
 update public.restaurants set menu_theme = 'dark' where slug = 'le-cedre';
+
+-- Demo subscriptions: the maquis and the café pay Essentiel (Wave / Orange Money).
+insert into public.subscriptions (restaurant_id, plan_id, status, starts_at, paid_until, amount_fcfa, payment_method, payment_reference, recorded_by)
+values
+  ('b0000000-0000-4000-8000-000000000001', 'essentiel', 'active', current_date - 12, current_date + 18, 5000, 'wave', 'WAVE-DEMO-0002', 'a0000000-0000-4000-8000-000000000001'),
+  ('b0000000-0000-4000-8000-000000000003', 'essentiel', 'active', current_date - 25, current_date + 4, 5000, 'orange_money', 'OM-DEMO-0003', 'a0000000-0000-4000-8000-000000000001');

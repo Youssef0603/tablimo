@@ -4,7 +4,9 @@ import { Card } from "@/components/ui";
 import { site } from "@/config/site";
 import { zonedParts } from "@/lib/hours";
 import { imageUrl } from "@/lib/images";
+import { formatFCFA } from "@/lib/format";
 import { getRestaurantContext, atLeast } from "@/server/services/restaurant-context";
+import { frDate, loadSubscription } from "@/server/services/subscription";
 import { CopyLink } from "./_components/CopyLink";
 import { PublishToggle } from "./_components/PublishToggle";
 
@@ -16,14 +18,17 @@ export default async function DashboardHome({ params }: { params: Promise<{ rid:
   const today = zonedParts(new Date(), r.timezone).isoDate;
   const weekAgo = new Date(Date.now() - 6 * 864e5).toISOString().slice(0, 10);
 
-  const [{ count: dishCount }, { count: hoursCount }, { data: specials }, { data: counters }, { count: soldOut }, { data: profile }] = await Promise.all([
+  const [{ count: dishCount }, { count: hoursCount }, { data: specials }, { data: counters }, { count: soldOut }, { data: profile }, subState, { data: cheapest }] = await Promise.all([
     supabase.from("dishes").select("*", { count: "exact", head: true }).eq("restaurant_id", rid),
     supabase.from("opening_hours").select("*", { count: "exact", head: true }).eq("restaurant_id", rid),
     supabase.from("daily_specials").select("title_fr").eq("restaurant_id", rid).eq("valid_on", today),
     supabase.from("daily_counters").select("day, metric, count").eq("restaurant_id", rid).in("metric", ["menu_view", "whatsapp_tap"]).gte("day", weekAgo),
     supabase.from("dishes").select("*", { count: "exact", head: true }).eq("restaurant_id", rid).eq("available", false),
     supabase.from("profiles").select("full_name").eq("id", user.id).maybeSingle(),
+    loadSubscription(supabase, rid),
+    supabase.from("plans").select("price_fcfa_monthly").eq("active", true).order("price_fcfa_monthly").limit(1).maybeSingle(),
   ]);
+  const live = r.published && subState.active;
   const sum = (metric: string, day?: string) => (counters ?? []).filter((c) => c.metric === metric && (!day || c.day === day)).reduce((s, c) => s + c.count, 0);
 
   const checklist = [
@@ -31,6 +36,7 @@ export default async function DashboardHome({ params }: { params: Promise<{ rid:
     { done: Boolean(r.whatsapp), label: "Numéro WhatsApp", href: `/dashboard/${rid}/reglages/infos` },
     { done: Boolean(r.logo_path && r.cover_path), label: "Logo et photo de couverture", href: `/dashboard/${rid}/reglages/apparence` },
     { done: (hoursCount ?? 0) > 0, label: "Horaires d'ouverture", href: `/dashboard/${rid}/reglages/horaires` },
+    { done: subState.active, label: "Activer l'abonnement", href: `/dashboard/${rid}/reglages/formule` },
     { done: r.published, label: "Publier le menu", href: null },
   ];
   const setupDone = checklist.every((c) => c.done);
@@ -60,14 +66,24 @@ export default async function DashboardHome({ params }: { params: Promise<{ rid:
           <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-4 text-white">
             <div>
               <p className="flex items-center gap-1.5 text-sm font-semibold">
-                <span className={r.published ? "size-2 rounded-full bg-[#4ade80]" : "size-2 rounded-full bg-white/60"} aria-hidden />
-                {r.published ? "En ligne" : "Brouillon"}
+                <span className={live ? "size-2 rounded-full bg-[#4ade80]" : "size-2 rounded-full bg-white/60"} aria-hidden />
+                {live ? "En ligne" : !subState.active ? "Hors ligne" : "Brouillon"}
               </p>
-              <p className="text-lg font-extrabold">{r.published ? "Vos clients voient votre menu" : "Votre menu n'est pas encore publié"}</p>
+              <p className="text-lg font-extrabold">{live ? "Vos clients voient votre menu" : "Votre menu n'est pas en ligne"}</p>
             </div>
           </div>
         </div>
         <div className="flex flex-col gap-3 p-4">
+          {!subState.active && (
+            <Link href={`${base}/reglages/formule`} className="flex h-13 items-center justify-center rounded-full bg-ink px-5 text-base font-bold text-canvas">
+              Activer mon menu{cheapest ? ` · dès ${formatFCFA(cheapest.price_fcfa_monthly)}/mois` : ""}
+            </Link>
+          )}
+          {subState.active && subState.daysLeft != null && subState.daysLeft <= 5 && (
+            <Link href={`${base}/reglages/formule`} className="rounded-md bg-warning-soft p-3 text-sm font-semibold text-warning">
+              {subState.in_grace ? "Abonnement expiré" : `Votre abonnement expire le ${frDate(subState.paid_until!)}`} — renouveler maintenant →
+            </Link>
+          )}
           <CopyLink url={`${site.url}/${r.slug}`} display={`${site.domain}/${r.slug}`} />
           {atLeast(role, "manager") && (
             <div className="flex items-center justify-between gap-3">

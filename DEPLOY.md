@@ -25,6 +25,11 @@ Every secret lives in environment variables; nothing secret is committed.
    ```
 5. `pg_cron` is enabled by the migrations: subscriptions expire nightly (00:15 UTC).
 
+## Business model (paid-only)
+- No free plan (the database refuses a plan priced 0). Plans **Essentiel 5 000** and **Pro 10 000 FCFA/mois** are created by migration; edit names, prices, limits and features in `/admin/formules`.
+- Restaurants can sign up and build their menu, but it is visible to diners **only while their subscription is paid** (+3 days of grace).
+- Payment v1 is manual: the owner pays by Wave / Orange Money to `NEXT_PUBLIC_PAYMENT_WAVE` / `NEXT_PUBLIC_PAYMENT_ORANGE_MONEY`, tells you on WhatsApp, you record it in `/admin` → restaurant → "Enregistrer un paiement" (the menu goes online immediately). Expired subscriptions are closed nightly by pg_cron.
+
 ## 2. Cloudflare (hosting + edge cache)
 1. Workers Paid plan ($5/mo). Create the cache resources once:
    ```bash

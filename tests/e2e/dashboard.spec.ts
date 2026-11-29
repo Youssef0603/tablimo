@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { freshPhone, loginWithEmail, loginWithPhone, PNG_BYTES, signUpWithPhone } from "./helpers";
+import { freshPhone, loginWithEmail, loginWithPhone, PNG_BYTES, recordPayment, signUpWithPhone } from "./helpers";
 
 test.describe.configure({ mode: "serial" });
 
@@ -33,6 +33,15 @@ test("owner journey: create restaurant, add dish with photo, publish, edit price
   await page.getByRole("link", { name: "Accueil" }).click();
   await page.getByRole("switch", { name: "Menu en ligne" }).click();
   await expect(page.getByText("Menu publié")).toBeVisible();
+  // Paid-only: published but not paid -> offline, with a clear call to activate.
+  await expect(page.getByText("Votre menu n'est pas en ligne")).toBeVisible();
+  await expect(page.getByRole("link", { name: /Activer mon menu · dès [\d\s]+FCFA\/mois/ })).toBeVisible();
+  await page.getByRole("link", { name: /Activer mon menu/ }).click();
+  await expect(page.getByRole("heading", { name: "Abonnement" })).toBeVisible();
+  await expect(page.getByRole("link", { name: /J'ai payé — prévenir Tablimo/ })).toHaveAttribute("href", /wa\.me/);
+  // The team records the Wave payment (admin) -> the menu goes online.
+  await recordPayment(rid);
+  await page.goto(`/dashboard/${rid}`);
   await expect(page.getByText("Vos clients voient votre menu")).toBeVisible();
 
   // Public menu (separate, signed-out browser)
@@ -143,9 +152,10 @@ test("stats: KPIs, chart, top dishes, tables; free plan limited to 7 days", asyn
   await page.screenshot({ path: "test-results/screens/dash-stats.png", fullPage: true });
 });
 
-test("stats: free plan cannot pick 30 days", async ({ page }) => {
+test("stats: Essentiel has 30 days of history, 90 days is Pro", async ({ page }) => {
   await loginWithEmail(page, "marie@tablimo.test", "/dashboard");
-  await page.goto("/dashboard/b0000000-0000-4000-8000-000000000003/stats?periode=30");
+  await page.goto("/dashboard/b0000000-0000-4000-8000-000000000003/stats?periode=90");
   await expect(page.getByRole("link", { name: "7 jours" })).toHaveAttribute("aria-current", "page");
-  await expect(page.getByText("30 j · Pro")).toBeVisible();
+  await expect(page.getByRole("link", { name: "30 jours" })).toBeVisible();
+  await expect(page.getByText("90 j · Pro")).toBeVisible();
 });

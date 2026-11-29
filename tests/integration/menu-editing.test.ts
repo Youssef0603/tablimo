@@ -92,11 +92,12 @@ describe("menu editing actions", () => {
 
   it("enforces plan dish limit with a friendly message", async () => {
     current = owner;
-    await service().from("plans").upsert({ id: "tiny", name: "Tiny", limits: { max_dishes: 1 } }).throwOnError();
+    await service().from("plans").upsert({ id: "tiny", name: "Tiny", price_fcfa_monthly: 1000, limits: { max_dishes: 1 } }).throwOnError();
     await service().from("restaurants").update({ plan_id: "tiny" }).eq("id", r.restaurant.id).throwOnError();
     const res = await menu.saveDish(r.restaurant.id, null, { category_id: r.category.id, name_fr: "Trop", price_fcfa: 100 });
     expect(res).toEqual({ ok: false, error: "Votre formule permet 1 plats maximum. Passez à la formule Pro pour en ajouter plus." });
-    await service().from("restaurants").update({ plan_id: "free" }).eq("id", r.restaurant.id).throwOnError();
+    await service().from("restaurants").update({ plan_id: "essentiel" }).eq("id", r.restaurant.id).throwOnError();
+    await service().from("plans").delete().eq("id", "tiny").throwOnError(); // don't leave test plans behind
   });
 });
 

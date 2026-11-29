@@ -63,7 +63,7 @@ export function LoginForm({ next, initialMode }: { next: string; initialMode: Mo
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
         <h1 className="text-[32px] leading-tight font-black tracking-tight">{mode === "signin" ? "Bon retour 👋" : "Créez votre compte"}</h1>
-        <p className="text-base text-ink-muted">{mode === "signin" ? "Connectez-vous pour gérer votre menu." : "Gratuit. Votre menu en ligne en 10 minutes."}</p>
+        <p className="text-base text-ink-muted">{mode === "signin" ? "Connectez-vous pour gérer votre menu." : "Créez votre menu en 10 minutes, activez-le dès 5 000 FCFA/mois."}</p>
       </div>
 
       <form onSubmit={submit} className="flex flex-col gap-4" noValidate data-ready={ready || undefined}>

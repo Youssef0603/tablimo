@@ -55,5 +55,7 @@ test("admin: create on behalf, record payment, support mode (audited), suspend",
 test("admin: plans are editable data", async ({ page }) => {
   await loginWithEmail(page, "admin@tablimo.test", "/admin/formules");
   await expect(page.getByRole("heading", { name: "Formules" })).toBeVisible();
-  await expect(page.getByLabel("Nom affiché").first()).toHaveValue("Gratuit");
+  const names = await page.getByLabel("Nom affiché").evaluateAll((els) => els.map((e) => (e as HTMLInputElement).value));
+  expect(names).toEqual(expect.arrayContaining(["Essentiel", "Pro"]));
+  expect(names).not.toContain("Gratuit");
 });

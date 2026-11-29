@@ -424,7 +424,7 @@ isOneToOne: false
                            },
 "admin_list_restaurants":
 { Args: { "p_filter"?: string,"p_query"?: string }; Returns: {
-              "created_at": string,"dishes": number,"id": string,"menu_updated_at": string,"name": string,"owner_email": string,"owner_phone": string,"paid_until": string,"plan_id": string,"plan_name": string,"published": boolean,"slug": string,"status": Database["public"]['Enums']["restaurant_status"],"views_7d": number
+              "created_at": string,"dishes": number,"id": string,"menu_updated_at": string,"name": string,"owner_email": string,"owner_phone": string,"paid_until": string,"plan_id": string,"plan_name": string,"published": boolean,"slug": string,"status": Database["public"]['Enums']["restaurant_status"],"subscription_active": boolean,"views_7d": number
             }[]
                            },
 "create_restaurant":
@@ -474,6 +474,9 @@ isOneToOne: false
 "get_public_menu_branches":
 { Args: { "rid": string }; Returns: Json
                            },
+"has_active_subscription":
+{ Args: { "rid": string }; Returns: boolean
+                           },
 "has_role":
 { Args: { "min_role": Database["public"]['Enums']["member_role"],"rid": string }; Returns: boolean
                            },
@@ -520,6 +523,12 @@ isOneToOne: false
                            },
 "storage_restaurant_id":
 { Args: { "object_name": string }; Returns: string
+                           },
+"subscription_grace_days":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
+"subscription_state":
+{ Args: { "rid": string }; Returns: Json
                            },
 "track_event":
 { Args: { "p_dish"?: string,"p_metric": Database["public"]['Enums']["counter_metric"],"p_restaurant": string,"p_table"?: string }; Returns: undefined

@@ -73,7 +73,7 @@ export default async function StatsPage({ params, searchParams }: { params: Prom
               </ul>
             </Card>
           )}
-          {maxDays <= 7 && <p className="text-center text-sm text-ink-muted">Historique de 7 jours avec la formule gratuite. Passez à Pro pour 1 an d&apos;historique.</p>}
+          {maxDays < 90 && <p className="text-center text-sm text-ink-muted">Historique de {maxDays} jours avec votre formule. Passez à Pro pour 1 an d&apos;historique.</p>}
         </div>
       )}
     </>

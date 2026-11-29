@@ -47,7 +47,11 @@ export async function makeRestaurant(owner: Client, name: string, publish = true
   const slug = uniq(name.toLowerCase().replace(/[^a-z0-9]+/g, "-"));
   const { data: r, error } = await owner.rpc("create_restaurant", { p_name: name, p_slug: slug });
   if (error) throw error;
-  if (publish) await owner.from("restaurants").update({ published: true }).eq("id", r.id).throwOnError();
+  if (publish) {
+    await owner.from("restaurants").update({ published: true }).eq("id", r.id).throwOnError();
+    // Paid-only platform: a published menu is public only with an active subscription.
+    await service().from("subscriptions").insert({ restaurant_id: r.id, plan_id: "essentiel", status: "active", paid_until: "2099-01-01", amount_fcfa: 5000, payment_method: "wave" }).throwOnError();
+  }
   const { data: c } = await owner.from("categories").insert({ restaurant_id: r.id, name_fr: "Plats" }).select().single().throwOnError();
   const { data: d } = await owner
     .from("dishes")

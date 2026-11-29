@@ -1,7 +1,20 @@
+import { createClient } from "@supabase/supabase-js";
+import { config } from "dotenv";
 import { deflateSync } from "node:zlib";
 import type { Page } from "@playwright/test";
 
+config({ path: ".env.local", quiet: true });
+
 export const DEMO_PASSWORD = "tablimo-demo";
+
+/** What the team does in /admin after a Wave payment (shortcut for tests). Also purges the menu cache. */
+export async function recordPayment(restaurantId: string, plan = "essentiel") {
+  const svc = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, { auth: { persistSession: false } });
+  const { error } = await svc.from("subscriptions").insert({ restaurant_id: restaurantId, plan_id: plan, status: "active", paid_until: "2099-01-01", amount_fcfa: 5000, payment_method: "wave" });
+  if (error) throw error;
+  const { data } = await svc.from("restaurants").select("slug").eq("id", restaurantId).single();
+  await fetch("http://localhost:3100/api/revalidate", { method: "POST", headers: { "x-revalidate-secret": process.env.REVALIDATE_SECRET ?? "" }, body: JSON.stringify({ slug: data!.slug }) });
+}
 
 async function openLogin(page: Page, next: string) {
   await page.goto(`/connexion?next=${encodeURIComponent(next)}`);

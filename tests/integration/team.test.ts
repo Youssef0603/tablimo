@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { makeRestaurant, phoneUserClient, service, userClient, type Client } from "./helpers";
 
 let current: Client;
@@ -21,8 +21,15 @@ beforeAll(async () => {
   r = await makeRestaurant(owner, "Equipe");
 });
 
+afterAll(async () => {
+  await service().from("restaurants").update({ plan_id: "essentiel" }).eq("plan_id", "solo");
+  await service().from("plans").delete().eq("id", "solo");
+});
+
 describe("invitations", () => {
-  it("free plan: the team is limited to the owner", async () => {
+  it("a plan limited to 1 member: the team is limited to the owner", async () => {
+    await service().from("plans").upsert({ id: "solo", name: "Solo", price_fcfa_monthly: 1000, limits: { max_members: 1 } }).throwOnError();
+    await service().from("restaurants").update({ plan_id: "solo" }).eq("id", r.restaurant.id).throwOnError();
     current = owner;
     const inv = await team.inviteMember(r.restaurant.id, { contact: invitee.email, role: "editor" });
     expect(inv.ok).toBe(true);
@@ -80,7 +87,7 @@ describe("invitations", () => {
 describe("branches", () => {
   it("respects the plan's branch limit", async () => {
     current = owner;
-    await service().from("restaurants").update({ plan_id: "free" }).eq("id", r.restaurant.id).throwOnError();
+    await service().from("restaurants").update({ plan_id: "essentiel" }).eq("id", r.restaurant.id).throwOnError();
     expect((await branches.saveBranch(r.restaurant.id, null, { name: "Principal" })).ok).toBe(true);
     expect(await branches.saveBranch(r.restaurant.id, null, { name: "Riviera" })).toEqual({ ok: false, error: "Votre formule permet 1 établissement. Passez à la formule Pro pour en ajouter." });
   });

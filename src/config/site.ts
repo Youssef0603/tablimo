@@ -25,3 +25,9 @@ export const RESERVED_SLUGS = [
 
 /** WhatsApp number of the Tablimo team (support, forgotten passwords, plan payments). */
 export const SUPPORT_WHATSAPP = process.env.NEXT_PUBLIC_SUPPORT_WHATSAPP ?? "+2250700000000";
+
+/** Where restaurants send subscription payments (manual in v1; admin records them). */
+export const PAYMENT = {
+  wave: process.env.NEXT_PUBLIC_PAYMENT_WAVE ?? process.env.NEXT_PUBLIC_SUPPORT_WHATSAPP ?? "+2250700000000",
+  orangeMoney: process.env.NEXT_PUBLIC_PAYMENT_ORANGE_MONEY ?? process.env.NEXT_PUBLIC_SUPPORT_WHATSAPP ?? "+2250700000000",
+};

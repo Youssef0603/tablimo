@@ -42,7 +42,7 @@ test("screenshot dashboard", async ({ page }) => {
   test.setTimeout(90_000);
   await loginWithPhone(page, "07 07 11 22 33", "/dashboard");
   const base = "/dashboard/b0000000-0000-4000-8000-000000000001";
-  for (const [name, p] of [["dash-home", ""], ["dash-menu", "/menu"], ["dash-prix", "/prix"], ["dash-reglages", "/reglages"], ["dash-apparence", "/reglages/apparence"]] as const) {
+  for (const [name, p] of [["dash-home", ""], ["dash-menu", "/menu"], ["dash-prix", "/prix"], ["dash-reglages", "/reglages"], ["dash-apparence", "/reglages/apparence"], ["dash-abonnement", "/reglages/formule"]] as const) {
     await page.goto(base + p);
     await page.waitForLoadState("load");
     await page.waitForTimeout(500);

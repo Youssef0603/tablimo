@@ -22,11 +22,11 @@ Sign in at `/connexion` (phone or e-mail + password; no SMS or e-mail is ever se
 | Who | Sign in with | Access |
 |---|---|---|
 | Platform admin | admin@tablimo.test | `/admin` + every restaurant (support mode) |
-| Owner, maquis (free plan) | phone **07 07 11 22 33** | Chez Tantie Awa |
+| Owner, maquis (Essentiel, paid) | phone **07 07 11 22 33** | Chez Tantie Awa |
 | Owner, Lebanese (Pro plan, dark theme) | karim@tablimo.test | Le Cèdre (table QR, 2 branches) |
-| Owner, café (free plan) | marie@tablimo.test | Café du Plateau |
+| Owner, café (Essentiel, expires in 4 days) | marie@tablimo.test | Café du Plateau |
 | Editor | koffi@tablimo.test | Chez Tantie Awa (menu only) |
-| New owner | « Créer un compte » | onboarding |
+| New owner | « Créer un compte » | onboarding → menu offline until a payment is recorded in /admin |
 
 Public menus: `/chez-tantie-awa`, `/le-cedre?t=T1`, `/cafe-du-plateau`.
 

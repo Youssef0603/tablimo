@@ -13,10 +13,10 @@ test.describe("public diner menu", () => {
     await expect(row(page, "Garba")).toContainText(/1\s000\sFCFA/);
     await expect(page.getByRole("heading", { name: "Les plus demandés" })).toBeVisible();
     await expect(page.getByRole("button", { name: /Foutou banane.*Épuisé/ })).toBeVisible();
-    await expect(page.getByText("Menu créé avec")).toBeVisible();
+    await expect(page.getByText("Menu créé avec")).toHaveCount(0); // all plans are paid: no Tablimo branding
   });
 
-  test("hides branding on paid plan; dark theme", async ({ page }) => {
+  test("dark theme", async ({ page }) => {
     await page.goto("/le-cedre");
     await expect(page.locator('[data-theme="dark"]')).toHaveCount(1);
     await expect(page.getByRole("heading", { level: 1, name: "Le Cèdre" })).toBeVisible();
