@@ -14,7 +14,7 @@
     "db:start": "supabase start -x vector,logflare,edge-runtime,imgproxy,realtime",
     "db:stop": "supabase stop",
     "db:reset": "supabase db reset",
-    "db:types": "supabase gen types typescript --local > src/server/db/database.types.ts",
+    "db:types": "supabase gen types typescript > src/server/db/database.types.ts",
     "screenshots": "playwright test tests/e2e/screenshots.spec.ts"
   },
   "dependencies": {
@@ -24,6 +24,7 @@
     "next": "15.5.29",
     "react": "19.1.0",
     "react-dom": "19.1.0",
+    "server-only": "^0.0.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -44,6 +45,6 @@
   },
   "packageManager": "pnpm@10.34.9",
   "engines": {
-    "node": ">=20"
+    "node": ">=22"
   }
 }

@@ -1,0 +1,9 @@
+<div style="font-family:system-ui,sans-serif;max-width:420px;margin:auto;padding:24px;color:#1c1a17">
+  <h2 style="margin:0 0 12px">Connexion à Tablimo</h2>
+  <p>Votre code de connexion :</p>
+  <p style="font-size:32px;font-weight:800;letter-spacing:6px;margin:8px 0 20px">{{ .Token }}</p>
+  <p>Ou appuyez sur ce bouton depuis votre téléphone :</p>
+  <p><a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email&next={{ .RedirectTo }}"
+        style="display:inline-block;background:#c24a27;color:#fff;padding:14px 20px;border-radius:12px;text-decoration:none;font-weight:700">Me connecter</a></p>
+  <p style="color:#5f5a52;font-size:13px">Ce code expire dans 1 heure. Si vous n'avez rien demandé, ignorez cet e-mail.</p>
+</div>

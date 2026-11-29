@@ -186,11 +186,11 @@
     "enabled": true,
     // The base URL of your website. Used as an allow-list for redirects and for constructing URLs used
     // in emails.
-    "site_url": "http://127.0.0.1:3000",
+    "site_url": "http://localhost:3000",
     // The public URL that Auth serves on. Defaults to the API external URL with `/auth/v1` appended.
     // "external_url": "",
     // A list of *exact* URLs that auth providers are permitted to redirect to post authentication.
-    "additional_redirect_urls": ["https://127.0.0.1:3000"],
+    "additional_redirect_urls": ["http://localhost:3000/**", "http://127.0.0.1:3000/**", "http://localhost:3100/**"],
     // How long tokens are valid for, in seconds. Defaults to 3600 (1 hour), maximum 604,800 (1 week).
     "jwt_expiry": 3600,
     // JWT issuer URL. If not set, defaults to auth.external_url.
@@ -271,6 +271,11 @@
       // Number of seconds before the email OTP expires (defaults to 1 hour).
       "otp_expiry": 3600,
 
+      "template": {
+        "magic_link": { "subject": "Votre code de connexion Tablimo", "content_path": "./supabase/templates/magic_link.html" },
+        "confirmation": { "subject": "Votre code de connexion Tablimo", "content_path": "./supabase/templates/magic_link.html" }
+      },
+
       // Use a production-ready SMTP server
       // "smtp": {
       //   "enabled": true,
@@ -301,29 +306,22 @@
     },
 
     "sms": {
-      // Allow/disallow the phone provider. When false, users can't sign up or sign in with SMS.
-      // To block new signups only, set enable_signup = false under [auth] instead.
-      "enabled": false,
-      // If enabled, users need to confirm their phone number before signing in.
+      // Phone OTP. Locally, only the test numbers below work (no SMS is sent).
+      // Production: configure a provider (e.g. Twilio) in the Supabase dashboard.
+      "enabled": true,
+      "enable_signup": true,
       "enable_confirmations": false,
-      // Template for sending OTP to users
-      "template": "Your code is {{ .Code }}",
-      // Controls the minimum amount of time that must pass before sending another sms otp.
+      "template": "Tablimo : votre code est {{ .Code }}",
       "max_frequency": "5s",
-
-      // Use pre-defined map of phone number to OTP for testing.
-      // Keys are the phone number with country code and without the + prefix.
-      // "test_otp": {
-      //   "14152127777": "123456"
-      // },
-
-      // Configure one of the supported SMS providers: `twilio`, `twilio_verify`, `messagebird`, `textlocal`, `vonage`.
+      "test_otp": {
+        "2250700000001": "123456",
+        "2250700000002": "123456"
+      },
       "twilio": {
-        "enabled": false,
-        "account_sid": "",
-        "message_service_sid": "",
-        // DO NOT commit your Twilio auth token to git. Use environment variable substitution instead:
-        "auth_token": "env(SUPABASE_AUTH_SMS_TWILIO_AUTH_TOKEN)"
+        "enabled": true,
+        "account_sid": "local-dev",
+        "message_service_sid": "local-dev",
+        "auth_token": "local-dev-not-a-secret"
       }
     },
 
