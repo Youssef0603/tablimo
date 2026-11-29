@@ -32,8 +32,10 @@ export interface PublicRestaurant {
   timezone: string; default_locale: "fr" | "en";
   menu_updated_at: string; show_branding: boolean;
 }
+export interface PublicBranch { name: string; address: string | null; phone: string | null; whatsapp: string | null; }
 export interface PublicMenu {
   restaurant: PublicRestaurant;
+  branches?: PublicBranch[];
   hours: OpeningSlot[];
   specials: PublicSpecial[];
   categories: PublicCategory[];

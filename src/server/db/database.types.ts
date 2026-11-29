@@ -419,7 +419,10 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "admin_list_restaurants":
+            "accept_invitation":
+{ Args: { "p_token": string }; Returns: string
+                           },
+"admin_list_restaurants":
 { Args: { "p_filter"?: string,"p_query"?: string }; Returns: {
               "created_at": string,"dishes": number,"id": string,"menu_updated_at": string,"name": string,"owner_email": string,"owner_phone": string,"paid_until": string,"plan_id": string,"plan_name": string,"published": boolean,"slug": string,"status": Database["public"]['Enums']["restaurant_status"],"views_7d": number
             }[]
@@ -467,8 +470,14 @@ isOneToOne: false
 "get_public_menu":
 { Args: { "p_slug": string }; Returns: Json
                            },
+"get_public_menu_branches":
+{ Args: { "rid": string }; Returns: Json
+                           },
 "has_role":
 { Args: { "min_role": Database["public"]['Enums']["member_role"],"rid": string }; Returns: boolean
+                           },
+"invitation_preview":
+{ Args: { "p_token": string }; Returns: Json
                            },
 "is_platform_admin":
 { Args: Record<PropertyKey, never>; Returns: boolean

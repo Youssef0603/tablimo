@@ -55,6 +55,7 @@ export async function adminCreateRestaurant(input: { name: string; slug?: string
   const { data: r, error } = await a.supabase.rpc("create_restaurant", { p_name: p.data.name, p_slug: slugify(p.data.slug || p.data.name) });
   if (error) return fail(friendlyError(error));
   if (wa) await a.supabase.from("restaurants").update({ whatsapp: wa, phone: wa }).eq("id", r.id);
+  await a.supabase.from("branches").insert({ restaurant_id: r.id, name: "Établissement principal", slug: "principal", is_main: true });
   await a.supabase.from("categories").insert([
     { restaurant_id: r.id, name_fr: "Plats", name_en: "Mains", position: 1 },
     { restaurant_id: r.id, name_fr: "Boissons", name_en: "Drinks", position: 2 },

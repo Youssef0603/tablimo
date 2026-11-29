@@ -23,6 +23,16 @@ export function MenuFooter({ menu, t, todayWeekday }: { menu: PublicMenu; t: Men
           </dl>
         </section>
       )}
+      {(menu.branches?.length ?? 0) > 1 && (
+        <section aria-labelledby="branches-title">
+          <h2 id="branches-title" className="mb-2 text-base font-bold">{t.branches}</h2>
+          <ul className="flex flex-col gap-2 text-sm text-ink-muted">
+            {menu.branches!.map((b) => (
+              <li key={b.name}><span className="font-semibold text-ink">{b.name}</span>{b.address && ` · ${b.address}`}{b.phone && <> · <a className="underline" href={`tel:${b.phone}`}>{formatCIPhone(b.phone)}</a></>}</li>
+            ))}
+          </ul>
+        </section>
+      )}
       <div className="text-sm text-ink-muted">
         <p className="font-semibold text-ink">{r.name}</p>
         {r.address && <p>{r.address}, {r.city}</p>}

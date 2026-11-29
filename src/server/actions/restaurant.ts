@@ -27,6 +27,7 @@ export async function createRestaurant(input: { name: string; slug?: string; wha
   const { data, error } = await supabase.rpc("create_restaurant", { p_name: p.data.name, p_slug: slug });
   if (error) return fail(friendlyError(error));
   if (p.data.whatsapp) await supabase.from("restaurants").update({ whatsapp: p.data.whatsapp, phone: p.data.whatsapp }).eq("id", data.id);
+  await supabase.from("branches").insert({ restaurant_id: data.id, name: "Établissement principal", slug: "principal", is_main: true });
   // Starter categories so the editor isn't empty.
   await supabase.from("categories").insert([
     { restaurant_id: data.id, name_fr: "Plats", name_en: "Mains", position: 1 },
