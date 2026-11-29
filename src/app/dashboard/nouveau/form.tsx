@@ -3,11 +3,14 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { Button, Input } from "@/components/ui";
 import { site } from "@/config/site";
+import { useErrorText, useT } from "@/i18n/client";
 import { slugify } from "@/lib/slug";
 import { checkSlug, createRestaurant } from "@/server/actions/restaurant";
 
 export function OnboardingForm() {
   const router = useRouter();
+  const t = useT();
+  const errText = useErrorText();
   const [name, setName] = useState("");
   const [slug, setSlug] = useState("");
   const [slugTouched, setSlugTouched] = useState(false);
@@ -31,41 +34,41 @@ export function OnboardingForm() {
   async function submit(e: FormEvent) {
     e.preventDefault();
     setError(null);
-    if (slugState === "taken") { setError("Ce lien est déjà pris. Choisissez-en un autre."); return; }
+    if (slugState === "taken") { setError(t.onboarding.linkTakenSubmit); return; }
     setLoading(true);
     const res = await createRestaurant({ name, slug: effectiveSlug, whatsapp });
     setLoading(false);
-    if (!res.ok) { setError(res.error); return; }
+    if (!res.ok) { setError(errText(res.error)); return; }
     router.replace(`/dashboard/${res.data.id}`);
   }
 
   return (
     <form onSubmit={submit} className="flex flex-col gap-5" noValidate>
-      <Input label="Nom du restaurant" placeholder="Maquis Chez Tantie Awa" value={name} onChange={(e) => setName(e.target.value)} required autoFocus maxLength={80} />
+      <Input label={t.onboarding.name} placeholder={t.onboarding.namePlaceholder} value={name} onChange={(e) => setName(e.target.value)} required autoFocus maxLength={80} />
       <div className="flex flex-col gap-1.5">
         <Input
-          label="Lien de votre menu"
+          label={t.onboarding.link}
           value={slugTouched ? slug : effectiveSlug}
           onChange={(e) => { setSlugTouched(true); setSlug(e.target.value); }}
-          hint={<span>{site.domain}/<strong className="text-ink">{effectiveSlug || "votre-restaurant"}</strong></span>}
-          error={slugState === "taken" ? "Ce lien est déjà pris ou réservé." : null}
+          hint={<span dir="ltr">{site.domain}/<strong className="text-ink">{effectiveSlug || "votre-restaurant"}</strong></span>}
+          error={slugState === "taken" ? t.onboarding.linkTaken : null}
           autoCapitalize="none"
           autoCorrect="off"
           spellCheck={false}
         />
-        {slugState === "ok" && <p className="text-sm font-semibold text-success">✓ Disponible</p>}
+        {slugState === "ok" && <p className="text-sm font-semibold text-success">{t.onboarding.available}</p>}
       </div>
       <Input
-        label="Numéro WhatsApp pour les commandes"
+        label={t.onboarding.whatsapp}
         type="tel"
         inputMode="tel"
         placeholder="07 07 12 34 56"
         value={whatsapp}
         onChange={(e) => setWhatsapp(e.target.value)}
-        hint="Vos clients pourront vous envoyer leur commande. Facultatif."
+        hint={t.onboarding.whatsappHint}
       />
       {error && <p role="alert" className="rounded-md bg-danger-soft p-3 text-sm font-semibold text-danger">{error}</p>}
-      <Button type="submit" size="lg" block loading={loading} disabled={name.trim().length < 2}>Créer mon restaurant</Button>
+      <Button type="submit" size="lg" block loading={loading} disabled={name.trim().length < 2}>{t.onboarding.submit}</Button>
     </form>
   );
 }

@@ -3,6 +3,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { IconX } from "@/components/icons";
 import { Button, Card, Input, Tabs, useToast } from "@/components/ui";
 import { useAction } from "@/components/dashboard/use-action";
+import { useT } from "@/i18n/client";
 import { imageUrl } from "@/lib/images";
 import { createTableCodes, deleteTableCode } from "@/server/actions/tables";
 
@@ -26,6 +27,8 @@ export function QrTools({ rid, restaurant, menuUrl, displayUrl, tables, tableQrE
   tables: { id: string; label: string; zone: string | null }[];
   tableQrEnabled: boolean; canManageTables: boolean;
 }) {
+  const t = useT();
+  const s = t.settings.qr;
   const { toast } = useToast();
   const { run, pending } = useAction();
   const [format, setFormat] = useState<Format>("a6");
@@ -44,9 +47,9 @@ export function QrTools({ rid, restaurant, menuUrl, displayUrl, tables, tableQrE
       const logo = restaurant.logo ? await imageUrlToPng(imageUrl(restaurant.logo, 400)) : null;
       const bytes = await buildStandsPdf({ restaurantName: restaurant.name, accentColor: restaurant.accent, menuUrl, displayUrl, tables: list, format, logo, hasWhatsapp: restaurant.whatsapp });
       download(bytes, `${name}-${format}.pdf`, "application/pdf");
-      toast("PDF prêt à imprimer", "success");
+      toast(s.pdfReady, "success");
     } catch {
-      toast("Impossible de créer le PDF. Réessayez.", "danger");
+      toast(s.pdfFailed, "danger");
     } finally {
       setBusy(false);
     }
@@ -65,52 +68,52 @@ export function QrTools({ rid, restaurant, menuUrl, displayUrl, tables, tableQrE
     const labels = range
       ? Array.from({ length: Math.max(0, Number(range[2]) - Number(range[1]) + 1) }, (_, i) => String(Number(range[1]) + i))
       : newTables.split(/[,\s]+/).filter(Boolean);
-    const res = await run(() => createTableCodes(rid, labels), { success: "Tables ajoutées" });
+    const res = await run(() => createTableCodes(rid, labels), { success: s.added });
     if (res.ok) setNewTables("");
   }
 
   return (
     <div className="flex flex-col gap-5 pb-8">
       {!restaurant.published && (
-        <p className="rounded-md bg-warning-soft p-3 text-sm font-semibold text-warning">Votre menu n&apos;est pas encore publié : le QR code affichera « menu introuvable » tant qu&apos;il n&apos;est pas en ligne.</p>
+        <p className="rounded-md bg-warning-soft p-3 text-sm font-semibold text-warning">{s.notPublished}</p>
       )}
       <Card className="flex flex-col items-center gap-3 p-5">
-        <div role="img" aria-label={`QR code vers ${displayUrl}`} className="size-48 [&_svg]:size-full" dangerouslySetInnerHTML={{ __html: svg }} />
-        <p className="text-sm font-semibold">{displayUrl}</p>
+        <div role="img" aria-label={s.imgLabel(displayUrl)} className="size-48 [&_svg]:size-full" dangerouslySetInnerHTML={{ __html: svg }} />
+        <p className="text-sm font-semibold" dir="ltr">{displayUrl}</p>
       </Card>
 
-      <Tabs label="Format d'impression" value={format} onChange={(v) => setFormat(v as Format)} items={[{ id: "a6", label: "A6 · chevalet" }, { id: "a5", label: "A5 · affiche" }]} />
-      <Button size="lg" block loading={busy} onClick={() => makePdf([null], `qr-${restaurant.slug}`)}>Télécharger le PDF à imprimer</Button>
-      <Button variant="secondary" block onClick={downloadPng}>Télécharger l&apos;image du QR code</Button>
-      <p className="text-sm text-ink-muted">Astuce : imprimez sur papier épais (250 g) chez votre imprimeur et pliez en chevalet.</p>
+      <Tabs label={s.format} value={format} onChange={(v) => setFormat(v as Format)} items={[{ id: "a6", label: s.a6 }, { id: "a5", label: s.a5 }]} />
+      <Button size="lg" block loading={busy} onClick={() => makePdf([null], `qr-${restaurant.slug}`)}>{s.downloadPdf}</Button>
+      <Button variant="secondary" block onClick={downloadPng}>{s.downloadPng}</Button>
+      <p className="text-sm text-ink-muted">{s.tip}</p>
 
       <section aria-labelledby="tables-title" className="flex flex-col gap-3 border-t border-line pt-5">
-        <h2 id="tables-title" className="text-lg font-extrabold">QR codes par table</h2>
-        <p className="text-sm text-ink-muted">Chaque table a son QR code : vous voyez quelles tables consultent le plus le menu, et la table apparaît dans les commandes WhatsApp.</p>
+        <h2 id="tables-title" className="text-lg font-extrabold">{s.tablesTitle}</h2>
+        <p className="text-sm text-ink-muted">{s.tablesHint}</p>
         {!tableQrEnabled ? (
-          <p className="rounded-md bg-accent-soft p-3 text-sm font-semibold text-accent-text">Disponible avec la formule Pro.</p>
+          <p className="rounded-md bg-accent-soft p-3 text-sm font-semibold text-accent-text">{s.proOnly}</p>
         ) : (
           <>
             {canManageTables && (
               <form onSubmit={addTables} className="flex items-end gap-2">
-                <div className="flex-1"><Input label="Ajouter des tables" placeholder="1-12 ou T1, T2, TERRASSE" value={newTables} onChange={(e) => setNewTables(e.target.value)} /></div>
-                <Button type="submit" loading={pending} disabled={!newTables.trim()}>Ajouter</Button>
+                <div className="flex-1"><Input label={s.addTables} placeholder={s.addTablesPlaceholder} value={newTables} onChange={(e) => setNewTables(e.target.value)} /></div>
+                <Button type="submit" loading={pending} disabled={!newTables.trim()}>{t.add}</Button>
               </form>
             )}
             {tables.length > 0 && (
               <>
                 <ul className="flex flex-wrap gap-2">
-                  {tables.map((t) => (
-                    <li key={t.id} className="flex min-h-11 items-center gap-1 rounded-full bg-surface ps-4 font-semibold shadow-card">
-                      {t.label}
+                  {tables.map((tb) => (
+                    <li key={tb.id} className="flex min-h-11 items-center gap-1 rounded-full bg-surface ps-4 font-semibold shadow-card">
+                      {tb.label}
                       {canManageTables ? (
-                        <button type="button" aria-label={`Supprimer la table ${t.label}`} onClick={() => run(() => deleteTableCode(rid, t.id), { success: "Table supprimée" })} className="grid size-10 place-items-center rounded-full text-ink-muted"><IconX size={16} /></button>
+                        <button type="button" aria-label={s.deleteTable(tb.label)} onClick={() => run(() => deleteTableCode(rid, tb.id), { success: s.deleted })} className="grid size-10 place-items-center rounded-full text-ink-muted"><IconX size={16} /></button>
                       ) : <span className="w-3" />}
                     </li>
                   ))}
                 </ul>
-                <Button block loading={busy} onClick={() => makePdf(tables.map((t) => t.label), `qr-tables-${restaurant.slug}`)}>
-                  Télécharger les {tables.length} QR codes de table (PDF)
+                <Button block loading={busy} onClick={() => makePdf(tables.map((tb) => tb.label), `qr-tables-${restaurant.slug}`)}>
+                  {s.downloadTables(tables.length)}
                 </Button>
               </>
             )}

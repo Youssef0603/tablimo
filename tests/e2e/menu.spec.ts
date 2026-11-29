@@ -35,7 +35,7 @@ test.describe("public diner menu", () => {
 
   test("switches to English", async ({ page }) => {
     await page.goto("/le-cedre");
-    await page.getByRole("button", { name: "en", exact: true }).click();
+    await page.getByRole("button", { name: "English", exact: true }).click();
     await expect(page.getByRole("heading", { name: "Cold mezze" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Hummus", exact: true }).first()).toBeVisible();
   });

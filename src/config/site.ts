@@ -27,7 +27,7 @@ export const RESERVED_SLUGS = [
   "inscription", "connexion", "auth", "static", "_next", "public", "assets",
   "img", "images", "favicon.ico", "robots.txt", "sitemap.xml", "manifest.webmanifest",
   "offline", "settings", "help", "aide", "tarifs", "pricing", "about", "legal",
-  "privacy", "terms", "www", "mail", "support", "status",
+  "privacy", "terms", "www", "mail", "support", "status", "ar", "en", "fr",
 ] as const;
 
 /** WhatsApp number of the Tablimo team (support, forgotten passwords, plan payments). */

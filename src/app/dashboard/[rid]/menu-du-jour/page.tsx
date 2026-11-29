@@ -1,4 +1,5 @@
 import { PageHeader } from "@/components/dashboard/PageHeader";
+import { getT } from "@/i18n/server";
 import { zonedParts } from "@/lib/hours";
 import { loadEditableMenu } from "@/server/services/menu-admin";
 import { getRestaurantContext } from "@/server/services/restaurant-context";
@@ -8,6 +9,7 @@ export default async function SpecialsPage({ params, searchParams }: { params: P
   const { rid } = await params;
   const { jour } = await searchParams;
   const { supabase, restaurant } = await getRestaurantContext(rid);
+  const t = await getT();
   const today = zonedParts(new Date(), restaurant.timezone).isoDate;
   const tomorrow = zonedParts(new Date(Date.now() + 864e5), restaurant.timezone).isoDate;
   const yesterday = zonedParts(new Date(Date.now() - 864e5), restaurant.timezone).isoDate;
@@ -19,7 +21,7 @@ export default async function SpecialsPage({ params, searchParams }: { params: P
   ]);
   return (
     <>
-      <PageHeader title="Menu du jour" back={`/dashboard/${rid}`} subtitle="Affiché en haut de votre menu, pour la journée choisie." />
+      <PageHeader title={t.menuEditor.specials.title} back={`/dashboard/${rid}`} subtitle={t.menuEditor.specials.subtitle} />
       <SpecialsEditor
         rid={rid}
         day={day}
@@ -27,7 +29,7 @@ export default async function SpecialsPage({ params, searchParams }: { params: P
         yesterday={yesterday}
         canCopyYesterday={(yesterdayCount ?? 0) > 0 && day === today}
         specials={specials ?? []}
-        dishes={menu.flatMap((c) => c.dishes.map((d) => ({ id: d.id, name: d.name_fr, price: d.price_fcfa ?? d.dish_variants[0]?.price_fcfa ?? null, description: d.description_fr })))}
+        dishes={menu.flatMap((c) => c.dishes.map((d) => ({ id: d.id, name: d.name_fr, nameAr: d.name_ar, price: d.price_fcfa ?? d.dish_variants[0]?.price_fcfa ?? null, description: d.description_fr, descriptionAr: d.description_ar })))}
       />
     </>
   );

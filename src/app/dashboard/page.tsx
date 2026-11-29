@@ -2,37 +2,40 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ButtonLink, Card, EmptyState } from "@/components/ui";
 import { site } from "@/config/site";
+import { LanguageSwitch } from "@/i18n/client";
+import { getT } from "@/i18n/server";
+import { isPhoneAuthEmail } from "@/lib/auth-identity";
 import { requireSession } from "@/server/services/session";
-
-const roleLabel = { owner: "Propriétaire", manager: "Gérant", editor: "Éditeur" } as const;
 
 export default async function DashboardHome({ searchParams }: { searchParams: Promise<{ liste?: string; action?: string }> }) {
   const { user, memberships, isPlatformAdmin } = await requireSession();
   const { liste, action } = await searchParams;
   const shortcut = action === "prix" || action === "menu-du-jour" ? `/${action}` : "";
   if (memberships.length === 1 && !liste && !isPlatformAdmin) redirect(`/dashboard/${memberships[0]!.restaurant!.id}${shortcut}`);
-  const who = user.email ?? user.phone ?? "";
+  const t = await getT();
+  const who = isPhoneAuthEmail(user.email) ? "" : user.email ?? "";
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-6 px-4 py-6">
       <header className="flex items-center justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-sm font-bold uppercase tracking-wider text-brand-ink">{site.name}</p>
-          <p className="truncate text-sm text-ink-muted">{who}</p>
+          <p className="text-xl font-black tracking-tight">{site.name}<span className="text-brand">.</span></p>
+          {who && <p dir="ltr" className="truncate text-start text-sm text-ink-muted">{who}</p>}
         </div>
         <form action="/auth/signout" method="post">
-          <button className="min-h-11 rounded-md px-3 text-sm font-semibold text-ink-muted hover:bg-surface-muted">Déconnexion</button>
+          <button className="min-h-11 rounded-full px-3 text-sm font-semibold text-ink-muted hover:bg-surface-muted">{t.list.signOut}</button>
         </form>
       </header>
+      <LanguageSwitch className="self-start" />
 
-      <h1 className="text-2xl font-extrabold">Mes restaurants</h1>
+      <h1 className="text-2xl font-extrabold">{t.list.title}</h1>
 
       {memberships.length === 0 ? (
         <Card>
           <EmptyState
             icon="🍽️"
-            title="Aucun restaurant pour l'instant"
-            description="Créez votre restaurant et publiez votre menu en quelques minutes."
-            action={<ButtonLink href="/dashboard/nouveau">Créer mon restaurant</ButtonLink>}
+            title={t.list.empty}
+            description={t.list.emptyHint}
+            action={<ButtonLink href="/dashboard/nouveau">{t.list.create}</ButtonLink>}
           />
         </Card>
       ) : (
@@ -40,21 +43,15 @@ export default async function DashboardHome({ searchParams }: { searchParams: Pr
           {memberships.map(({ role, restaurant: r }) => (
             <li key={r!.id}>
               <Card className="flex items-center gap-3 p-4">
-                <span
-                  aria-hidden
-                  className="grid size-12 shrink-0 place-items-center rounded-md text-lg font-extrabold text-white"
-                  style={{ background: r!.accent_color }}
-                >
+                <span aria-hidden className="grid size-12 shrink-0 place-items-center rounded-xl text-lg font-extrabold text-white" style={{ background: r!.accent_color }}>
                   {r!.name.charAt(0)}
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-bold">{r!.name}</p>
-                  <p className="text-sm text-ink-muted">
-                    {roleLabel[role]} · {r!.published ? "En ligne" : "Brouillon"}
-                  </p>
+                  <p className="text-sm text-ink-muted">{t.roles[role]} · {r!.published ? t.list.online : t.list.draft}</p>
                 </div>
-                <Link href={`/dashboard/${r!.id}`} className="min-h-11 content-center rounded-md px-3 text-sm font-semibold text-accent-text hover:bg-accent-soft">
-                  Gérer
+                <Link href={`/dashboard/${r!.id}`} className="min-h-11 content-center rounded-full px-3 text-sm font-semibold text-accent-text hover:bg-accent-soft">
+                  {t.list.manage}
                 </Link>
               </Card>
             </li>
@@ -62,8 +59,8 @@ export default async function DashboardHome({ searchParams }: { searchParams: Pr
         </ul>
       )}
 
-      {memberships.length > 0 && <ButtonLink href="/dashboard/nouveau" variant="secondary" block>Ajouter un autre restaurant</ButtonLink>}
-      {isPlatformAdmin && <ButtonLink href="/admin" variant="secondary" block>Administration de la plateforme</ButtonLink>}
+      {memberships.length > 0 && <ButtonLink href="/dashboard/nouveau" variant="secondary" block>{t.list.addAnother}</ButtonLink>}
+      {isPlatformAdmin && <ButtonLink href="/admin" variant="secondary" block>{t.list.admin}</ButtonLink>}
     </main>
   );
 }

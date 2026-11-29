@@ -58,8 +58,11 @@ export function useLocale(defaultLocale: Locale, available: Locale[]): [Locale, 
   const [locale, setLocale] = useState<Locale>(available.includes(defaultLocale) ? defaultLocale : "fr");
   const key = available.join(",");
   useEffect(() => {
+    // ?lang=ar in a shared link wins, then the diner's last choice.
+    const fromUrl = new URLSearchParams(window.location.search).get("lang") as Locale | null;
     const saved = safeGet("local", "tablimo:locale") as Locale | null;
-    if (saved && available.includes(saved)) setLocale(saved);
+    if (fromUrl && available.includes(fromUrl)) { setLocale(fromUrl); safeSet("local", "tablimo:locale", fromUrl); }
+    else if (saved && available.includes(saved)) setLocale(saved);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
   useEffect(() => {

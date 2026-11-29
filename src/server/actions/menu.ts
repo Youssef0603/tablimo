@@ -20,7 +20,7 @@ async function withMenu<T>(rid: string, fn: (ctx: NonNullable<Awaited<ReturnType
 }
 
 // ---------------------------------------------------------------- categories
-const categoryInput = z.object({ name_fr: z.string().trim().min(1, "Nom requis").max(60), name_en: optText(60), visible: z.boolean().optional() });
+const categoryInput = z.object({ name_fr: z.string().trim().min(1, "Nom requis").max(60), name_en: optText(60), name_ar: optText(60), visible: z.boolean().optional() });
 
 export async function createCategory(rid: string, input: z.input<typeof categoryInput>): Promise<ActionResult<{ id: string }>> {
   const p = categoryInput.safeParse(input);
@@ -57,13 +57,15 @@ export async function reorderCategories(rid: string, ids: string[]): Promise<Act
 }
 
 // ---------------------------------------------------------------- dishes
-const variantInput = z.object({ name_fr: z.string().trim().min(1, "Nom de la variante requis").max(40), name_en: optText(40), price_fcfa: price });
+const variantInput = z.object({ name_fr: z.string().trim().min(1, "Nom de la variante requis").max(40), name_en: optText(40), name_ar: optText(40), price_fcfa: price });
 const dishInput = z.object({
   category_id: uuid,
   name_fr: z.string().trim().min(1, "Le nom du plat est requis").max(80),
   name_en: optText(80),
+  name_ar: optText(80),
   description_fr: optText(400),
   description_en: optText(400),
+  description_ar: optText(400),
   price_fcfa: price.nullable(),
   tags: z.array(z.enum(Object.keys(DISH_TAGS) as [string, ...string[]])).max(7).default([]),
   available: z.boolean().default(true),
@@ -158,8 +160,10 @@ const specialInput = z.object({
   dish_id: uuid.nullable().optional(),
   title_fr: z.string().trim().min(1, "Titre requis").max(80),
   title_en: optText(80),
+  title_ar: optText(80),
   description_fr: optText(200),
   description_en: optText(200),
+  description_ar: optText(200),
   price_fcfa: price.nullable().optional(),
 });
 
@@ -182,7 +186,7 @@ export async function deleteSpecial(rid: string, id: string): Promise<ActionResu
 /** Repeat specials from one day on another (e.g. "same as yesterday"). */
 export async function copySpecials(rid: string, from: string, to: string): Promise<ActionResult<{ count: number }>> {
   return withMenu(rid, async ({ supabase }) => {
-    const { data: src, error } = await supabase.from("daily_specials").select("dish_id, title_fr, title_en, description_fr, description_en, price_fcfa, position").eq("restaurant_id", rid).eq("valid_on", from);
+    const { data: src, error } = await supabase.from("daily_specials").select("dish_id, title_fr, title_en, title_ar, description_fr, description_en, description_ar, price_fcfa, position").eq("restaurant_id", rid).eq("valid_on", from);
     if (error) return fail(friendlyError(error));
     if (!src.length) return ok({ count: 0 });
     const { error: e2 } = await supabase.from("daily_specials").insert(src.map((s) => ({ ...s, restaurant_id: rid, valid_on: to })));

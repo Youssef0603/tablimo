@@ -47,6 +47,7 @@ const settingsInput = z.object({
   name: z.string().trim().min(2).max(80).optional(),
   tagline_fr: optText(120),
   tagline_en: optText(120),
+  tagline_ar: optText(120),
   cuisine: optText(60),
   address: optText(200),
   maps_url: z.string().trim().url("Lien Google Maps invalide").or(z.literal("")).transform((s) => s || null).nullable().optional(),
@@ -56,7 +57,7 @@ const settingsInput = z.object({
   logo_path: z.string().nullable().optional(),
   cover_path: z.string().nullable().optional(),
   published: z.boolean().optional(),
-  default_locale: z.enum(["fr", "en"]).optional(),
+  default_locale: z.enum(["fr", "en", "ar"]).optional(),
   menu_theme: z.enum(["light", "dark"]).optional(),
 });
 

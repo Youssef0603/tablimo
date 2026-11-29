@@ -81,7 +81,7 @@ test("menu of the day appears on the public menu", async ({ page }) => {
   await loginWithEmail(page, "marie@tablimo.test", "/dashboard");
   await page.getByRole("link", { name: "Menu du jour" }).click();
   await page.getByRole("button", { name: "Ajouter au menu du jour" }).click();
-  await page.getByLabel("Titre").fill("Brunch du samedi");
+  await page.getByLabel("Titre", { exact: true }).fill("Brunch du samedi");
   await page.getByLabel("Prix (facultatif)").fill("6500");
   await page.getByRole("button", { name: "Ajouter", exact: true }).click();
   await expect(page.getByText("Ajouté au menu du jour")).toBeVisible();

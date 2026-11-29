@@ -7,7 +7,7 @@ type SB = Awaited<ReturnType<typeof createUserClient>>;
 export async function loadEditableMenu(supabase: SB, rid: string) {
   const { data, error } = await supabase
     .from("categories")
-    .select("id, name_fr, name_en, visible, position, dishes(id, name_fr, name_en, description_fr, price_fcfa, image_path, available, visible, position, tags, dish_variants(id, name_fr, price_fcfa, position))")
+    .select("id, name_fr, name_en, name_ar, visible, position, dishes(id, name_fr, name_en, name_ar, description_fr, description_ar, price_fcfa, image_path, available, visible, position, tags, dish_variants(id, name_fr, price_fcfa, position))")
     .eq("restaurant_id", rid)
     .order("position")
     .order("created_at");

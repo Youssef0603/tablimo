@@ -6,6 +6,10 @@ import { NextResponse, type NextRequest } from "next/server";
  * Public menu pages are NOT matched, so they stay fully cacheable at the edge.
  */
 export async function middleware(request: NextRequest) {
+  // ?lang=fr|ar on owner pages: remember the UI language (cookie), visible to this very request too.
+  const lang = request.nextUrl.searchParams.get("lang");
+  const setLang = lang === "fr" || lang === "ar" ? lang : null;
+  if (setLang) request.cookies.set("tablimo_lang", setLang);
   let response = NextResponse.next({ request });
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -22,13 +26,16 @@ export async function middleware(request: NextRequest) {
     },
   );
   const { data } = await supabase.auth.getUser();
+  if (setLang) response.cookies.set("tablimo_lang", setLang, { path: "/", maxAge: 31536000, sameSite: "lax" });
   const path = request.nextUrl.pathname;
   const needsAuth = path.startsWith("/dashboard") || path.startsWith("/admin");
   if (needsAuth && !data.user) {
     const url = request.nextUrl.clone();
     url.pathname = "/connexion";
     url.search = `?next=${encodeURIComponent(path)}`;
-    return NextResponse.redirect(url);
+    const redirect = NextResponse.redirect(url);
+    if (setLang) redirect.cookies.set("tablimo_lang", setLang, { path: "/", maxAge: 31536000, sameSite: "lax" });
+    return redirect;
   }
   return response;
 }

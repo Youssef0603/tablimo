@@ -18,17 +18,19 @@ export function Input({ label, hint, error, hideLabel, suffix, className, id, ..
   const inputId = id ?? auto;
   const hintId = hint ? `${inputId}-hint` : undefined;
   const errId = error ? `${inputId}-err` : undefined;
+  // Numbers, prices, phones, e-mails and URLs always read left-to-right, even on an Arabic screen.
+  const ltr = rest.dir === "ltr" || ["numeric", "decimal", "tel", "email", "url"].includes(String(rest.inputMode ?? "")) || ["tel", "email", "url", "number"].includes(String(rest.type ?? ""));
   return (
     <div className="flex flex-col gap-1.5">
       <label htmlFor={inputId} className={cn("text-sm font-semibold text-ink", hideLabel && "sr-only")}>
         {label}
       </label>
-      <div className="relative">
+      <div className="relative" dir={ltr ? "ltr" : undefined}>
         <input
           id={inputId}
           aria-invalid={error ? true : undefined}
           aria-describedby={[hintId, errId].filter(Boolean).join(" ") || undefined}
-          className={cn(fieldClass, suffix ? "pe-16" : undefined, className)}
+          className={cn(fieldClass, suffix ? "pe-16" : undefined, ltr && "[[dir=rtl]_&]:text-end", className)}
           {...rest}
         />
         {suffix && (

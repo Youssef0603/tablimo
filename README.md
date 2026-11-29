@@ -28,7 +28,12 @@ Sign in at `/connexion` (phone or e-mail + password; no SMS or e-mail is ever se
 | Editor | koffi@tablimo.test | Chez Tantie Awa (menu only) |
 | New owner | « Créer un compte » | onboarding → menu offline until a payment is recorded in /admin |
 
-Public menus: `/chez-tantie-awa`, `/le-cedre?t=T1`, `/cafe-du-plateau`.
+Public menus: `/chez-tantie-awa`, `/le-cedre?t=T1`, `/cafe-du-plateau` (add `?lang=ar` or `?lang=en`).
+
+### Languages
+- **Menus:** French, English, Arabic (right-to-left). Each restaurant enters its own translations; a language appears in the menu's switcher once the menu has it.
+- **Owner side** (dashboard, sign-in, onboarding) and **landing** (`/` and `/ar`): French and Arabic. Strings live in `src/i18n/dict/*.ts` (`ar` is typed against `fr`; unit tests fail if a key or a server message is untranslated).
+- Admin panel: French only (internal).
 
 ## Scripts
 | | |

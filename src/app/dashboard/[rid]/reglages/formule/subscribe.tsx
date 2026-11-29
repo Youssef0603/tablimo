@@ -1,8 +1,9 @@
 "use client";
-import { useState } from "react";
+import { Fragment, useState, type ReactNode } from "react";
 import { IconCheck, IconWhatsApp } from "@/components/icons";
 import { Tabs } from "@/components/ui";
 import { PAYMENT, SUPPORT_WHATSAPP } from "@/config/site";
+import { useT } from "@/i18n/client";
 import { formatCIPhone, formatFCFA } from "@/lib/format";
 import { planFeatures as features, type PlanInfo } from "@/lib/plans";
 import { whatsappUrl } from "@/lib/whatsapp";
@@ -10,18 +11,28 @@ import { cn } from "@/lib/cn";
 
 type Plan = PlanInfo;
 
+/** Fills "{name}" placeholders of a translated sentence with rich (bold) values. */
+function rich(template: string, parts: Record<string, ReactNode>): ReactNode {
+  return template.split(/(\{\w+\})/).map((chunk, i) => {
+    const key = /^\{(\w+)\}$/.exec(chunk)?.[1];
+    return <Fragment key={i}>{key && key in parts ? parts[key] : chunk}</Fragment>;
+  });
+}
+
 export function SubscribePanel({ restaurant, menuUrl, plans }: { restaurant: { name: string; slug: string; planId: string }; menuUrl: string; plans: Plan[] }) {
+  const s = useT().settings.plan;
   const [planId, setPlanId] = useState(restaurant.planId && plans.some((p) => p.id === restaurant.planId) ? restaurant.planId : plans[0]?.id);
   const [months, setMonths] = useState("1");
   const plan = plans.find((p) => p.id === planId) ?? plans[0];
   if (!plan) return null;
   const total = plan.price * Number(months);
   const ref = restaurant.slug.toUpperCase().slice(0, 20);
-  const message = `Bonjour Tablimo, je viens de payer ${formatFCFA(total).replace(/ /g, " ")} pour la formule ${plan.name} (${months} mois) — ${restaurant.name} (${menuUrl}). Référence : ${ref}`;
+  const message = s.message({ amount: formatFCFA(total).replace(/ /g, " "), plan: plan.name, months, duration: s.months[months] ?? months, restaurant: restaurant.name, url: menuUrl, ref });
+  const phone = (n: string) => <strong className="tabular-nums whitespace-nowrap" dir="ltr">{formatCIPhone(n)}</strong>;
 
   return (
     <div className="flex flex-col gap-5 pb-8">
-      <ul className="flex flex-col gap-3" role="radiogroup" aria-label="Formules">
+      <ul className="flex flex-col gap-3" role="radiogroup" aria-label={s.plans}>
         {plans.map((p) => {
           const on = p.id === plan.id;
           return (
@@ -30,10 +41,10 @@ export function SubscribePanel({ restaurant, menuUrl, plans }: { restaurant: { n
                 className={cn("w-full rounded-card p-5 text-start transition-colors", on ? "bg-ink text-canvas" : "bg-surface shadow-card")}>
                 <div className="flex items-baseline justify-between gap-3">
                   <span className="text-lg font-extrabold">{p.name}</span>
-                  <span className="text-lg font-extrabold tabular-nums">{formatFCFA(p.price)}<span className="text-sm font-medium opacity-70"> /mois</span></span>
+                  <span className="text-lg font-extrabold tabular-nums">{formatFCFA(p.price)}<span className="text-sm font-medium opacity-70">{s.perMonth}</span></span>
                 </div>
                 <ul className="mt-3 flex flex-col gap-1.5">
-                  {features(p).map((f) => (
+                  {features(p, s.features).map((f) => (
                     <li key={f} className="flex items-center gap-2 text-[15px]"><IconCheck size={16} strokeWidth={3} className={on ? "text-[#4ade80]" : "text-success"} />{f}</li>
                   ))}
                 </ul>
@@ -44,26 +55,30 @@ export function SubscribePanel({ restaurant, menuUrl, plans }: { restaurant: { n
       </ul>
 
       <div className="flex flex-col gap-2">
-        <p className="text-sm font-semibold">Durée</p>
-        <Tabs label="Durée" value={months} onChange={setMonths} items={[{ id: "1", label: "1 mois" }, { id: "3", label: "3 mois" }, { id: "6", label: "6 mois" }, { id: "12", label: "1 an" }]} />
+        <p className="text-sm font-semibold">{s.duration}</p>
+        <Tabs label={s.duration} value={months} onChange={setMonths} items={["1", "3", "6", "12"].map((id) => ({ id, label: s.months[id]! }))} />
       </div>
 
       <div className="flex flex-col gap-4 rounded-card bg-surface p-5 shadow-card">
         <div className="flex items-baseline justify-between">
-          <span className="text-ink-muted">À payer</span>
+          <span className="text-ink-muted">{s.toPay}</span>
           <span className="text-3xl font-black tabular-nums">{formatFCFA(total)}</span>
         </div>
         <ol className="flex flex-col gap-3 text-[15px]">
           <li className="flex gap-3"><span className="grid size-7 shrink-0 place-items-center rounded-full bg-surface-muted text-sm font-bold">1</span>
-            <span>Envoyez <strong>{formatFCFA(total)}</strong> par <strong>Wave</strong> au <strong className="tabular-nums">{formatCIPhone(PAYMENT.wave)}</strong> ou par <strong>Orange Money</strong> au <strong className="tabular-nums">{formatCIPhone(PAYMENT.orangeMoney)}</strong>.</span></li>
+            <span>{rich(s.step1, {
+              amount: <strong>{formatFCFA(total)}</strong>,
+              wave: <strong>Wave</strong>, waveNumber: phone(PAYMENT.wave),
+              om: <strong>Orange Money</strong>, omNumber: phone(PAYMENT.orangeMoney),
+            })}</span></li>
           <li className="flex gap-3"><span className="grid size-7 shrink-0 place-items-center rounded-full bg-surface-muted text-sm font-bold">2</span>
-            <span>Indiquez la référence <strong className="rounded bg-surface-muted px-1.5 font-mono whitespace-nowrap">{ref}</strong>.</span></li>
+            <span>{rich(s.step2, { ref: <strong dir="ltr" className="rounded bg-surface-muted px-1.5 font-mono whitespace-nowrap">{ref}</strong> })}</span></li>
           <li className="flex gap-3"><span className="grid size-7 shrink-0 place-items-center rounded-full bg-surface-muted text-sm font-bold">3</span>
-            <span>Prévenez-nous sur WhatsApp : votre abonnement est activé dans la journée.</span></li>
+            <span>{s.step3}</span></li>
         </ol>
         <a href={whatsappUrl(SUPPORT_WHATSAPP, message)} target="_blank" rel="noopener noreferrer"
           className="flex h-14 items-center justify-center gap-2 rounded-full bg-whatsapp text-base font-bold text-white">
-          <IconWhatsApp size={22} /> J&apos;ai payé — prévenir Tablimo
+          <IconWhatsApp size={22} /> {s.paid}
         </a>
       </div>
     </div>
