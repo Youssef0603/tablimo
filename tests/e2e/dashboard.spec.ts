@@ -1,0 +1,109 @@
+import { expect, test } from "@playwright/test";
+import { loginWithEmail, loginWithPhone, PNG_BYTES } from "./helpers";
+
+test.describe.configure({ mode: "serial" });
+
+test("owner journey: create restaurant, add dish with photo, publish, edit price — public menu updates", async ({ page, browser }) => {
+  test.setTimeout(90_000);
+  const name = `Maquis Test ${Date.now().toString(36)}`;
+  await loginWithPhone(page, "07 00 00 00 01", "/dashboard/nouveau");
+
+  // Onboarding
+  await page.getByLabel("Nom du restaurant").fill(name);
+  await expect(page.getByText("✓ Disponible")).toBeVisible();
+  await page.getByLabel("Numéro WhatsApp pour les commandes").fill("07 11 22 33 44");
+  await page.getByRole("button", { name: "Créer mon restaurant" }).click();
+  await expect(page.getByText("Bien démarrer")).toBeVisible();
+  const rid = page.url().split("/dashboard/")[1]!.split(/[/?]/)[0]!;
+
+  // Add a dish with a photo
+  await page.getByRole("link", { name: "Ajouter un plat" }).first().click();
+  await page.getByLabel("Nom du plat").fill("Garba spécial");
+  await page.getByLabel("Prix").fill("1500");
+  await page.locator('input[type="file"]').setInputFiles({ name: "garba.png", mimeType: "image/png", buffer: PNG_BYTES });
+  await expect(page.getByRole("button", { name: "Changer : Photo du plat" })).toBeVisible({ timeout: 15_000 });
+  await page.getByRole("button", { name: "Pimenté" }).click();
+  await page.getByRole("button", { name: "Ajouter le plat" }).click();
+  await expect(page.getByRole("heading", { name: "Mon menu" })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Garba spécial 1 500 FCFA/ })).toBeVisible();
+  await expect(page.locator('img[src*="/dish/"]')).toHaveCount(1);
+
+  // Publish
+  await page.getByRole("link", { name: "Accueil" }).click();
+  await page.getByRole("switch", { name: "Menu en ligne" }).click();
+  await expect(page.getByText("Menu publié")).toBeVisible();
+  await expect(page.getByText("Votre menu est en ligne")).toBeVisible();
+
+  // Public menu (separate, signed-out browser)
+  const slug = (await page.getByText(/\/maquis-test-/).first().textContent())!.split("/").pop()!.trim();
+  const diner = await (await browser.newContext({ viewport: { width: 360, height: 800 } })).newPage();
+  await diner.goto(`/${slug}`);
+  await expect(diner.getByRole("heading", { level: 1, name })).toBeVisible();
+  await expect(diner.getByRole("button", { name: /^Garba spécial/ })).toContainText("1 500 FCFA");
+  await expect(diner.locator('img[src*=".webp"], img[src*=".jpg"]').first()).toBeVisible();
+
+  // Quick action: change price (≤ 2 taps from home)
+  await page.getByRole("link", { name: "Changer un prix" }).click();
+  await page.getByRole("button", { name: /Garba spécial/ }).click();
+  await page.getByLabel("Nouveau prix").fill("2000");
+  await page.getByRole("button", { name: "Enregistrer" }).click();
+  await expect(page.getByText("Prix mis à jour")).toBeVisible();
+
+  // Quick action: sold out
+  await page.goto(`/dashboard/${rid}/disponibilite`);
+  await page.getByRole("switch", { name: "Garba spécial" }).click();
+  await expect(page.getByText("Garba spécial : épuisé")).toBeVisible();
+
+  // Cache invalidated: the public menu shows the new price and sold-out state
+  await diner.reload();
+  await expect(diner.getByRole("button", { name: /^Garba spécial/ })).toContainText("2 000 FCFA");
+  await expect(diner.getByRole("button", { name: /Garba spécial — Épuisé/ })).toBeVisible();
+});
+
+test("menu of the day appears on the public menu", async ({ page }) => {
+  await loginWithEmail(page, "marie@tablimo.test", "/dashboard");
+  await page.getByRole("link", { name: "Menu du jour" }).click();
+  await page.getByRole("button", { name: "Ajouter au menu du jour" }).click();
+  await page.getByLabel("Titre").fill("Brunch du samedi");
+  await page.getByLabel("Prix (facultatif)").fill("6500");
+  await page.getByRole("button", { name: "Ajouter", exact: true }).click();
+  await expect(page.getByText("Ajouté au menu du jour")).toBeVisible();
+  await page.goto("/cafe-du-plateau");
+  await expect(page.getByText("Brunch du samedi")).toBeVisible();
+  // clean up
+  await page.goto("/dashboard");
+  await page.getByRole("link", { name: "Menu du jour" }).click();
+  await page.getByRole("button", { name: "Retirer Brunch du samedi" }).click();
+  await expect(page.getByText("Retiré")).toBeVisible();
+});
+
+test("editor cannot open restaurant settings", async ({ page }) => {
+  await loginWithEmail(page, "koffi@tablimo.test", "/dashboard");
+  await page.goto("/dashboard/b0000000-0000-4000-8000-000000000001/reglages");
+  await expect(page.getByRole("heading", { name: "Réglages" })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Informations/ })).toHaveCount(0);
+  await page.goto("/dashboard/b0000000-0000-4000-8000-000000000001/reglages/infos");
+  await expect(page.getByText("Accès réservé")).toBeVisible();
+});
+
+test("a user cannot open another restaurant's dashboard", async ({ page }) => {
+  await loginWithEmail(page, "marie@tablimo.test", "/dashboard");
+  const res = await page.goto("/dashboard/b0000000-0000-4000-8000-000000000001");
+  expect(res?.status()).toBe(404);
+});
+
+test("screenshots: dashboard screens", async ({ page }) => {
+  test.setTimeout(120_000);
+  await loginWithEmail(page, "awa@tablimo.test", "/dashboard");
+  const base = "/dashboard/b0000000-0000-4000-8000-000000000001";
+  for (const [name, path] of [["dash-home", ""], ["dash-menu", "/menu"], ["dash-prix", "/prix"], ["dash-dispo", "/disponibilite"], ["dash-mdj", "/menu-du-jour"], ["dash-reglages", "/reglages"], ["dash-apparence", "/reglages/apparence"], ["dash-horaires", "/reglages/horaires"]] as const) {
+    await page.goto(base + path);
+    await page.waitForLoadState("load");
+    await page.waitForTimeout(300);
+    await page.screenshot({ path: `test-results/screens/${name}.png`, fullPage: true });
+  }
+  await page.goto(`${base}/menu`);
+  await page.getByRole("link", { name: /Poulet braisé/ }).click();
+  await page.getByRole("heading", { name: "Modifier le plat" }).waitFor();
+  await page.screenshot({ path: "test-results/screens/dash-dish.png", fullPage: true });
+});

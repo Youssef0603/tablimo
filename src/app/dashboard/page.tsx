@@ -1,12 +1,15 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { ButtonLink, Card, EmptyState } from "@/components/ui";
 import { site } from "@/config/site";
 import { requireSession } from "@/server/services/session";
 
 const roleLabel = { owner: "Propriétaire", manager: "Gérant", editor: "Éditeur" } as const;
 
-export default async function DashboardHome() {
+export default async function DashboardHome({ searchParams }: { searchParams: Promise<{ liste?: string }> }) {
   const { user, memberships, isPlatformAdmin } = await requireSession();
+  const { liste } = await searchParams;
+  if (memberships.length === 1 && !liste && !isPlatformAdmin) redirect(`/dashboard/${memberships[0]!.restaurant!.id}`);
   const who = user.email ?? user.phone ?? "";
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-6 px-4 py-6">
@@ -49,8 +52,8 @@ export default async function DashboardHome() {
                     {roleLabel[role]} · {r!.published ? "En ligne" : "Brouillon"}
                   </p>
                 </div>
-                <Link href={`/${r!.slug}`} className="min-h-11 content-center rounded-md px-3 text-sm font-semibold text-accent-text hover:bg-accent-soft">
-                  Voir le menu
+                <Link href={`/dashboard/${r!.id}`} className="min-h-11 content-center rounded-md px-3 text-sm font-semibold text-accent-text hover:bg-accent-soft">
+                  Gérer
                 </Link>
               </Card>
             </li>
@@ -58,9 +61,8 @@ export default async function DashboardHome() {
         </ul>
       )}
 
-      {isPlatformAdmin && (
-        <p className="text-sm text-ink-muted">Vous êtes administrateur de la plateforme.</p>
-      )}
+      {memberships.length > 0 && <ButtonLink href="/dashboard/nouveau" variant="secondary" block>Ajouter un autre restaurant</ButtonLink>}
+      {isPlatformAdmin && <ButtonLink href="/admin" variant="secondary" block>Administration de la plateforme</ButtonLink>}
     </main>
   );
 }

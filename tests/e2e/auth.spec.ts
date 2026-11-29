@@ -23,6 +23,7 @@ test("dashboard requires sign-in", async ({ page }) => {
 
 test("sign in with phone OTP (new user sees onboarding empty state)", async ({ page }) => {
   await page.goto("/connexion");
+  await page.locator("form[data-ready]").waitFor();
   await page.getByLabel("Numéro de téléphone").fill("07 00 00 00 01");
   await page.getByRole("button", { name: "Recevoir mon code" }).click();
   await page.getByLabel("Code à 6 chiffres").fill("123456");
@@ -33,6 +34,7 @@ test("sign in with phone OTP (new user sees onboarding empty state)", async ({ p
 
 test("wrong code shows an error", async ({ page }) => {
   await page.goto("/connexion");
+  await page.locator("form[data-ready]").waitFor();
   await page.getByLabel("Numéro de téléphone").fill("0700000002");
   await page.getByRole("button", { name: "Recevoir mon code" }).click();
   await page.getByLabel("Code à 6 chiffres").fill("000000");
@@ -42,6 +44,7 @@ test("wrong code shows an error", async ({ page }) => {
 
 test("sign in with email code (seeded owner sees their restaurant)", async ({ page }) => {
   await page.goto("/connexion");
+  await page.locator("form[data-ready]").waitFor();
   await page.getByRole("tab", { name: "E-mail" }).click();
   await page.getByLabel("Adresse e-mail").fill("awa@tablimo.test");
   await page.getByRole("button", { name: "Recevoir mon code" }).click();

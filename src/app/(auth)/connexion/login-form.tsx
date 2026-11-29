@@ -1,6 +1,6 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Button, Input, Tabs } from "@/components/ui";
 import { normalizeCIPhone, formatCIPhone } from "@/lib/format";
 import { supabaseBrowser } from "@/lib/supabase/browser";
@@ -15,6 +15,9 @@ export function LoginForm({ next, initialError }: { next: string; initialError: 
   const [code, setCode] = useState("");
   const [error, setError] = useState<string | null>(initialError);
   const [loading, setLoading] = useState(false);
+  // Until React is interactive (slow 3G), keep submit disabled so the form can't post natively.
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
 
   const target = method === "phone" ? normalizeCIPhone(value) : value.trim().toLowerCase();
 
@@ -85,7 +88,7 @@ export function LoginForm({ next, initialError }: { next: string; initialError: 
   }
 
   return (
-    <form onSubmit={send} className="flex flex-col gap-4" noValidate>
+    <form onSubmit={send} className="flex flex-col gap-4" noValidate data-ready={ready || undefined}>
       <Tabs
         label="Méthode de connexion"
         value={method}
@@ -118,7 +121,7 @@ export function LoginForm({ next, initialError }: { next: string; initialError: 
           error={error}
         />
       )}
-      <Button type="submit" size="lg" block loading={loading}>Recevoir mon code</Button>
+      <Button type="submit" size="lg" block loading={loading} disabled={!ready}>Recevoir mon code</Button>
     </form>
   );
 }

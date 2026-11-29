@@ -14,7 +14,7 @@ export default defineConfig({
   webServer: {
     command: `pnpm start -p ${PORT}`,
     port: PORT,
-    reuseExistingServer: true,
+    reuseExistingServer: false,
     timeout: 60_000,
   },
 });

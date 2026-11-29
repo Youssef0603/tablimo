@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
-type Variant = "primary" | "secondary" | "ghost" | "danger";
+type Variant = "primary" | "secondary" | "ghost" | "danger" | "ghost-accent" | "ghost-danger";
 type Size = "sm" | "md" | "lg";
 
 const base =
@@ -12,6 +12,8 @@ const variants: Record<Variant, string> = {
   secondary: "bg-surface text-ink border border-line-strong hover:bg-surface-muted",
   ghost: "bg-transparent text-ink hover:bg-surface-muted",
   danger: "bg-danger text-white hover:brightness-95",
+  "ghost-accent": "bg-transparent text-accent-text hover:bg-accent-soft",
+  "ghost-danger": "bg-transparent text-danger hover:bg-danger-soft",
 };
 // Every size keeps a ≥ 44px touch target.
 const sizes: Record<Size, string> = {

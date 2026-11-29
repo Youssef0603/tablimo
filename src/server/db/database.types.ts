@@ -453,6 +453,9 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"duplicate_dish":
+{ Args: { "p_dish": string }; Returns: string
+                           },
 "get_public_menu":
 { Args: { "p_slug": string }; Returns: Json
                            },
@@ -465,13 +468,31 @@ isOneToOne: false
 "is_privileged":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
+"is_slug_available":
+{ Args: { "p_slug": string }; Returns: boolean
+                           },
 "list_public_slugs":
 { Args: Record<PropertyKey, never>; Returns: {
               "menu_updated_at": string,"slug": string
             }[]
                            },
+"plan_limit":
+{ Args: { "key": string,"rid": string }; Returns: number
+                           },
+"reorder_categories":
+{ Args: { "p_ids": (string)[],"p_restaurant": string }; Returns: undefined
+                           },
+"reorder_dishes":
+{ Args: { "p_category": string,"p_ids": (string)[] }; Returns: undefined
+                           },
 "role_rank":
 { Args: { "r": Database["public"]['Enums']["member_role"] }; Returns: number
+                           },
+"set_dish_variants":
+{ Args: { "p_dish": string,"p_variants": Json }; Returns: undefined
+                           },
+"set_opening_hours":
+{ Args: { "p_restaurant": string,"p_slots": Json }; Returns: undefined
                            },
 "shares_restaurant_with":
 { Args: { "other": string }; Returns: boolean
