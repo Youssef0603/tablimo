@@ -23,7 +23,7 @@ export default async function AdminDishPage({ params, searchParams }: { params: 
       <Link href={menu} className="mb-3 inline-flex items-center gap-1 text-sm font-medium text-ink-muted hover:text-ink"><IconChevronLeft size={16} /> Menu</Link>
       <Panel title={dish ? dish.name_fr : "Nouveau plat"}>
         <DishForm rid={id} dish={dish} categories={categories ?? []} defaultCategory={categorie ?? categories?.[0]?.id ?? ""} translations
-          menuHref={menu} dishHrefPrefix={menu} />
+          menuHref={menu} dishHrefPrefix={menu} desktop />
       </Panel>
     </div>
   );

@@ -16,10 +16,12 @@ type Variant = { key: string; name_fr: string; name_en: string; name_ar: string;
 
 const digits = (s: string) => s.replace(/[^\d]/g, "");
 
-export function DishForm({ rid, dish, categories, defaultCategory, translations, menuHref, dishHrefPrefix }: {
+export function DishForm({ rid, dish, categories, defaultCategory, translations, menuHref, dishHrefPrefix, desktop }: {
   rid: string; dish: DishRow | null; categories: { id: string; name_fr: string }[]; defaultCategory: string; translations: boolean;
   /** Where to go after saving or deleting (the admin panel has its own pages). */
   menuHref?: string; dishHrefPrefix?: string;
+  /** Admin panel: plain footer instead of the phone's floating save bar. */
+  desktop?: boolean;
 }) {
   const menuPath = menuHref ?? `/dashboard/${rid}/menu`;
   const dishPath = (id: string) => `${dishHrefPrefix ?? `/dashboard/${rid}/menu/plat`}/${id}`;
@@ -156,9 +158,15 @@ export function DishForm({ rid, dish, categories, defaultCategory, translations,
 
       {error && <p role="alert" className="rounded-md bg-danger-soft p-3 text-sm font-semibold text-danger">{error}</p>}
 
-      <div className="sticky bottom-20 z-10 -mx-4 bg-surface-muted/90 px-4 py-3 backdrop-blur">
-        <Button type="submit" size="lg" block loading={pending}>{dish ? t.save : td.submitNew}</Button>
-      </div>
+      {desktop ? (
+        <div className="flex justify-end border-t border-line pt-5">
+          <Button type="submit" loading={pending}>{dish ? t.save : td.submitNew}</Button>
+        </div>
+      ) : (
+        <div className="sticky bottom-20 z-10 -mx-4 bg-surface-muted/90 px-4 py-3 backdrop-blur">
+          <Button type="submit" size="lg" block loading={pending}>{dish ? t.save : td.submitNew}</Button>
+        </div>
+      )}
 
       {dish && (
         <div className="flex flex-col gap-2 border-t border-line pt-5">
