@@ -1,120 +1,108 @@
-import { notFound } from "next/navigation";
-import { IconExternal } from "@/components/icons";
-import { formatCIPhone, formatFCFA } from "@/lib/format";
-import { startSupportSession } from "@/server/actions/admin";
-import { requireAdminPage } from "@/server/services/admin";
-import { AdminHeader, Badge, Panel } from "../../ui";
+import Link from "next/link";
+import { IconCheck, IconChevronRight } from "@/components/icons";
+import { formatCIPhone } from "@/lib/format";
+import { auditLabel } from "../../audit-labels";
+import { Panel } from "../../ui";
 import { OwnerAccess } from "./access";
-import { AdminRestaurantActions } from "./actions";
+import { loadAdminRestaurant, shortDate } from "./data";
 import { OnlineToggle } from "./online";
 
-const METHOD: Record<string, string> = { wave: "Wave", orange_money: "Orange Money", mtn_momo: "MTN MoMo", moov_money: "Moov Money", cash: "Espèces", bank: "Virement", other: "Autre" };
-const EDIT = [
-  ["menu", "Plats et prix", "Catégories, plats, photos"],
-  ["colors", "Couleurs et photos", "Logo, couverture, couleurs"],
-  ["info", "Infos", "Adresse, WhatsApp, téléphone"],
-  ["hours", "Horaires", "Jours et heures d'ouverture"],
-  ["specials", "Menu du jour", "Plats mis en avant"],
-  ["qr", "QR codes", "Chevalets à imprimer"],
-] as const;
-const day = (d: string) => new Date(d).toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" });
+const nf = new Intl.NumberFormat("fr-FR");
 
-export default async function AdminRestaurant({ params }: { params: Promise<{ id: string }> }) {
+export default async function AdminRestaurantOverview({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const { supabase } = await requireAdminPage();
-  const [{ data: r }, { data: plans }, { data: subs }, { data: members }, { data: log }, { count: dishes }] = await Promise.all([
-    supabase.from("restaurants").select("*").eq("id", id).maybeSingle(),
-    supabase.from("plans").select("id, name, price_fcfa_monthly").order("sort"),
-    supabase.from("subscriptions").select("*").eq("restaurant_id", id).order("created_at", { ascending: false }),
-    supabase.from("memberships").select("role, user_id").eq("restaurant_id", id),
-    supabase.from("audit_log").select("id, action, created_at").eq("restaurant_id", id).order("created_at", { ascending: false }).limit(15),
+  const { supabase, r, paid, paidUntil, live } = await loadAdminRestaurant(id);
+  const base = `/admin/restaurants/${id}`;
+  const weekAgo = new Date(Date.now() - 6 * 864e5).toISOString().slice(0, 10);
+  const [{ data: members }, { data: log }, { count: dishes }, { count: hours }, { data: counters }] = await Promise.all([
+    supabase.from("memberships").select("user_id").eq("restaurant_id", id),
+    supabase.from("audit_log").select("id, action, created_at").eq("restaurant_id", id).neq("action", "support.page_view").order("created_at", { ascending: false }).limit(8),
     supabase.from("dishes").select("*", { count: "exact", head: true }).eq("restaurant_id", id),
+    supabase.from("opening_hours").select("*", { count: "exact", head: true }).eq("restaurant_id", id),
+    supabase.from("daily_counters").select("metric, count").eq("restaurant_id", id).in("metric", ["menu_view", "whatsapp_tap"]).gte("day", weekAgo),
   ]);
-  if (!r) notFound();
   const { data: profiles } = await supabase.from("profiles").select("id, email, phone, full_name").in("id", (members ?? []).map((m) => m.user_id));
-  const profileOf = new Map((profiles ?? []).map((p) => [p.id, p]));
-  // Same rule as the database: paid, with 3 days of grace.
-  const graceLimit = new Date(Date.now() - 3 * 864e5).toISOString().slice(0, 10);
-  const active = (subs ?? []).filter((s) => s.status === "active" && (!s.paid_until || s.paid_until >= graceLimit));
-  const paid = active.length > 0;
-  const paidUntil = active.map((s) => s.paid_until).filter(Boolean).sort().at(-1) ?? null;
-  const live = r.published && paid && r.status === "active";
+  const sum = (m: string) => (counters ?? []).filter((c) => c.metric === m).reduce((s, c) => s + c.count, 0);
+
+  const kpis = [
+    { label: "Vues du menu (7 j)", value: nf.format(sum("menu_view")) },
+    { label: "Commandes WhatsApp (7 j)", value: nf.format(sum("whatsapp_tap")) },
+    { label: "Plats", value: nf.format(dishes ?? 0) },
+    { label: "Payé jusqu'au", value: paidUntil ? shortDate(paidUntil) : "—" },
+  ];
+  const steps = [
+    { done: (dishes ?? 0) > 0, label: "Ajouter les plats", href: `${base}/menu` },
+    { done: Boolean(r.logo_path && r.cover_path), label: "Logo, photo de couverture et couleurs", href: `${base}/apparence` },
+    { done: Boolean(r.whatsapp), label: "Numéro WhatsApp des commandes", href: `${base}/infos` },
+    { done: (hours ?? 0) > 0, label: "Horaires d'ouverture", href: `${base}/infos` },
+    { done: paid, label: "Enregistrer le paiement", href: `${base}/abonnement` },
+    { done: r.published, label: "Mettre le menu en ligne", href: null },
+  ];
+  const done = steps.filter((s) => s.done).length;
   const reason = live ? "Les clients voient ce menu." : r.status !== "active" ? "Invisible : le restaurant est suspendu." : !paid ? "Invisible : enregistrez d'abord un paiement." : "Invisible : activez « Menu en ligne ».";
 
   return (
-    <>
-      <AdminHeader back="/admin"
-        title={<span className="flex flex-wrap items-center gap-3">{r.name} {r.status === "suspended" ? <Badge tone="red">Suspendu</Badge> : live ? <Badge tone="green">En ligne</Badge> : !paid ? <Badge tone="amber">Impayé</Badge> : <Badge tone="grey">Pas en ligne</Badge>}</span>}
-        subtitle={<>{dishes ?? 0} plats · {paidUntil ? `payé jusqu'au ${day(paidUntil)}` : "aucun paiement"} · créé le {day(r.created_at)}</>}
-        actions={<a href={`/${r.slug}`} target="_blank" rel="noopener" className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-line bg-surface px-4 text-sm font-semibold hover:border-line-strong">Voir le menu <IconExternal size={16} /></a>} />
+    <div className="flex flex-col gap-6">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {kpis.map((k) => (
+          <div key={k.label} className="rounded-xl border border-line bg-surface p-4">
+            <p className="text-sm text-ink-muted">{k.label}</p>
+            <p className="mt-1 text-xl font-semibold tabular-nums">{k.value}</p>
+          </div>
+        ))}
+      </div>
 
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
-        <div className="flex flex-col gap-5">
-          <Panel title="Préparer le menu" description="Ouvre l'écran du restaurant en mode support (chaque ouverture est journalisée).">
-            <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
-              {EDIT.map(([target, label, hint]) => (
-                <form key={target} action={startSupportSession.bind(null, id, target)}>
-                  <button className="flex h-full w-full flex-col items-start rounded-lg border border-line px-4 py-3 text-start hover:border-line-strong hover:bg-surface-muted">
-                    <span className="font-semibold">{label}</span>
-                    <span className="text-sm text-ink-muted">{hint}</span>
-                  </button>
-                </form>
-              ))}
-            </div>
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
+        <div className="flex flex-col gap-6">
+          <Panel title="Mise en place" description={`${done} étape${done > 1 ? "s" : ""} sur ${steps.length}`}>
+            <div className="mb-3 h-1.5 overflow-hidden rounded-full bg-surface-muted" aria-hidden><div className="h-full rounded-full bg-success" style={{ width: `${(done / steps.length) * 100}%` }} /></div>
+            <ul className="-mx-5 divide-y divide-line border-t border-line">
+              {steps.map((s) => {
+                const inner = (
+                  <>
+                    <span className={s.done ? "grid size-5 place-items-center rounded-full bg-success text-white" : "size-5 rounded-full border-2 border-line-strong"} aria-hidden>{s.done && <IconCheck size={12} strokeWidth={3} />}</span>
+                    <span className={s.done ? "flex-1 text-ink-muted" : "flex-1 font-medium"}>{s.label}<span className="sr-only">{s.done ? " (fait)" : " (à faire)"}</span></span>
+                    {s.href && <IconChevronRight size={16} className="text-ink-subtle" />}
+                  </>
+                );
+                return <li key={s.label}>{s.href ? <Link href={s.href} className="flex items-center gap-3 px-5 py-3 text-sm hover:bg-surface-muted">{inner}</Link> : <div className="flex items-center gap-3 px-5 py-3 text-sm">{inner}</div>}</li>;
+              })}
+            </ul>
           </Panel>
 
-          <Panel title="Paiements">
-            {(subs ?? []).length === 0 ? <p className="text-sm text-ink-muted">Aucun paiement pour l&apos;instant.</p> : (
-              <div className="-mx-5 overflow-x-auto">
-                <table className="w-full text-sm">
-                  <thead><tr className="text-xs font-semibold tracking-wide text-ink-muted uppercase"><th className="px-5 py-2 text-start">Date</th><th className="px-5 py-2 text-start">Moyen</th><th className="px-5 py-2 text-start">Jusqu&apos;au</th><th className="px-5 py-2 text-end">Montant</th></tr></thead>
-                  <tbody className="divide-y divide-line">
-                    {subs!.map((s) => (
-                      <tr key={s.id}>
-                        <td className="px-5 py-2.5 whitespace-nowrap">{day(s.created_at)}</td>
-                        <td className="px-5 py-2.5">{s.payment_method ? METHOD[s.payment_method] : "—"} <span className="text-ink-muted">{s.payment_reference ?? ""}</span></td>
-                        <td className="px-5 py-2.5 whitespace-nowrap">{s.paid_until ? day(s.paid_until) : "—"}</td>
-                        <td className="px-5 py-2.5 text-end font-semibold whitespace-nowrap tabular-nums">{s.amount_fcfa != null ? formatFCFA(s.amount_fcfa) : ""}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+          <Panel title="Activité récente">
+            {(log ?? []).length === 0 ? <p className="text-sm text-ink-muted">Rien pour l&apos;instant.</p> : (
+              <ul className="flex flex-col gap-2.5 text-sm">
+                {log!.map((l) => (
+                  <li key={l.id} className="flex items-baseline justify-between gap-4">
+                    <span>{auditLabel(l.action)}</span>
+                    <span className="shrink-0 text-ink-muted tabular-nums">{new Date(l.created_at).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" })}</span>
+                  </li>
+                ))}
+              </ul>
             )}
           </Panel>
-
-          <Panel title="Historique">
-            <ul className="flex flex-col gap-2 text-sm">
-              {(log ?? []).map((l) => <li key={l.id} className="flex gap-3"><span className="shrink-0 text-ink-muted tabular-nums">{new Date(l.created_at).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" })}</span><span>{l.action}</span></li>)}
-              {(log ?? []).length === 0 && <li className="text-ink-muted">Rien pour l&apos;instant.</li>}
-            </ul>
-          </Panel>
         </div>
 
-        <div className="flex flex-col gap-5">
+        <div className="flex flex-col gap-6">
           <Panel title="Mise en ligne">
             <OnlineToggle rid={id} published={r.published} />
-            <p role="status" className={live ? "mt-3 rounded-lg bg-success-soft p-3 text-sm font-semibold text-success" : "mt-3 rounded-lg bg-warning-soft p-3 text-sm font-semibold text-warning"}>{reason}</p>
+            <p role="status" className={live ? "mt-2 rounded-lg bg-success-soft px-3 py-2 text-sm font-medium text-success" : "mt-2 rounded-lg bg-warning-soft px-3 py-2 text-sm font-medium text-warning"}>{reason}</p>
           </Panel>
-
-          <Panel title="Accès du propriétaire">
-            <ul className="flex flex-col gap-4 text-sm">
-              {(members ?? []).map((m) => {
-                const p = profileOf.get(m.user_id);
-                return (
-                  <li key={m.user_id} className="flex flex-col gap-3">
-                    <span className="font-semibold">{p?.full_name ?? ""} {p?.phone ? formatCIPhone(p.phone) : p?.email ?? m.user_id}</span>
-                    <OwnerAccess rid={id} userId={m.user_id} restaurant={r.name} owner={{ email: p?.email ?? null, phone: p?.phone ?? null }} />
+          <Panel title="Accès du propriétaire" description="Envoyez-lui ses identifiants sur WhatsApp.">
+            {(profiles ?? []).length === 0 ? <p className="text-sm text-ink-muted">Aucun propriétaire. Ajoutez-le dans <Link href={`${base}/parametres`} className="font-medium text-ink underline">Paramètres</Link>.</p> : (
+              <ul className="flex flex-col gap-4">
+                {profiles!.map((p) => (
+                  <li key={p.id} className="flex flex-col gap-3">
+                    <div className="text-sm"><p className="font-medium">{p.full_name || "Propriétaire"}</p><p className="text-ink-muted" dir="ltr">{p.phone ? formatCIPhone(p.phone) : p.email}</p></div>
+                    <OwnerAccess rid={id} userId={p.id} restaurant={r.name} owner={{ email: p.email ?? null, phone: p.phone ?? null }} />
                   </li>
-                );
-              })}
-              {(members ?? []).length === 0 && <li className="text-ink-muted">Aucun propriétaire. Ajoutez-le avec « Changer de propriétaire » ci-dessous.</li>}
-            </ul>
+                ))}
+              </ul>
+            )}
           </Panel>
-
-          <AdminRestaurantActions rid={id} status={r.status} planId={r.plan_id} plans={plans ?? []} />
         </div>
       </div>
-    </>
+    </div>
   );
 }

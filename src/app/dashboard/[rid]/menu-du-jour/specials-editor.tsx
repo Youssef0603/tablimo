@@ -11,8 +11,8 @@ import { addSpecial, copySpecials, deleteSpecial } from "@/server/actions/menu";
 interface Special { id: string; title_fr: string; description_fr: string | null; price_fcfa: number | null; dish_id: string | null }
 interface DishOpt { id: string; name: string; nameAr?: string | null; price: number | null; description: string | null; descriptionAr?: string | null }
 
-export function SpecialsEditor({ rid, day, isTomorrow, yesterday, canCopyYesterday, specials, dishes }: {
-  rid: string; day: string; isTomorrow: boolean; yesterday: string; canCopyYesterday: boolean; specials: Special[]; dishes: DishOpt[];
+export function SpecialsEditor({ rid, basePath, day, isTomorrow, yesterday, canCopyYesterday, specials, dishes }: {
+  rid: string; basePath?: string; day: string; isTomorrow: boolean; yesterday: string; canCopyYesterday: boolean; specials: Special[]; dishes: DishOpt[];
 }) {
   const router = useRouter();
   const { run, pending } = useAction();
@@ -45,7 +45,7 @@ export function SpecialsEditor({ rid, day, isTomorrow, yesterday, canCopyYesterd
 
   return (
     <div className="flex flex-col gap-4">
-      <Tabs label={ts.day} value={isTomorrow ? "demain" : "aujourdhui"} onChange={(v) => router.replace(`/dashboard/${rid}/menu-du-jour${v === "demain" ? "?jour=demain" : ""}`)}
+      <Tabs label={ts.day} value={isTomorrow ? "demain" : "aujourdhui"} onChange={(v) => router.replace(`${basePath ?? `/dashboard/${rid}/menu-du-jour`}${v === "demain" ? "?jour=demain" : ""}`)}
         items={[{ id: "aujourdhui", label: ts.today }, { id: "demain", label: ts.tomorrow }]} />
 
       {specials.length === 0 ? (

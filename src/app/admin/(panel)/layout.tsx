@@ -25,7 +25,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
             <button className="min-h-10 w-full rounded-lg px-3 text-start text-sm font-semibold text-white/65 hover:bg-white/8 hover:text-white">Déconnexion</button>
           </form>
         </aside>
-        <main className="mx-auto w-full max-w-6xl px-4 py-6 md:px-8 lg:py-10">{children}</main>
+        <main className="admin-ui mx-auto w-full max-w-6xl px-4 py-6 md:px-8 lg:py-10">{children}</main>
       </div>
     </ToastProvider>
   );

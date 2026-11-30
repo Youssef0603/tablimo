@@ -30,12 +30,12 @@ export function AccessShare({ restaurant, owner, password, sendTo }: { restauran
   return (
     <div className="flex flex-col gap-2">
       {to && (
-        <a href={whatsappUrl(to, message)} target="_blank" rel="noopener noreferrer" className="flex h-12 items-center justify-center gap-2 rounded-full bg-whatsapp px-5 font-bold text-white">
+        <a href={whatsappUrl(to, message)} target="_blank" rel="noopener noreferrer" className="flex h-10 items-center justify-center gap-2 rounded-lg bg-whatsapp px-4 text-sm font-semibold text-white hover:brightness-95">
           <IconWhatsApp size={20} /> Envoyer sur WhatsApp
         </a>
       )}
       <button type="button" onClick={async () => { try { await navigator.clipboard.writeText(message); setCopied(true); } catch { /* clipboard blocked */ } }}
-        className="min-h-11 rounded-full bg-surface-muted px-5 text-sm font-semibold">{copied ? "Message copié ✓" : "Copier le message"}</button>
+        className="min-h-10 rounded-lg border border-line px-4 text-sm font-medium hover:bg-surface-muted">{copied ? "Message copié ✓" : "Copier le message"}</button>
       {url.includes("localhost") && <p className="text-xs text-ink-muted">Le lien « localhost » ne fonctionne que sur votre ordinateur. Il sera correct une fois le site en ligne.</p>}
     </div>
   );
@@ -49,14 +49,14 @@ export function OwnerAccess({ rid, userId, restaurant, owner }: { rid: string; u
     return (
       <div className="flex flex-col gap-1.5">
         <button type="button" disabled={pending} onClick={async () => { const r = await run(() => resetUserPassword(rid, userId), { refresh: false }); if (r.ok) setPassword(r.data.password); }}
-          className="min-h-12 rounded-full bg-ink px-5 font-bold text-canvas disabled:opacity-60">Préparer l&apos;accès à envoyer</button>
+          className="min-h-10 rounded-lg bg-ink px-4 text-sm font-semibold text-canvas hover:opacity-90 disabled:opacity-60">Préparer l&apos;accès à envoyer</button>
         <p className="text-xs text-ink-muted">Crée un nouveau mot de passe : l&apos;ancien ne marchera plus.</p>
       </div>
     );
   }
   return (
     <div className="flex flex-col gap-2">
-      <p className="rounded-md bg-success-soft p-3 text-[15px]">Mot de passe temporaire : <strong className="font-mono">{password}</strong></p>
+      <p className="rounded-lg bg-success-soft p-3 text-sm">Mot de passe temporaire : <strong className="font-mono">{password}</strong></p>
       <AccessShare restaurant={restaurant} owner={owner} password={password} sendTo={owner.phone} />
     </div>
   );

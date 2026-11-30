@@ -16,9 +16,13 @@ type Variant = { key: string; name_fr: string; name_en: string; name_ar: string;
 
 const digits = (s: string) => s.replace(/[^\d]/g, "");
 
-export function DishForm({ rid, dish, categories, defaultCategory, translations }: {
+export function DishForm({ rid, dish, categories, defaultCategory, translations, menuHref, dishHrefPrefix }: {
   rid: string; dish: DishRow | null; categories: { id: string; name_fr: string }[]; defaultCategory: string; translations: boolean;
+  /** Where to go after saving or deleting (the admin panel has its own pages). */
+  menuHref?: string; dishHrefPrefix?: string;
 }) {
+  const menuPath = menuHref ?? `/dashboard/${rid}/menu`;
+  const dishPath = (id: string) => `${dishHrefPrefix ?? `/dashboard/${rid}/menu/plat`}/${id}`;
   const router = useRouter();
   const { run, pending } = useAction();
   const t = useT();
@@ -45,7 +49,7 @@ export function DishForm({ rid, dish, categories, defaultCategory, translations 
   const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) => setF((x) => ({ ...x, [k]: v }));
 
   if (categories.length === 0) {
-    return <EmptyState icon="📋" title={td.noCategory} action={<Button onClick={() => router.push(`/dashboard/${rid}/menu`)}>{td.goToMenu}</Button>} />;
+    return <EmptyState icon="📋" title={td.noCategory} action={<Button onClick={() => router.push(menuPath)}>{td.goToMenu}</Button>} />;
   }
 
   async function submit(e: FormEvent) {
@@ -61,7 +65,7 @@ export function DishForm({ rid, dish, categories, defaultCategory, translations 
     if (!res.ok) { setError(res.error); return; }
     // A photo chosen before the dish existed is attached now.
     if (!dish && image) await setDishImage(rid, res.data.id, image);
-    router.push(`/dashboard/${rid}/menu`);
+    router.push(menuPath);
     router.refresh();
   }
 
@@ -160,7 +164,7 @@ export function DishForm({ rid, dish, categories, defaultCategory, translations 
         <div className="flex flex-col gap-2 border-t border-line pt-5">
           <Button variant="secondary" block loading={pending} onClick={async () => {
             const res = await run(() => duplicateDish(rid, dish.id), { success: td.duplicated, refresh: false });
-            if (res.ok) router.push(`/dashboard/${rid}/menu/plat/${res.data.id}`);
+            if (res.ok) router.push(dishPath(res.data.id));
           }}>{td.duplicate}</Button>
           {confirmDelete ? (
             <div className="rounded-md bg-danger-soft p-3">
@@ -168,7 +172,7 @@ export function DishForm({ rid, dish, categories, defaultCategory, translations 
               <div className="mt-2 flex gap-2">
                 <Button variant="danger" size="sm" onClick={async () => {
                   const res = await run(() => deleteDish(rid, dish.id), { success: td.deleted, refresh: false });
-                  if (res.ok) { router.push(`/dashboard/${rid}/menu`); router.refresh(); }
+                  if (res.ok) { router.push(menuPath); router.refresh(); }
                 }}>{t.yesDelete}</Button>
                 <Button variant="ghost" size="sm" onClick={() => setConfirmDelete(false)}>{t.cancel}</Button>
               </div>

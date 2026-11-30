@@ -71,8 +71,7 @@ begin
     '#D35400', '+2250707112233', '+2250707112233', 'Rue Pierre et Marie Curie, Zone 4C, Marcory',
     'https://maps.google.com/?q=5.2950,-3.9900', 5.2950, -3.9900, true, 'active', 'tablimo');
   insert into public.memberships (restaurant_id, user_id, role) values
-    (r, 'a0000000-0000-4000-8000-000000000002', 'owner'),
-    (r, 'a0000000-0000-4000-8000-000000000005', 'editor');
+    (r, 'a0000000-0000-4000-8000-000000000002', 'owner');
   insert into public.branches (restaurant_id, name, slug, address, is_main) values (r, 'Marcory', 'marcory', 'Zone 4C, Marcory', true);
 
   c := pg_temp.cat(r, 1, 'Grillades', 'Grills');

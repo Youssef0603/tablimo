@@ -40,6 +40,8 @@ export function Button({
     <button
       type={type}
       className={cn(buttonClass({ variant, size, block }), className)}
+      data-size={size ?? "md"}
+      data-block={block || undefined}
       aria-busy={loading || undefined}
       disabled={loading || rest.disabled}
       {...rest}
@@ -54,7 +56,7 @@ export function ButtonLink({
   variant, size, block, icon, className, children, ...rest
 }: Common & ComponentProps<typeof Link>) {
   return (
-    <Link className={cn(buttonClass({ variant, size, block }), className)} {...rest}>
+    <Link className={cn(buttonClass({ variant, size, block }), className)} data-size={size ?? "md"} {...rest}>
       {icon}
       {children}
     </Link>
