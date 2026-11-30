@@ -17,19 +17,17 @@ export function Specials({ specials, fallbackImage, locale, t, onOpenDish }: {
         {specials.map((s) => {
           const img = s.image_path ?? fallbackImage;
           const title = tr(s, "title", locale);
-          const desc = tr(s, "description", locale);
           const inner = (
             <>
-              <div className="relative aspect-[4/3] w-full overflow-hidden rounded-card bg-surface-muted">
-                {img && <Img path={img} sizes="208px" max={400} className="absolute inset-0 size-full" />}
+              <div className="relative aspect-square w-full overflow-hidden rounded-card bg-surface-muted">
+                {img && <Img path={img} sizes="148px" max={400} className="absolute inset-0 size-full" />}
               </div>
-              <p className="mt-2 line-clamp-1 text-sm leading-snug font-semibold">{title}</p>
-              {desc && <p className="line-clamp-1 text-[13px] text-ink-muted">{desc}</p>}
-              {s.price_fcfa != null && <p className="text-sm font-semibold text-accent-text tabular-nums">{formatFCFA(s.price_fcfa)}</p>}
+              <p className="mt-2 line-clamp-2 text-sm leading-snug font-semibold">{title}</p>
+              {s.price_fcfa != null && <p className="text-sm text-ink-muted tabular-nums">{formatFCFA(s.price_fcfa)}</p>}
             </>
           );
           return (
-            <li key={s.id} className="w-[208px] shrink-0 snap-start">
+            <li key={s.id} className="w-[148px] shrink-0 snap-start">
               {s.dish_id
                 ? <button type="button" onClick={() => onOpenDish(s.dish_id!)} className="block w-full text-start" aria-label={title}>{inner}</button>
                 : <div>{inner}</div>}
