@@ -40,18 +40,18 @@ export default async function AdminRestaurant({ params }: { params: Promise<{ id
       <AdminRestaurantActions rid={id} status={r.status} planId={r.plan_id} plans={plans ?? []} />
 
       <Card className="p-4">
-        <h2 className="mb-2 font-bold">Équipe</h2>
+        <h2 className="mb-2 font-bold">Compte propriétaire</h2>
         <ul className="flex flex-col gap-1 text-sm">
           {(members ?? []).map((m) => {
             const p = profileOf.get(m.user_id);
             return (
               <li key={m.user_id} className="flex items-center justify-between gap-2">
-                <span><strong>{m.role}</strong> · {p?.full_name ?? ""} {p?.email ?? (p?.phone ? formatCIPhone(p.phone) : m.user_id)}</span>
+                <span>{p?.full_name ?? ""} {p?.email ?? (p?.phone ? formatCIPhone(p.phone) : m.user_id)}</span>
                 <ResetPasswordButton rid={id} userId={m.user_id} />
               </li>
             );
           })}
-          {(members ?? []).length === 0 && <li className="text-ink-muted">Aucun membre — transférez la propriété ci-dessus.</li>}
+          {(members ?? []).length === 0 && <li className="text-ink-muted">Aucun propriétaire — transférez la propriété ci-dessus.</li>}
         </ul>
       </Card>
 

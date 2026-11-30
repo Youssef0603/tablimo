@@ -96,7 +96,7 @@ export async function adminCreateRestaurant(input: { name: string; slug?: string
   return ok({ id: r.id });
 }
 
-export async function transferOwnership(rid: string, input: Contact & { demoteOthers?: boolean }): Promise<ActionResult<{ password?: string }>> {
+export async function transferOwnership(rid: string, input: Contact): Promise<ActionResult<{ password?: string }>> {
   const a = await requireAdmin();
   if (!a) return fail(FORBIDDEN);
   const p = contact.safeParse(input);
@@ -105,11 +105,10 @@ export async function transferOwnership(rid: string, input: Contact & { demoteOt
   if ("error" in u) return fail(u.error);
   const { error } = await a.supabase.from("memberships").upsert({ restaurant_id: rid, user_id: u.id, role: "owner" }, { onConflict: "restaurant_id,user_id" });
   if (error) return fail(friendlyError(error));
-  if (input.demoteOthers) {
-    const { error: e2 } = await a.supabase.from("memberships").update({ role: "manager" }).eq("restaurant_id", rid).eq("role", "owner").neq("user_id", u.id);
-    if (e2) return fail(friendlyError(e2));
-  }
-  await a.supabase.rpc("log_admin_action", { p_restaurant: rid, p_action: "restaurant.ownership_transferred", p_details: { to: u.id, demote_others: Boolean(input.demoteOthers) } });
+  // One owner per restaurant: whoever had access before loses it.
+  const { error: e2 } = await a.supabase.from("memberships").delete().eq("restaurant_id", rid).neq("user_id", u.id);
+  if (e2) return fail(friendlyError(e2));
+  await a.supabase.rpc("log_admin_action", { p_restaurant: rid, p_action: "restaurant.ownership_transferred", p_details: { to: u.id } });
   return ok({ password: u.password });
 }
 

@@ -46,7 +46,7 @@ It must work for **thousands of restaurants** and **heavy scan traffic** while k
 - Import help: upload a photo/PDF of the existing paper menu so the owner (or our team) can transcribe it faster (v1 can be manual; design the flow so AI extraction can be added later).
 - QR codes: generate the restaurant QR (and per-table variants), download as print-ready PDF table stands (A6/A5 templates with logo and "Scannez pour voir le menu").
 - Simple stats: menu views per day/week, most viewed dishes, WhatsApp button taps, views per table/zone.
-- Team: invite staff with roles (owner, manager, editor).
+- No team feature (decided by the owner on 2026-11-30): one owner account per restaurant; only the platform admin grants or transfers access.
 - Multiple branches per restaurant (same menu or per-branch overrides) — model it now even if the UI is basic.
 
 ### 3.3 Super-admin panel (platform owner)
@@ -101,5 +101,5 @@ Requirements and constraints:
 7. QR generator + printable PDF table stands.
 8. Stats (views, top dishes, WhatsApp taps).
 9. Super-admin panel: restaurants, plans, manual subscriptions, feature flags, impersonation.
-10. Team roles and branches.
+10. Branches.
 11. PWA install, offline states, SEO/Open Graph, monitoring, final performance and accessibility pass.

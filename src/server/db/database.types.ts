@@ -213,26 +213,6 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"invitations": {
-                  Row: {
-                    "accepted_at": string | null,"accepted_by": string | null,"created_at": string,"email": string | null,"expires_at": string,"id": string,"invited_by": string | null,"phone": string | null,"restaurant_id": string,"role": Database["public"]['Enums']["member_role"],"token": string
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "accepted_at"?: string | null,"accepted_by"?: string | null,"created_at"?: string,"email"?: string | null,"expires_at"?: string,"id"?: string,"invited_by"?: string | null,"phone"?: string | null,"restaurant_id": string,"role": Database["public"]['Enums']["member_role"],"token"?: string
-                  }
-                  Update: {
-                    "accepted_at"?: string | null,"accepted_by"?: string | null,"created_at"?: string,"email"?: string | null,"expires_at"?: string,"id"?: string,"invited_by"?: string | null,"phone"?: string | null,"restaurant_id"?: string,"role"?: Database["public"]['Enums']["member_role"],"token"?: string
-                  }
-                  Relationships: [
-                    {
-      foreignKeyName: "invitations_restaurant_id_fkey"
-      columns: ["restaurant_id"]
-isOneToOne: false
-      referencedRelation: "restaurants"
-      referencedColumns: ["id"]
-    }
-                  ]
                 },"memberships": {
                   Row: {
                     "created_at": string,"restaurant_id": string,"role": Database["public"]['Enums']["member_role"],"user_id": string
@@ -419,10 +399,7 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "accept_invitation":
-{ Args: { "p_token": string }; Returns: string
-                           },
-"admin_list_restaurants":
+            "admin_list_restaurants":
 { Args: { "p_filter"?: string,"p_query"?: string }; Returns: {
               "created_at": string,"dishes": number,"id": string,"menu_updated_at": string,"name": string,"owner_email": string,"owner_phone": string,"paid_until": string,"plan_id": string,"plan_name": string,"published": boolean,"slug": string,"status": Database["public"]['Enums']["restaurant_status"],"subscription_active": boolean,"views_7d": number
             }[]
@@ -480,9 +457,6 @@ isOneToOne: false
                            },
 "has_role":
 { Args: { "min_role": Database["public"]['Enums']["member_role"],"rid": string }; Returns: boolean
-                           },
-"invitation_preview":
-{ Args: { "p_token": string }; Returns: Json
                            },
 "is_platform_admin":
 { Args: Record<PropertyKey, never>; Returns: boolean

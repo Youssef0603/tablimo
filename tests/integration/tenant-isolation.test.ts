@@ -22,7 +22,7 @@ beforeAll(async () => {
 describe("read isolation", () => {
   const tables = [
     "restaurants", "categories", "dishes", "dish_variants", "memberships", "subscriptions",
-    "opening_hours", "daily_counters", "daily_specials", "branches", "table_codes", "invitations", "menu_imports",
+    "opening_hours", "daily_counters", "daily_specials", "branches", "table_codes", "menu_imports",
   ] as const;
 
   it.each(tables)("owner A sees no rows of restaurant B in %s", async (table) => {

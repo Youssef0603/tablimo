@@ -20,7 +20,7 @@ describe("server messages are translated to Arabic", () => {
   }
   const list = [...messages].filter((m) => /[a-zà-ÿ]{3}/i.test(m) && !m.startsWith("/") && !m.startsWith("plan_limit"));
 
-  it("found the messages", () => expect(list.length).toBeGreaterThan(30));
+  it("found the messages", () => expect(list.length).toBeGreaterThan(25));
   it.each(list)("%s", (msg) => {
     const ar = translateError(msg, "ar");
     expect(/[؀-ۿ]/.test(ar)).toBe(true);
@@ -28,7 +28,7 @@ describe("server messages are translated to Arabic", () => {
   });
 
   it("plan-limit messages with numbers", () => {
-    for (const code of ["max_dishes", "max_photos", "max_members", "max_branches", "max_table_codes"]) {
+    for (const code of ["max_dishes", "max_photos", "max_branches", "max_table_codes"]) {
       const fr = friendlyError({ code: "P0001", message: `plan_limit:${code}:3` } as never);
       expect(translateError(fr, "ar")).toContain("3");
       expect(translateError(fr, "ar")).not.toBe(GENERIC_AR);

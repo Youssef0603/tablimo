@@ -101,17 +101,6 @@ const fr = {
     errNetwork: "Connexion impossible. Vérifiez votre internet et réessayez.",
     created: "Compte créé. Connectez-vous.",
   },
-  invitation: {
-    title: "Invitation",
-    notFound: "Invitation introuvable",
-    used: "Invitation déjà utilisée",
-    expired: "Invitation expirée",
-    expiredHint: "Demandez un nouveau lien au propriétaire du restaurant.",
-    join: (name: string) => `Rejoindre ${name}`,
-    asRole: (role: string) => `Vous êtes invité(e) comme ${role}.`,
-    accept: "Accepter l'invitation",
-    mySpace: "Mon espace",
-  },
 };
 
 const ar: typeof fr = {
@@ -215,17 +204,6 @@ const ar: typeof fr = {
     errWeak: (n) => `كلمة المرور ضعيفة: ${n} أحرف على الأقل.`,
     errNetwork: "تعذّر الاتصال. تحقق من الإنترنت وحاول مجدداً.",
     created: "تم إنشاء الحساب. سجّل الدخول.",
-  },
-  invitation: {
-    title: "دعوة",
-    notFound: "الدعوة غير موجودة",
-    used: "تم استخدام الدعوة مسبقاً",
-    expired: "انتهت صلاحية الدعوة",
-    expiredHint: "اطلب رابطاً جديداً من مالك المطعم.",
-    join: (name) => `الانضمام إلى ${name}`,
-    asRole: (role) => `أنت مدعو بصفة ${role}.`,
-    accept: "قبول الدعوة",
-    mySpace: "مساحتي",
   },
 };
 

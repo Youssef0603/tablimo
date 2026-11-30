@@ -30,18 +30,6 @@ export async function userClient(label: string): Promise<{ client: Client; id: s
   return { client, id: data.user.id, email };
 }
 
-/** A user who signs in with a phone number + password (no SMS). */
-export async function phoneUserClient(e164: string): Promise<{ client: Client; id: string }> {
-  const email = `p${e164.replace(/\D/g, "")}@phone.tablimo.com`;
-  const password = "test-password-123";
-  const { data, error } = await service().auth.admin.createUser({ email, password, email_confirm: true, user_metadata: { phone: e164 } });
-  if (error) throw error;
-  const client = createClient<Database>(url(), anonKey(), { auth: { persistSession: false } });
-  const { error: e2 } = await client.auth.signInWithPassword({ email, password });
-  if (e2) throw e2;
-  return { client, id: data.user.id };
-}
-
 /** Restaurant created by `owner` through RLS (so the owner trigger runs), published via service role. */
 export async function makeRestaurant(owner: Client, name: string, publish = true) {
   const slug = uniq(name.toLowerCase().replace(/[^a-z0-9]+/g, "-"));

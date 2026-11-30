@@ -4,7 +4,7 @@ import { Button, Card, Input, Toggle } from "@/components/ui";
 import { useAction } from "@/components/dashboard/use-action";
 import { savePlan } from "@/server/actions/admin";
 
-const LIMITS: [string, string][] = [["max_dishes", "Plats max"], ["max_photos", "Photos max"], ["stats_history_days", "Historique stats (jours)"], ["max_branches", "Établissements"], ["max_table_codes", "QR de table"], ["max_members", "Membres d'équipe"]];
+const LIMITS: [string, string][] = [["max_dishes", "Plats max"], ["max_photos", "Photos max"], ["stats_history_days", "Historique stats (jours)"], ["max_branches", "Établissements"], ["max_table_codes", "QR de table"], ];
 const FEATURES: [string, string][] = [["remove_branding", "Sans mention Tablimo"], ["translations", "Traductions EN"], ["table_qr", "QR par table"], ["menu_import_help", "Saisie du menu papier"]];
 type Plan = { id: string; name: string; price_fcfa_monthly: number; active: boolean; sort: number; limits: Record<string, number>; features: Record<string, boolean> };
 

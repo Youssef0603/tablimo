@@ -13,7 +13,7 @@ beforeAll(async () => {
   [owner, manager, editor, admin] = [o.client, m.client, e.client, ad.client];
   ids = { owner: o.id, manager: m.id, editor: e.id, admin: ad.id };
   r = await makeRestaurant(owner, "Roles");
-  await owner.from("memberships").insert([
+  await service().from("memberships").insert([
     { restaurant_id: r.restaurant.id, user_id: ids.manager, role: "manager" },
     { restaurant_id: r.restaurant.id, user_id: ids.editor, role: "editor" },
   ]).throwOnError();
@@ -54,14 +54,15 @@ describe("roles", () => {
     expect(error?.code).toBe("42501");
   });
 
-  it("editor and manager cannot manage the team; owner can", async () => {
-    for (const c of [editor, manager]) {
-      const { data } = await c.from("memberships").update({ role: "owner" }).eq("restaurant_id", r.restaurant.id).eq("user_id", ids.editor).select();
-      expect(data).toEqual([]);
+  it("no team feature: not even the owner can add, change or remove access", async () => {
+    const added = await owner.from("memberships").insert({ restaurant_id: r.restaurant.id, user_id: ids.admin, role: "editor" });
+    expect(added.error?.code).toBe("42501");
+    for (const c of [editor, manager, owner]) {
+      const upd = await c.from("memberships").update({ role: "owner" }).eq("restaurant_id", r.restaurant.id).eq("user_id", ids.editor).select();
+      expect(upd.data).toEqual([]);
+      const del = await c.from("memberships").delete().eq("restaurant_id", r.restaurant.id).eq("user_id", ids.editor).select();
+      expect(del.data).toEqual([]);
     }
-    const { data } = await owner.from("memberships").update({ role: "manager" }).eq("restaurant_id", r.restaurant.id).eq("user_id", ids.editor).select();
-    expect(data).toHaveLength(1);
-    await owner.from("memberships").update({ role: "editor" }).eq("restaurant_id", r.restaurant.id).eq("user_id", ids.editor).throwOnError();
   });
 
   it("manager can change settings and hours", async () => {
@@ -76,10 +77,10 @@ describe("roles", () => {
     expect(count).toBe(1);
   });
 
-  it("the last owner cannot leave or be demoted", async () => {
-    const { error } = await owner.from("memberships").update({ role: "manager" }).eq("restaurant_id", r.restaurant.id).eq("user_id", ids.owner);
+  it("the last owner cannot be removed or demoted, even by the platform", async () => {
+    const { error } = await service().from("memberships").update({ role: "manager" }).eq("restaurant_id", r.restaurant.id).eq("user_id", ids.owner);
     expect(error?.message).toMatch(/at least one owner/);
-    const { error: e2 } = await owner.from("memberships").delete().eq("restaurant_id", r.restaurant.id).eq("user_id", ids.owner);
+    const { error: e2 } = await service().from("memberships").delete().eq("restaurant_id", r.restaurant.id).eq("user_id", ids.owner);
     expect(e2?.message).toMatch(/at least one owner/);
   });
 });

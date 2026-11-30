@@ -14,7 +14,7 @@ export function BottomNav({ rid }: { rid: string }) {
     { href: base, label: t.nav.home, icon: IconHome, match: (p: string) => p === base || ["/prix", "/disponibilite", "/menu-du-jour"].some((s) => p.startsWith(base + s)) },
     { href: `${base}/menu`, label: t.nav.menu, icon: IconList, match: (p: string) => p.startsWith(`${base}/menu`) && !p.startsWith(`${base}/menu-du-jour`) },
     { href: `${base}/stats`, label: t.nav.stats, icon: IconChart, match: (p: string) => p.startsWith(`${base}/stats`) },
-    { href: `${base}/reglages`, label: t.nav.settings, icon: IconSettings, match: (p: string) => p.startsWith(`${base}/reglages`) || p.startsWith(`${base}/qr`) || p.startsWith(`${base}/equipe`) },
+    { href: `${base}/reglages`, label: t.nav.settings, icon: IconSettings, match: (p: string) => p.startsWith(`${base}/reglages`) || p.startsWith(`${base}/qr`) },
   ];
   return (
     <nav aria-label={t.nav.main} className="fixed inset-x-0 bottom-0 z-30 px-3 pb-[max(.75rem,env(safe-area-inset-bottom))]">

@@ -24,7 +24,6 @@ export default async function SettingsPage({ params }: { params: Promise<{ rid: 
     { href: `${base}/etablissements`, label: s.branches.label, hint: s.branches.hint, icon: IconPin, min: "manager" },
     { href: `/dashboard/${rid}/qr`, label: s.qr.label, hint: s.qr.hint, icon: IconQr, min: "editor" },
     { href: `${base}/import`, label: s.import.label, hint: s.import.hint, icon: IconUpload, min: "editor" },
-    { href: `/dashboard/${rid}/equipe`, label: s.team.label, hint: s.team.hint, icon: IconUsers, min: "owner" },
     { href: `${base}/formule`, label: s.plan.label, hint: plan?.name ?? "", icon: IconCrown, min: "manager" },
     { href: `${base}/compte`, label: s.account.label, hint: s.account.hint, icon: IconUsers, min: "editor" },
   ];

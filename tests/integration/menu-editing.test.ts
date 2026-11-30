@@ -23,7 +23,7 @@ beforeAll(async () => {
   const s = await userClient("ed-stranger");
   [owner, editor, stranger] = [o.client, e.client, s.client];
   r = await makeRestaurant(owner, "Editeur");
-  await owner.from("memberships").insert({ restaurant_id: r.restaurant.id, user_id: e.id, role: "editor" }).throwOnError();
+  await service().from("memberships").insert({ restaurant_id: r.restaurant.id, user_id: e.id, role: "editor" }).throwOnError();
 });
 beforeEach(() => vi.mocked(revalidateTag).mockClear());
 

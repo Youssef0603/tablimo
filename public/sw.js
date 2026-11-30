@@ -9,7 +9,7 @@ const STATIC = `static-${VERSION}`;
 const PAGES = `pages-${VERSION}`;
 const IMAGES = `images-${VERSION}`;
 const OFFLINE_URL = "/offline";
-const PRIVATE = /^\/(dashboard|admin|connexion|auth|api|invitation|design)(\/|$)/;
+const PRIVATE = /^\/(dashboard|admin|connexion|auth|api|design)(\/|$)/;
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(PAGES).then((c) => c.add(OFFLINE_URL)).then(() => self.skipWaiting()));

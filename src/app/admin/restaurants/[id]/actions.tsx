@@ -10,7 +10,7 @@ export function AdminRestaurantActions({ rid, status, planId, plans }: { rid: st
   const { run, pending } = useAction();
   const paid = plans.filter((p) => p.price_fcfa_monthly > 0);
   const [pay, setPay] = useState({ plan_id: paid[0]?.id ?? "", months: "1", method: "wave", reference: "", amount: String(paid[0]?.price_fcfa_monthly ?? "") });
-  const [owner, setOwner] = useState({ email: "", phone: "", demote: true });
+  const [owner, setOwner] = useState({ email: "", phone: "" });
   const [newPassword, setNewPassword] = useState<string | null>(null);
 
   async function submitPayment(e: FormEvent) {
@@ -19,8 +19,8 @@ export function AdminRestaurantActions({ rid, status, planId, plans }: { rid: st
   }
   async function submitOwner(e: FormEvent) {
     e.preventDefault();
-    const res = await run(() => transferOwnership(rid, { email: owner.email || null, phone: owner.phone || null, demoteOthers: owner.demote }), { success: "Propriété transférée" });
-    if (res.ok) { setOwner({ email: "", phone: "", demote: true }); setNewPassword(res.data.password ?? null); }
+    const res = await run(() => transferOwnership(rid, { email: owner.email || null, phone: owner.phone || null}), { success: "Propriété transférée" });
+    if (res.ok) { setOwner({ email: "", phone: "" }); setNewPassword(res.data.password ?? null); }
   }
 
   return (
@@ -65,7 +65,7 @@ export function AdminRestaurantActions({ rid, status, planId, plans }: { rid: st
         <form onSubmit={submitOwner} className="flex flex-col gap-3">
           <Input label="E-mail du nouveau propriétaire" type="email" value={owner.email} onChange={(e) => setOwner({ ...owner, email: e.target.value })} />
           <Input label="ou téléphone" type="tel" value={owner.phone} onChange={(e) => setOwner({ ...owner, phone: e.target.value })} placeholder="07 07 12 34 56" />
-          <Toggle label="Les propriétaires actuels deviennent gérants" checked={owner.demote} onChange={(v) => setOwner({ ...owner, demote: v })} />
+          <p className="text-sm text-ink-muted">L&apos;ancien propriétaire n&apos;aura plus accès à ce restaurant.</p>
           <Button type="submit" variant="secondary" loading={pending} disabled={!owner.email && !owner.phone}>Transférer</Button>
         </form>
         {newPassword && <p className="rounded-md bg-success-soft p-3 text-[15px]">Nouveau compte créé. Mot de passe temporaire : <strong className="font-mono">{newPassword}</strong></p>}

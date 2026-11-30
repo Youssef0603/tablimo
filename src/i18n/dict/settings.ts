@@ -1,4 +1,4 @@
-// Dashboard: settings (réglages/*), subscription, QR codes, stats, team.
+// Dashboard: settings (réglages/*), subscription, QR codes, stats.
 
 /** Arabic counted noun: 1 / 2 / 3–10 (plural) / 11+ (singular accusative). Digits stay Western. */
 function arCount(n: number, one: string, two: string, few: string, many: string): string {
@@ -19,7 +19,6 @@ const fr = {
     branches: { label: "Établissements", hint: "Vos différentes adresses" },
     qr: { label: "QR codes", hint: "Imprimer les chevalets de table" },
     import: { label: "Importer un menu papier", hint: "Photo ou PDF de votre menu actuel" },
-    team: { label: "Équipe", hint: "Inviter des collaborateurs" },
     plan: { label: "Abonnement" },
     account: { label: "Mon compte", hint: "Nom, mot de passe" },
     connected: "Connecté :",
@@ -212,35 +211,6 @@ const fr = {
     day: "Jour",
     viewsCol: "Vues",
   },
-  team: {
-    title: "Équipe",
-    subtitle: "Invitez un gérant ou un employé à modifier le menu.",
-    hints: {
-      owner: "Tout, y compris l'équipe",
-      manager: "Menu, horaires, apparence, QR codes",
-      editor: "Menu, prix, disponibilité, menu du jour",
-    },
-    member: "Membre",
-    you: " (vous)",
-    roleOf: (who: string) => `Rôle de ${who}`,
-    remove: (who: string) => `Retirer ${who}`,
-    roleChanged: "Rôle modifié",
-    removed: "Membre retiré",
-    inviteTitle: "Inviter quelqu'un",
-    contact: "E-mail ou téléphone",
-    contactPlaceholder: "07 07 12 34 56 ou nom@exemple.ci",
-    contactHint: "La personne se connectera avec cet e-mail ou ce numéro.",
-    role: "Rôle",
-    create: "Créer l'invitation",
-    created: "Invitation créée",
-    sendLink: "Envoyez ce lien à la personne :",
-    whatsapp: "WhatsApp",
-    pending: "Invitations en attente",
-    resend: "Renvoyer par WhatsApp",
-    revoke: "Annuler l'invitation",
-    revoked: "Invitation annulée",
-    shareMessage: (restaurant: string, url: string) => `Rejoignez l'équipe de ${restaurant} sur Tablimo pour gérer le menu : ${url}`,
-  },
 };
 
 const ar: typeof fr = {
@@ -253,7 +223,6 @@ const ar: typeof fr = {
     branches: { label: "الفروع", hint: "عناوينك المختلفة" },
     qr: { label: "رموز QR", hint: "طباعة حوامل الطاولات" },
     import: { label: "استيراد قائمة ورقية", hint: "صورة أو PDF لقائمتك الحالية" },
-    team: { label: "الفريق", hint: "دعوة زملاء العمل" },
     plan: { label: "الاشتراك" },
     account: { label: "حسابي", hint: "الاسم، كلمة المرور" },
     connected: "متصل:",
@@ -444,35 +413,6 @@ const ar: typeof fr = {
     chartTip: (date, n) => `${date}: ${n} مشاهدة`,
     day: "اليوم",
     viewsCol: "المشاهدات",
-  },
-  team: {
-    title: "الفريق",
-    subtitle: "ادعُ مديراً أو موظفاً لتعديل القائمة.",
-    hints: {
-      owner: "كل شيء، بما في ذلك الفريق",
-      manager: "القائمة، أوقات العمل، المظهر، رموز QR",
-      editor: "القائمة، الأسعار، التوفر، قائمة اليوم",
-    },
-    member: "عضو",
-    you: " (أنت)",
-    roleOf: (who) => `دور ${who}`,
-    remove: (who) => `إزالة ${who}`,
-    roleChanged: "تم تغيير الدور",
-    removed: "تمت إزالة العضو",
-    inviteTitle: "دعوة شخص",
-    contact: "البريد الإلكتروني أو الهاتف",
-    contactPlaceholder: "07 07 12 34 56 أو nom@exemple.ci",
-    contactHint: "سيسجّل الشخص الدخول بهذا البريد أو هذا الرقم.",
-    role: "الدور",
-    create: "إنشاء الدعوة",
-    created: "تم إنشاء الدعوة",
-    sendLink: "أرسل هذا الرابط إلى الشخص:",
-    whatsapp: "واتساب",
-    pending: "دعوات معلّقة",
-    resend: "إعادة الإرسال عبر واتساب",
-    revoke: "إلغاء الدعوة",
-    revoked: "تم إلغاء الدعوة",
-    shareMessage: (restaurant, url) => `انضم إلى فريق ${restaurant} على Tablimo لإدارة القائمة: ${url}`,
   },
 };
 
