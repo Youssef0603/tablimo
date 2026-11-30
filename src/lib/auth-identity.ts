@@ -22,4 +22,10 @@ export function resolveLogin(input: string): { email: string; phone: string | nu
   return phone ? { email: phoneAuthEmail(phone), phone } : null;
 }
 
+/** The admin signs in with a plain username: "youssef" -> "youssef@admin.tablimo.com" (no mail is ever sent). */
+export function adminLoginEmail(username: string): string {
+  const v = username.trim().toLowerCase();
+  return v.includes("@") ? v : `${v}@admin.${site.domain}`;
+}
+
 export const MIN_PASSWORD = 8;

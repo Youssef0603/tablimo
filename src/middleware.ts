@@ -28,11 +28,14 @@ export async function middleware(request: NextRequest) {
   const { data } = await supabase.auth.getUser();
   if (setLang) response.cookies.set("tablimo_lang", setLang, { path: "/", maxAge: 31536000, sameSite: "lax" });
   const path = request.nextUrl.pathname;
-  const needsAuth = path.startsWith("/dashboard") || path.startsWith("/admin");
+  const isAdminLogin = path === "/admin/connexion";
+  const needsAuth = path.startsWith("/dashboard") || (path.startsWith("/admin") && !isAdminLogin);
   if (needsAuth && !data.user) {
     const url = request.nextUrl.clone();
-    url.pathname = "/connexion";
-    url.search = `?next=${encodeURIComponent(path)}`;
+    // The admin has a private sign-in page; owners use /connexion.
+    const toAdmin = path.startsWith("/admin");
+    url.pathname = toAdmin ? "/admin/connexion" : "/connexion";
+    url.search = toAdmin ? "" : `?next=${encodeURIComponent(path)}`;
     const redirect = NextResponse.redirect(url);
     if (setLang) redirect.cookies.set("tablimo_lang", setLang, { path: "/", maxAge: 31536000, sameSite: "lax" });
     return redirect;

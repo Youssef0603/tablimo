@@ -19,6 +19,9 @@ export default async function AdminLayout({ children }: { children: React.ReactN
               <Link href="/admin/formules" className="min-h-11 shrink-0 content-center rounded-md px-3 hover:bg-white/10">Formules</Link>
               <Link href="/admin/journal" className="min-h-11 shrink-0 content-center rounded-md px-3 hover:bg-white/10">Journal</Link>
             </nav>
+            <form action="/auth/signout?next=/admin/connexion" method="post" className="ms-auto shrink-0">
+              <button className="min-h-11 rounded-md px-3 text-sm font-semibold text-white/80 hover:bg-white/10">Déconnexion</button>
+            </form>
           </div>
         </header>
         <main className="mx-auto max-w-3xl px-4 py-6">{children}</main>
