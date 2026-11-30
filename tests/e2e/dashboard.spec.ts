@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { createOwnerRestaurant, loginWithEmail, loginWithPhone, PNG_BYTES, recordPayment } from "./helpers";
+import { createOwnerRestaurant, loginWithEmail, loginWithPhone, PNG_BYTES, recordPayment, setPublished } from "./helpers";
 
 test.describe.configure({ mode: "serial" });
 
@@ -8,7 +8,7 @@ test("owner journey: create restaurant, add dish with photo, publish, edit price
   const name = `Maquis Test ${Date.now().toString(36)}`;
   const created = await createOwnerRestaurant(name);
   await loginWithEmail(page, created.email, `/dashboard/${created.id}`);
-  await expect(page.getByText("Bien démarrer")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Ajouter un plat" }).first()).toBeVisible();
   const rid = created.id;
 
   // Add a dish with a photo
@@ -25,8 +25,10 @@ test("owner journey: create restaurant, add dish with photo, publish, edit price
 
   // Publish
   await page.getByRole("link", { name: "Accueil" }).click();
-  await page.getByRole("switch", { name: "Menu en ligne" }).click();
-  await expect(page.getByText("Menu publié")).toBeVisible();
+  // Only the platform puts a menu online; the owner has no switch.
+  await expect(page.getByRole("switch", { name: "Menu en ligne" })).toHaveCount(0);
+  await setPublished(rid, true);
+  await page.reload();
   // Paid-only: published but not paid -> offline, with a clear call to activate.
   await expect(page.getByText("Votre menu n'est pas en ligne")).toBeVisible();
   await expect(page.getByRole("link", { name: /Activer mon menu · dès [\d\s]+FCFA\/mois/ })).toBeVisible();
@@ -42,12 +44,10 @@ test("owner journey: create restaurant, add dish with photo, publish, edit price
   const slug = (await page.getByText(/\/maquis-test-/).first().textContent())!.split("/").pop()!.trim();
   const diner = await (await browser.newContext({ viewport: { width: 360, height: 800 } })).newPage();
   await diner.goto(`/${slug}`);
-  // …then publishing makes it available (cached 404 purged).
-  await page.getByRole("switch", { name: "Menu en ligne" }).click();
-  await expect(page.getByText("Menu retiré")).toBeVisible();
+  // Taking it offline then online again purges the cached page.
+  await setPublished(rid, false);
   await expect.poll(async () => (await diner.goto(`/${slug}`))?.status(), { timeout: 10_000 }).toBe(404);
-  await page.getByRole("switch", { name: "Menu en ligne" }).click();
-  await expect(page.getByText("Menu publié").last()).toBeVisible();
+  await setPublished(rid, true);
   await expect.poll(async () => (await diner.goto(`/${slug}`))?.status(), { timeout: 10_000 }).toBe(200);
   await expect(diner.getByRole("heading", { level: 1, name })).toBeVisible();
   const garbaRow = diner.locator("li").filter({ has: diner.getByRole("button", { name: /^Garba spécial/ }) }).last();

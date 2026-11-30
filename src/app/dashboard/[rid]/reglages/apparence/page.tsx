@@ -12,7 +12,7 @@ export default async function AppearancePage({ params }: { params: Promise<{ rid
     <>
       <PageHeader title={t.settings.appearance.title} back={`/dashboard/${rid}/reglages`} subtitle={t.settings.appearance.subtitle} />
       <RequireRole role={role} min="manager">
-        <AppearanceForm rid={rid} logo={r.logo_path} cover={r.cover_path} accent={r.accent_color} name={r.name} theme={r.menu_theme as "light" | "dark"} defaultLocale={locale} />
+        <AppearanceForm rid={rid} logo={r.logo_path} cover={r.cover_path} accent={r.accent_color} name={r.name} theme={r.menu_theme as "light" | "dark"} background={r.menu_bg} defaultLocale={locale} />
       </RequireRole>
     </>
   );

@@ -167,12 +167,29 @@ export async function setRestaurantStatus(rid: string, status: "active" | "suspe
   return ok(undefined);
 }
 
+export async function setRestaurantPublished(rid: string, published: boolean): Promise<ActionResult> {
+  const a = await requireAdmin();
+  if (!a) return fail(FORBIDDEN);
+  const { error } = await a.supabase.from("restaurants").update({ published: Boolean(published) }).eq("id", rid);
+  if (error) return fail(friendlyError(error));
+  await a.supabase.rpc("log_admin_action", { p_restaurant: rid, p_action: published ? "restaurant.published" : "restaurant.unpublished" });
+  const slug = await slugOf(a.supabase, rid);
+  if (slug) invalidateMenu(slug, { slugListChanged: true });
+  return ok(undefined);
+}
+
+/** Dashboard screens the admin can jump to from a restaurant's page. */
+const SUPPORT_TARGETS: Record<string, string> = {
+  home: "", menu: "/menu", colors: "/reglages/apparence", info: "/reglages/infos",
+  hours: "/reglages/horaires", specials: "/menu-du-jour", qr: "/qr",
+};
+
 /** Open a restaurant's dashboard in support mode. Always audited. */
-export async function startSupportSession(rid: string): Promise<void> {
+export async function startSupportSession(rid: string, target = "home"): Promise<void> {
   const a = await requireAdmin();
   if (!a) redirect("/");
   await a.supabase.rpc("log_admin_action", { p_restaurant: rid, p_action: "support.impersonate" });
-  redirect(`/dashboard/${rid}`);
+  redirect(`/dashboard/${rid}${SUPPORT_TARGETS[target] ?? ""}`);
 }
 
 const planSchema = z.object({

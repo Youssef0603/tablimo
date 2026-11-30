@@ -2,7 +2,7 @@
 import { useState, type FormEvent } from "react";
 import { Button, Card, Input, Toggle, fieldClass } from "@/components/ui";
 import { useAction } from "@/components/dashboard/use-action";
-import { recordPayment, resetUserPassword, setRestaurantPlan, setRestaurantStatus, transferOwnership } from "@/server/actions/admin";
+import { recordPayment, setRestaurantPlan, setRestaurantStatus, transferOwnership } from "@/server/actions/admin";
 
 const METHODS = [["wave", "Wave"], ["orange_money", "Orange Money"], ["mtn_momo", "MTN MoMo"], ["moov_money", "Moov Money"], ["cash", "Espèces"], ["bank", "Virement"], ["other", "Autre"]] as const;
 
@@ -71,15 +71,5 @@ export function AdminRestaurantActions({ rid, status, planId, plans }: { rid: st
         {newPassword && <p className="rounded-md bg-success-soft p-3 text-[15px]">Nouveau compte créé. Mot de passe temporaire : <strong className="font-mono">{newPassword}</strong></p>}
       </Card>
     </>
-  );
-}
-
-export function ResetPasswordButton({ rid, userId }: { rid: string; userId: string }) {
-  const { run, pending } = useAction();
-  const [pw, setPw] = useState<string | null>(null);
-  if (pw) return <span className="rounded-md bg-success-soft px-2 py-1 font-mono text-sm font-bold">{pw}</span>;
-  return (
-    <button type="button" disabled={pending} onClick={async () => { const r = await run(() => resetUserPassword(rid, userId), { refresh: false }); if (r.ok) setPw(r.data.password); }}
-      className="min-h-9 rounded-full bg-surface-muted px-3 text-xs font-semibold">Nouveau mot de passe</button>
   );
 }

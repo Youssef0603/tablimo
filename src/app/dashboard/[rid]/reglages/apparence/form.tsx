@@ -4,17 +4,19 @@ import { PhotoPicker } from "@/components/dashboard/PhotoPicker";
 import { useAction } from "@/components/dashboard/use-action";
 import { Button, Card, Tabs, fieldClass } from "@/components/ui";
 import { useT } from "@/i18n/client";
-import { accentTheme } from "@/lib/color";
+import { accentTheme, menuTheme } from "@/lib/color";
 import { cn } from "@/lib/cn";
 import { updateRestaurant } from "@/server/actions/restaurant";
 
 const PRESETS = ["#D35400", "#C0392B", "#B03A5B", "#7D3C98", "#1F4E8C", "#0E7C86", "#1F6F50", "#5D7A1F", "#B7950B", "#6B4226", "#2C3E50", "#1C1A17"];
+/** Backgrounds that suit restaurants: cream, sand, sage, deep green, coffee, night blue. */
+const BG_PRESETS = ["#FFF8EC", "#F3EBDD", "#EDF3EA", "#10241A", "#211712", "#111A2E"];
 type MenuLocale = "fr" | "en" | "ar";
 /** Each language in its own name (not translated). */
 const LOCALE_NAMES: Record<MenuLocale, string> = { fr: "Français", en: "English", ar: "العربية" };
 
-export function AppearanceForm({ rid, logo, cover, accent, name, theme: initialTheme, defaultLocale }: {
-  rid: string; logo: string | null; cover: string | null; accent: string; name: string; theme: "light" | "dark"; defaultLocale: MenuLocale;
+export function AppearanceForm({ rid, logo, cover, accent, name, theme: initialTheme, background, defaultLocale }: {
+  rid: string; logo: string | null; cover: string | null; accent: string; name: string; theme: "light" | "dark"; background: string | null; defaultLocale: MenuLocale;
 }) {
   const t = useT();
   const s = t.settings.appearance;
@@ -22,9 +24,12 @@ export function AppearanceForm({ rid, logo, cover, accent, name, theme: initialT
   const [color, setColor] = useState(accent.toUpperCase());
   const [mode, setMode] = useState(initialTheme);
   const [locale, setLocale] = useState<MenuLocale>(defaultLocale);
+  const initialBg = background?.toUpperCase() ?? null;
+  const [bg, setBg] = useState<string | null>(initialBg);
   const theme = accentTheme(color, mode);
-  const preview = { "--accent": theme.accent, "--on-accent": theme.onAccent, "--accent-text": theme.accentText, "--accent-soft": theme.accentSoft } as CSSProperties;
-  const unchanged = color === accent.toUpperCase() && mode === initialTheme && locale === defaultLocale;
+  const look = menuTheme(color, mode, bg);
+  const preview = look.vars as CSSProperties;
+  const unchanged = color === accent.toUpperCase() && bg === initialBg && mode === initialTheme && locale === defaultLocale;
 
   return (
     <div className="flex flex-col gap-6 pb-8">
@@ -47,13 +52,28 @@ export function AppearanceForm({ rid, logo, cover, accent, name, theme: initialT
         </label>
       </fieldset>
 
-      <fieldset className="flex flex-col gap-2">
+      <fieldset className="flex flex-col gap-3">
+        <legend className="mb-2 text-sm font-semibold">{s.bgColor}</legend>
+        <div className="grid grid-cols-6 gap-2">
+          {BG_PRESETS.map((c) => (
+            <button key={c} type="button" aria-label={s.colorN(c)} aria-pressed={bg === c} onClick={() => setBg(c)}
+              className={cn("aspect-square rounded-full border border-line-strong", bg === c && "ring-2 ring-ink ring-offset-2")} style={{ background: c }} />
+          ))}
+        </div>
+        <label className="flex min-h-12 items-center gap-3 text-sm font-semibold">
+          <input type="color" value={bg ?? "#FFFFFF"} onChange={(e) => setBg(e.target.value.toUpperCase())} className="size-11 cursor-pointer rounded-md border border-line-strong bg-surface" />
+          {bg ? s.otherColor(bg) : s.bgCustom}
+        </label>
+        {bg && <button type="button" onClick={() => setBg(null)} className="min-h-11 self-start rounded-full bg-surface-muted px-4 text-sm font-semibold">{s.bgStandard}</button>}
+      </fieldset>
+
+      {!bg && <fieldset className="flex flex-col gap-2">
         <legend className="mb-2 text-sm font-semibold">{s.style}</legend>
         <Tabs label={s.style} value={mode} onChange={(v) => setMode(v as "light" | "dark")} items={[{ id: "light", label: s.light }, { id: "dark", label: s.dark }]} />
         <p className="text-sm text-ink-muted">{s.darkHint}</p>
-      </fieldset>
+      </fieldset>}
 
-      <div data-theme={mode} style={preview} className="overflow-hidden rounded-card shadow-card" aria-label={s.preview}>
+      <div data-theme={look.mode} style={preview} className="overflow-hidden rounded-card shadow-card" aria-label={s.preview}>
         <div className="h-16 bg-accent" />
         <div className="flex flex-col gap-3 bg-canvas p-4">
           <p className="text-lg font-extrabold text-ink">{name}</p>
@@ -77,7 +97,7 @@ export function AppearanceForm({ rid, logo, cover, accent, name, theme: initialT
       </div>
 
       <Button size="lg" block loading={pending} disabled={unchanged}
-        onClick={() => run(() => updateRestaurant(rid, { accent_color: color, menu_theme: mode, default_locale: locale }), { success: s.saved })}>
+        onClick={() => run(() => updateRestaurant(rid, { accent_color: color, menu_theme: mode, menu_bg: bg, default_locale: locale }), { success: s.saved })}>
         {t.save}
       </Button>
     </div>

@@ -32,6 +32,7 @@ export interface PublicRestaurant {
   timezone: string; default_locale: "fr" | "en" | "ar";
   menu_updated_at: string; show_branding: boolean;
   menu_theme: "light" | "dark";
+  menu_bg?: string | null;
 }
 export interface PublicBranch { name: string; address: string | null; phone: string | null; whatsapp: string | null; }
 export interface PublicMenu {

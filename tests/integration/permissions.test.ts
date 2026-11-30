@@ -161,7 +161,9 @@ describe("admin functions", () => {
 
   it("an unpaid restaurant is never public, even when published", async () => {
     const draft = await makeRestaurant(owner, "Impaye", false);
-    await owner.from("restaurants").update({ published: true }).eq("id", draft.restaurant.id).throwOnError();
+    const blocked = await owner.from("restaurants").update({ published: true }).eq("id", draft.restaurant.id);
+    expect(blocked.error?.code).toBe("42501"); // only the platform puts menus online
+    await service().from("restaurants").update({ published: true }).eq("id", draft.restaurant.id).throwOnError();
     expect((await anon().rpc("get_public_menu", { p_slug: draft.slug })).data).toBeNull();
     const { data } = await owner.rpc("subscription_state", { rid: draft.restaurant.id });
     expect((data as { active: boolean }).active).toBe(false);

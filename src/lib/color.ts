@@ -82,3 +82,52 @@ export function accentTheme(input: string | null | undefined, mode: "light" | "d
   for (let t = 0.05; t <= 1 && contrast(text, soft) < 4.5; t += 0.05) text = mix(base, BLACK, t);
   return { accent: rgbToHex(fill), onAccent: rgbToHex(on), accentText: rgbToHex(text), accentSoft: rgbToHex(soft) };
 }
+
+export interface MenuTheme {
+  mode: "light" | "dark";
+  /** Page background, or null when the standard light/dark one applies. */
+  background: string | null;
+  /** CSS variables to put on the menu wrapper. */
+  vars: Record<string, string>;
+}
+
+/**
+ * The whole menu palette from the restaurant's colours. With a custom background, every text,
+ * card and border colour is derived from it and kept readable (WCAG AA) whatever is picked.
+ */
+export function menuTheme(accent: string | null | undefined, style: "light" | "dark", background?: string | null): MenuTheme {
+  const picked = hexToRgb(background ?? "");
+  const a = accentTheme(accent, style);
+  if (!picked) {
+    return { mode: style, background: null, vars: { "--accent": a.accent, "--on-accent": a.onAccent, "--accent-text": a.accentText, "--accent-soft": a.accentSoft } };
+  }
+  const LIGHT_INK: RGB = [248, 248, 249];
+  const DARK_INK: RGB = [14, 14, 16];
+  const mode = contrast(picked, LIGHT_INK) > contrast(picked, DARK_INK) ? "dark" : "light";
+  const ink = mode === "dark" ? LIGHT_INK : DARK_INK;
+  // Mid-tones leave no room for secondary text: push them away from the text colour.
+  let bg = picked;
+  for (let i = 0; i < 40 && contrast(bg, ink) < 8; i++) bg = mix(bg, mode === "dark" ? BLACK : WHITE, 0.08);
+  const surface = mix(bg, WHITE, mode === "dark" ? 0.05 : 0.55);
+  const surfaceMuted = mix(bg, ink, 0.06);
+  /** Soften `from` toward the background as much as possible while staying ≥ `min` on `on`. */
+  const faded = (start: number, min: number) => {
+    let t = start;
+    while (t > 0 && contrast(mix(ink, bg, t), surfaceMuted) < min) t -= 0.05;
+    return mix(ink, bg, Math.max(t, 0));
+  };
+  const base = hexToRgb(accent ?? "") ?? hexToRgb(DEFAULT_ACCENT)!;
+  const soft = mix(base, bg, mode === "dark" ? 0.82 : 0.9);
+  let accentText = base;
+  for (let t = 0.05; t <= 1 && (contrast(accentText, soft) < 4.5 || contrast(accentText, bg) < 4.5); t += 0.05) accentText = mix(base, ink, t);
+  return {
+    mode,
+    background: rgbToHex(bg),
+    vars: {
+      "--accent": a.accent, "--on-accent": a.onAccent, "--accent-text": rgbToHex(accentText), "--accent-soft": rgbToHex(soft),
+      "--canvas": rgbToHex(bg), "--surface": rgbToHex(surface), "--surface-raised": rgbToHex(surface), "--surface-muted": rgbToHex(surfaceMuted),
+      "--line": rgbToHex(mix(bg, ink, 0.11)), "--line-strong": rgbToHex(mix(bg, ink, 0.22)),
+      "--ink": rgbToHex(ink), "--ink-muted": rgbToHex(faded(0.35, 4.5)), "--ink-subtle": rgbToHex(faded(0.5, 3)),
+    },
+  };
+}

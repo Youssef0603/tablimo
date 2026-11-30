@@ -5,7 +5,9 @@ import { formatFCFA } from "@/lib/format";
 import { startSupportSession } from "@/server/actions/admin";
 import { requireAdminPage } from "@/server/services/admin";
 import { formatCIPhone } from "@/lib/format";
-import { AdminRestaurantActions, ResetPasswordButton } from "./actions";
+import { OwnerAccess } from "./access";
+import { AdminRestaurantActions } from "./actions";
+import { OnlineToggle } from "./online";
 
 const METHOD: Record<string, string> = { wave: "Wave", orange_money: "Orange Money", mtn_momo: "MTN MoMo", moov_money: "Moov Money", cash: "Espèces", bank: "Virement", other: "Autre" };
 
@@ -22,7 +24,11 @@ export default async function AdminRestaurant({ params }: { params: Promise<{ id
   if (!r) notFound();
   const { data: profiles } = await supabase.from("profiles").select("id, email, phone, full_name").in("id", (members ?? []).map((m) => m.user_id));
   const profileOf = new Map((profiles ?? []).map((p) => [p.id, p]));
-  const support = startSupportSession.bind(null, id);
+  // Same rule as the database: paid, with 3 days of grace.
+  const graceLimit = new Date(Date.now() - 3 * 864e5).toISOString().slice(0, 10);
+  const paid = (subs ?? []).some((s) => s.status === "active" && (!s.paid_until || s.paid_until >= graceLimit));
+  const live = r.published && paid && r.status === "active";
+  const EDIT = [["menu", "Plats et prix"], ["colors", "Couleurs, logo, photo"], ["info", "Infos et WhatsApp"], ["hours", "Horaires"], ["specials", "Menu du jour"], ["qr", "QR codes"]] as const;
   return (
     <div className="flex flex-col gap-4">
       <PageHeader title={r.name} back="/admin" subtitle={<a href={`/${r.slug}`} target="_blank" rel="noopener" className="underline">/{r.slug}</a>} />
@@ -33,27 +39,45 @@ export default async function AdminRestaurant({ params }: { params: Promise<{ id
         <div><p className="text-ink-muted">WhatsApp</p><p className="font-bold">{r.whatsapp ?? "—"}</p></div>
       </Card>
 
-      <form action={support}>
-        <button className="min-h-12 w-full rounded-md bg-warning font-bold text-white">Ouvrir le tableau de bord (support, journalisé)</button>
-      </form>
+      <Card className="flex flex-col gap-3 p-4">
+        <h2 className="font-bold">1. Préparer le menu</h2>
+        <div className="grid grid-cols-2 gap-2">
+          {EDIT.map(([target, label]) => (
+            <form key={target} action={startSupportSession.bind(null, id, target)}>
+              <button className="min-h-12 w-full rounded-md bg-surface-muted px-3 text-sm font-bold">{label}</button>
+            </form>
+          ))}
+        </div>
+        <form action={startSupportSession.bind(null, id, "home")}>
+          <button className="min-h-12 w-full rounded-md bg-warning font-bold text-white">Ouvrir le tableau de bord (support, journalisé)</button>
+        </form>
+      </Card>
 
-      <AdminRestaurantActions rid={id} status={r.status} planId={r.plan_id} plans={plans ?? []} />
+      <Card className="flex flex-col gap-3 p-4">
+        <h2 className="font-bold">2. Mettre en ligne</h2>
+        <OnlineToggle rid={id} published={r.published} />
+        <p role="status" className={live ? "rounded-md bg-success-soft p-3 text-sm font-semibold text-success" : "rounded-md bg-warning-soft p-3 text-sm font-semibold text-warning"}>
+          {live ? "Les clients voient ce menu." : r.status !== "active" ? "Invisible : le restaurant est suspendu." : !paid ? "Invisible : enregistrez d'abord un paiement ci-dessous." : "Invisible : activez « Menu en ligne »."}
+        </p>
+      </Card>
 
-      <Card className="p-4">
-        <h2 className="mb-2 font-bold">Compte propriétaire</h2>
-        <ul className="flex flex-col gap-1 text-sm">
+      <Card className="flex flex-col gap-3 p-4">
+        <h2 className="font-bold">3. Accès du propriétaire</h2>
+        <ul className="flex flex-col gap-4 text-sm">
           {(members ?? []).map((m) => {
             const p = profileOf.get(m.user_id);
             return (
-              <li key={m.user_id} className="flex items-center justify-between gap-2">
-                <span>{p?.full_name ?? ""} {p?.email ?? (p?.phone ? formatCIPhone(p.phone) : m.user_id)}</span>
-                <ResetPasswordButton rid={id} userId={m.user_id} />
+              <li key={m.user_id} className="flex flex-col gap-2">
+                <span className="font-semibold">{p?.full_name ?? ""} {p?.phone ? formatCIPhone(p.phone) : p?.email ?? m.user_id}</span>
+                <OwnerAccess rid={id} userId={m.user_id} restaurant={r.name} owner={{ email: p?.email ?? null, phone: p?.phone ?? null }} />
               </li>
             );
           })}
-          {(members ?? []).length === 0 && <li className="text-ink-muted">Aucun propriétaire — transférez la propriété ci-dessus.</li>}
+          {(members ?? []).length === 0 && <li className="text-ink-muted">Aucun propriétaire — ajoutez-le avec « Transférer la propriété » ci-dessous.</li>}
         </ul>
       </Card>
+
+      <AdminRestaurantActions rid={id} status={r.status} planId={r.plan_id} plans={plans ?? []} />
 
       <Card className="p-4">
         <h2 className="mb-2 font-bold">Paiements</h2>

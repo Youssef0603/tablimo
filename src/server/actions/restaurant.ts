@@ -27,9 +27,9 @@ const settingsInput = z.object({
   accent_color: z.string().regex(/^#[0-9A-Fa-f]{6}$/).optional(),
   logo_path: z.string().nullable().optional(),
   cover_path: z.string().nullable().optional(),
-  published: z.boolean().optional(),
   default_locale: z.enum(["fr", "en", "ar"]).optional(),
   menu_theme: z.enum(["light", "dark"]).optional(),
+  menu_bg: z.string().regex(/^#[0-9A-Fa-f]{6}$/).nullable().optional(),
 });
 
 export async function updateRestaurant(rid: string, input: z.input<typeof settingsInput>): Promise<ActionResult> {
@@ -44,7 +44,7 @@ export async function updateRestaurant(rid: string, input: z.input<typeof settin
   const { data, error } = await ctx.supabase.from("restaurants").update(p.data).eq("id", rid).select("id");
   if (error) return fail(friendlyError(error));
   if (!data.length) return fail("Seuls le propriétaire et les gérants peuvent modifier ces informations.");
-  invalidateMenu(ctx.restaurant.slug, { slugListChanged: p.data.published !== undefined });
+  invalidateMenu(ctx.restaurant.slug);
   return ok(undefined);
 }
 

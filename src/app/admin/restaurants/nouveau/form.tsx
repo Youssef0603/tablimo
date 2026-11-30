@@ -2,8 +2,10 @@
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { Button, Input } from "@/components/ui";
+import { normalizeCIPhone } from "@/lib/format";
 import { slugify } from "@/lib/slug";
 import { adminCreateRestaurant } from "@/server/actions/admin";
+import { AccessShare } from "../[id]/access";
 
 export function NewRestaurantForm() {
   const router = useRouter();
@@ -30,7 +32,9 @@ export function NewRestaurantForm() {
           <dt className="text-ink-muted">Identifiant</dt><dd className="mb-2 font-bold">{f.phone || f.email}</dd>
           <dt className="text-ink-muted">Mot de passe temporaire</dt><dd className="font-mono text-lg font-bold">{created.password}</dd>
         </dl>
-        <Button onClick={() => router.push(`/admin/restaurants/${created.id}`)}>Ouvrir le restaurant</Button>
+        <AccessShare restaurant={f.name} owner={{ email: f.email || null, phone: normalizeCIPhone(f.phone) }} password={created.password}
+          sendTo={normalizeCIPhone(f.phone) ?? normalizeCIPhone(f.whatsapp)} />
+        <Button variant="secondary" onClick={() => router.push(`/admin/restaurants/${created.id}`)}>Ouvrir le restaurant</Button>
       </div>
     );
   }

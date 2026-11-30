@@ -1,3 +1,4 @@
+import { menuTheme } from "@/lib/color";
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { preload } from "react-dom";
@@ -43,7 +44,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export async function generateViewport({ params }: Props): Promise<Viewport> {
   const { slug } = await params;
   const menu = await getPublicMenu(slug);
-  return { themeColor: menu?.restaurant.menu_theme === "dark" ? "#0c0c0e" : "#ffffff" };
+  const m = menu?.restaurant;
+  const theme = menuTheme(m?.accent_color, m?.menu_theme === "dark" ? "dark" : "light", m?.menu_bg);
+  return { themeColor: theme.background ?? (theme.mode === "dark" ? "#0c0c0e" : "#ffffff") };
 }
 
 export default async function RestaurantMenuPage({ params }: Props) {
@@ -51,6 +54,9 @@ export default async function RestaurantMenuPage({ params }: Props) {
   const menu = await getPublicMenu(slug);
   if (!menu) notFound();
   const r = menu.restaurant;
+  const theme = menuTheme(r.accent_color, r.menu_theme === "dark" ? "dark" : "light", r.menu_bg);
+  // `theme.background` is rebuilt from parsed RGB values, so it is safe inside <style>.
+  const pageBackground = theme.background || theme.mode === "dark" ? { color: theme.background ?? "#0c0c0e", mode: theme.mode } : null;
   // The cover photo is the largest element: start downloading it with the HTML, not after hydration.
   if (r.cover_path) {
     preload(imageUrl(r.cover_path, 800), { as: "image", fetchPriority: "high", imageSrcSet: imageSrcSet(r.cover_path, [400, 800]), imageSizes: "(min-width: 672px) 672px, 100vw" });
@@ -81,7 +87,7 @@ export default async function RestaurantMenuPage({ params }: Props) {
   };
   return (
     <>
-      {r.menu_theme === "dark" && <style>{"html,body{background:#0c0c0e;color-scheme:dark}"}</style>}
+      {pageBackground && <style>{`html,body{background:${pageBackground.color};color-scheme:${pageBackground.mode}}`}</style>}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <MenuView menu={menu} renderedOn={new Date().toISOString().slice(0, 10)} />
     </>

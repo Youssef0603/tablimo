@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useState, type CSSProperties } from "r
 import { EmptyState, ToastProvider, useToast } from "@/components/ui";
 import type { Locale } from "@/config/site";
 import { IconWifiOff } from "@/components/icons";
-import { accentTheme } from "@/lib/color";
+import { menuTheme } from "@/lib/color";
 import { zonedParts } from "@/lib/hours";
 import { menuStrings, tr } from "@/lib/i18n";
 import type { PublicDish, PublicMenu } from "@/lib/menu-types";
@@ -19,11 +19,9 @@ import { resolveLines, SelectionBar, SelectionSheet } from "./Selection";
 import { Specials } from "./Specials";
 
 export function MenuView({ menu, renderedOn }: { menu: PublicMenu; renderedOn: string }) {
-  const mode = menu.restaurant.menu_theme === "dark" ? "dark" : "light";
-  const theme = accentTheme(menu.restaurant.accent_color, mode);
-  const style = {
-    "--accent": theme.accent, "--on-accent": theme.onAccent, "--accent-text": theme.accentText, "--accent-soft": theme.accentSoft,
-  } as CSSProperties;
+  const r = menu.restaurant;
+  const { mode, vars } = menuTheme(r.accent_color, r.menu_theme === "dark" ? "dark" : "light", r.menu_bg);
+  const style = vars as CSSProperties;
   return (
     <div data-theme={mode} style={style} className="min-h-dvh bg-canvas text-ink">
       <ToastProvider>

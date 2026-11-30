@@ -7,7 +7,7 @@ import type { PublicMenu } from "@/lib/menu-types";
 
 export const menuTag = (slug: string) => `menu:${slug.toLowerCase()}`;
 /** Bump when the shape of get_public_menu() changes, so cached menus from a previous deploy are ignored. */
-const MENU_CACHE_VERSION = "v2";
+const MENU_CACHE_VERSION = "v3";
 export const MENU_SLUGS_TAG = "menu-slugs";
 
 /**

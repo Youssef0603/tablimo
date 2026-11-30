@@ -6,16 +6,15 @@ import { zonedParts } from "@/lib/hours";
 import { imageUrl } from "@/lib/images";
 import { formatFCFA } from "@/lib/format";
 import { getT, getUiLocale } from "@/i18n/server";
-import { getRestaurantContext, atLeast } from "@/server/services/restaurant-context";
+import { getRestaurantContext } from "@/server/services/restaurant-context";
 import { frDate, loadSubscription } from "@/server/services/subscription";
 import { CopyLink } from "./_components/CopyLink";
-import { PublishToggle } from "./_components/PublishToggle";
 
 const nf = new Intl.NumberFormat("fr-FR");
 
 export default async function DashboardHome({ params }: { params: Promise<{ rid: string }> }) {
   const { rid } = await params;
-  const { supabase, restaurant: r, role, user } = await getRestaurantContext(rid);
+  const { supabase, restaurant: r, user, isPlatformAdmin } = await getRestaurantContext(rid);
   const [t, locale] = await Promise.all([getT(), getUiLocale()]);
   const h = t.menuEditor.home;
   const today = zonedParts(new Date(), r.timezone).isoDate;
@@ -91,12 +90,6 @@ export default async function DashboardHome({ params }: { params: Promise<{ rid:
             </Link>
           )}
           <CopyLink url={`${site.url}/${r.slug}`} display={`${site.domain}/${r.slug}`} />
-          {atLeast(role, "manager") && (
-            <div className="flex items-center justify-between gap-3">
-              <span className="text-[15px] font-semibold">{t.menuOnline}</span>
-              <PublishToggle rid={rid} published={r.published} />
-            </div>
-          )}
         </div>
       </Card>
 
@@ -126,7 +119,7 @@ export default async function DashboardHome({ params }: { params: Promise<{ rid:
         </Card>
       </Link>
 
-      {!setupDone && (
+      {isPlatformAdmin && !setupDone && (
         <Card className="p-4">
           <div className="flex items-baseline justify-between">
             <h2 className="text-lg font-bold">{h.checklistTitle}</h2>

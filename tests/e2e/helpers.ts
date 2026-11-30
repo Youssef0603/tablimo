@@ -16,6 +16,14 @@ export async function recordPayment(restaurantId: string, plan = "tablimo") {
   await fetch("http://localhost:3100/api/revalidate", { method: "POST", headers: { "x-revalidate-secret": process.env.REVALIDATE_SECRET ?? "" }, body: JSON.stringify({ slug: data!.slug }) });
 }
 
+/** What the admin's "Menu en ligne" switch does (shortcut for tests). Also purges the menu cache. */
+export async function setPublished(restaurantId: string, published: boolean) {
+  const svc = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, { auth: { persistSession: false } });
+  const { data, error } = await svc.from("restaurants").update({ published }).eq("id", restaurantId).select("slug").single();
+  if (error) throw error;
+  await fetch("http://localhost:3100/api/revalidate", { method: "POST", headers: { "x-revalidate-secret": process.env.REVALIDATE_SECRET ?? "" }, body: JSON.stringify({ slug: data.slug }) });
+}
+
 async function openLogin(page: Page, next: string) {
   await page.goto(`/connexion?next=${encodeURIComponent(next)}`);
   await page.locator("form[data-ready]").waitFor();
