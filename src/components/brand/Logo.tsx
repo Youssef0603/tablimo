@@ -6,10 +6,10 @@ import { BRAND, MARK, MARK_VIEWBOX } from "./mark";
 export function LogoMark({ size = 32, className, square }: { size?: number; className?: string; square?: boolean }) {
   return (
     <svg width={size} height={size} viewBox={MARK_VIEWBOX} aria-hidden focusable={false} className={cn("shrink-0", className)}>
-      <rect width="48" height="48" rx={square ? 0 : 12} fill={BRAND.color} />
-      <path d={MARK.corners} fill="none" stroke="#fff" strokeOpacity={0.6} strokeWidth={3} strokeLinecap="round" />
-      <rect {...MARK.top} fill="#fff" />
-      <rect {...MARK.leg} fill="#fff" />
+      <rect x={0.75} y={0.75} width={46.5} height={46.5} rx={square ? 0 : 11.25} fill="#fff" stroke={BRAND.edge} strokeWidth={1.5} />
+      <path d={MARK.corners} fill="none" stroke={BRAND.color} strokeOpacity={0.45} strokeWidth={3} strokeLinecap="round" />
+      <rect {...MARK.top} fill={BRAND.color} />
+      <rect {...MARK.leg} fill={BRAND.color} />
     </svg>
   );
 }

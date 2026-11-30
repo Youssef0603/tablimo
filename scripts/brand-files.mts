@@ -3,7 +3,7 @@ import { writeFileSync } from "node:fs";
 import sharp from "sharp";
 import { BRAND, markSvg } from "../src/components/brand/mark";
 
-const mark = markSvg(512);
+const mark = markSvg(512, { edge: false });
 writeFileSync("public/brand/tablimo-mark.svg", markSvg(48));
 await sharp(Buffer.from(mark)).png().toFile("public/brand/tablimo-mark-512.png");
 // Horizontal logo: mark + wordmark (text drawn as SVG text; Inter or a system sans).
