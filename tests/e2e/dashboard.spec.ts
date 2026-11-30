@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { createOwnerRestaurant, loginWithEmail, loginWithPhone, PNG_BYTES, recordPayment, setPublished } from "./helpers";
+import { PNG_BYTES, createOwnerRestaurant, loginWithPhone, recordPayment, setPublished } from "./helpers";
 
 test.describe.configure({ mode: "serial" });
 
@@ -7,7 +7,7 @@ test("owner journey: create restaurant, add dish with photo, publish, edit price
   test.setTimeout(90_000);
   const name = `Maquis Test ${Date.now().toString(36)}`;
   const created = await createOwnerRestaurant(name);
-  await loginWithEmail(page, created.email, `/dashboard/${created.id}`);
+  await loginWithPhone(page, created.phone, `/dashboard/${created.id}`);
   await expect(page.getByRole("link", { name: "Ajouter un plat" }).first()).toBeVisible();
   const rid = created.id;
 
@@ -72,7 +72,7 @@ test("owner journey: create restaurant, add dish with photo, publish, edit price
 });
 
 test("menu of the day appears on the public menu", async ({ page }) => {
-  await loginWithEmail(page, "marie@tablimo.test", "/dashboard");
+  await loginWithPhone(page, "01 01 11 22 33", "/dashboard");
   await page.getByRole("link", { name: "Menu du jour" }).click();
   await page.getByRole("button", { name: "Ajouter au menu du jour" }).click();
   await page.getByLabel("Titre", { exact: true }).fill("Brunch du samedi");
@@ -89,7 +89,7 @@ test("menu of the day appears on the public menu", async ({ page }) => {
 });
 
 test("a user cannot open another restaurant's dashboard", async ({ page }) => {
-  await loginWithEmail(page, "marie@tablimo.test", "/dashboard");
+  await loginWithPhone(page, "01 01 11 22 33", "/dashboard");
   const res = await page.goto("/dashboard/b0000000-0000-4000-8000-000000000001");
   expect(res?.status()).toBe(404);
 });
@@ -111,7 +111,7 @@ test("screenshots: dashboard screens", async ({ page }) => {
 });
 
 test("QR screen downloads a print-ready PDF and table QR codes", async ({ page }) => {
-  await loginWithEmail(page, "karim@tablimo.test", "/dashboard");
+  await loginWithPhone(page, "05 05 11 22 33", "/dashboard");
   await page.goto("/dashboard/b0000000-0000-4000-8000-000000000002/qr");
   await expect(page.getByRole("img", { name: /QR code vers/ })).toBeVisible();
   const [pdf] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Télécharger le PDF à imprimer" }).click()]);
@@ -122,14 +122,14 @@ test("QR screen downloads a print-ready PDF and table QR codes", async ({ page }
 });
 
 test("single plan: every restaurant gets table QR codes", async ({ page }) => {
-  await loginWithEmail(page, "marie@tablimo.test", "/dashboard");
+  await loginWithPhone(page, "01 01 11 22 33", "/dashboard");
   await page.goto("/dashboard/b0000000-0000-4000-8000-000000000003/qr");
   await expect(page.getByRole("heading", { name: "QR codes par table" })).toBeVisible();
   await expect(page.getByText(/Non inclus dans votre formule/)).toHaveCount(0);
 });
 
 test("stats: KPIs, chart, top dishes, tables", async ({ page }) => {
-  await loginWithEmail(page, "karim@tablimo.test", "/dashboard");
+  await loginWithPhone(page, "05 05 11 22 33", "/dashboard");
   await page.goto("/dashboard/b0000000-0000-4000-8000-000000000002/stats?periode=30");
   await expect(page.getByText("Vues du menu")).toBeVisible();
   await expect(page.getByRole("img", { name: /Vues par jour/ })).toBeVisible();
@@ -139,7 +139,7 @@ test("stats: KPIs, chart, top dishes, tables", async ({ page }) => {
 });
 
 test("stats: single plan includes 90 days of history", async ({ page }) => {
-  await loginWithEmail(page, "marie@tablimo.test", "/dashboard");
+  await loginWithPhone(page, "01 01 11 22 33", "/dashboard");
   await page.goto("/dashboard/b0000000-0000-4000-8000-000000000003/stats?periode=90");
   await expect(page.getByRole("link", { name: "90 jours" })).toHaveAttribute("aria-current", "page");
 });

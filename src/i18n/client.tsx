@@ -33,14 +33,14 @@ export function setUiLocaleCookie(l: UiLocale) {
   document.cookie = `${UI_LOCALE_COOKIE}=${l}; path=/; max-age=31536000; samesite=lax`;
 }
 
-/** Français | العربية switch. */
+/** Français | English | العربية switch. */
 export function LanguageSwitch({ className }: { className?: string }) {
   const locale = useUiLocale();
   const t = useT();
   const router = useRouter();
   return (
     <div role="group" aria-label={t.lang.label} dir="ltr" className={cn("inline-flex rounded-full bg-surface-muted p-1 text-sm font-semibold", className)}>
-      {(["fr", "ar"] as const).map((l) => (
+      {(["fr", "en", "ar"] as const).map((l) => (
         <button key={l} type="button" lang={l} aria-pressed={locale === l}
           onClick={() => { setUiLocaleCookie(l); router.refresh(); }}
           className={cn("min-h-9 rounded-full px-3.5", locale === l ? "bg-surface text-ink shadow-card" : "text-ink-muted")}>

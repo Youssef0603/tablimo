@@ -77,8 +77,7 @@ export function TransferOwner({ rid }: { rid: string }) {
   return (
     <form onSubmit={submit} className="flex flex-col gap-4">
       <Input label="Téléphone" type="tel" value={owner.phone} onChange={(e) => setOwner({ ...owner, phone: e.target.value })} placeholder="07 07 12 34 56" />
-      <Input label="ou e-mail" type="email" value={owner.email} onChange={(e) => setOwner({ ...owner, email: e.target.value })} />
-      <Button type="submit" size="sm" className="self-start" loading={pending} disabled={!owner.email && !owner.phone}>Changer de propriétaire</Button>
+      <Button type="submit" size="sm" className="self-start" loading={pending} disabled={!owner.phone.trim()}>Changer de propriétaire</Button>
       {password && <p className="rounded-lg bg-success-soft p-3 text-sm">Nouveau compte. Mot de passe temporaire : <strong className="font-mono">{password}</strong>. Envoyez l&apos;accès depuis l&apos;onglet Aperçu.</p>}
     </form>
   );

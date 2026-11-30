@@ -22,9 +22,8 @@ $$;
 
 select pg_temp.add_user('a0000000-0000-4000-8000-000000000001', 'admin@tablimo.test', 'Youssef (admin)');
 select pg_temp.add_user('a0000000-0000-4000-8000-000000000002', 'p2250707112233@phone.tablimo.com', 'Awa Koné', '+2250707112233');
-select pg_temp.add_user('a0000000-0000-4000-8000-000000000003', 'karim@tablimo.test', 'Karim Haddad');
-select pg_temp.add_user('a0000000-0000-4000-8000-000000000004', 'marie@tablimo.test', 'Marie-Laure Yao');
-select pg_temp.add_user('a0000000-0000-4000-8000-000000000005', 'koffi@tablimo.test', 'Koffi N''Guessan');
+select pg_temp.add_user('a0000000-0000-4000-8000-000000000003', 'p2250505112233@phone.tablimo.com', 'Karim Haddad', '+2250505112233');
+select pg_temp.add_user('a0000000-0000-4000-8000-000000000004', 'p2250101112233@phone.tablimo.com', 'Marie-Laure Yao', '+2250101112233');
 
 insert into public.platform_admins (user_id) values ('a0000000-0000-4000-8000-000000000001');
 

@@ -17,14 +17,14 @@ pnpm dev                      # http://localhost:3000
 ```
 
 ### Demo accounts (local only) — password `tablimo-demo`
-Sign in at `/connexion` (phone or e-mail + password; no SMS or e-mail is ever sent).
+Owners sign in at `/connexion` with phone + password (no SMS is ever sent); the admin at `/admin/connexion`.
 
 | Who | Sign in with | Access |
 |---|---|---|
-| Platform admin | admin@tablimo.test | `/admin` + every restaurant (support mode) |
+| Platform admin | username `admin@tablimo.test` at `/admin/connexion` | `/admin` + every restaurant (support mode) |
 | Owner, maquis (paid) | phone **07 07 11 22 33** | Chez Tantie Awa |
-| Owner, Lebanese (dark theme) | karim@tablimo.test | Le Cèdre (table QR, 2 branches) |
-| Owner, café (expires in 4 days) | marie@tablimo.test | Café du Plateau |
+| Owner, Lebanese (dark theme) | phone **05 05 11 22 33** | Le Cèdre (table QR, 2 branches) |
+| Owner, café (expires in 4 days) | phone **01 01 11 22 33** | Café du Plateau |
 | New owner | « Créer un compte » | onboarding → menu offline until a payment is recorded in /admin |
 
 Public menus: `/chez-tantie-awa`, `/le-cedre?t=T1`, `/cafe-du-plateau` (add `?lang=ar` or `?lang=en`).

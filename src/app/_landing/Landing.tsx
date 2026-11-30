@@ -40,8 +40,39 @@ const COPY = {
     ctaText: "Laissez-nous votre nom et celui de votre restaurant. Nous fixons un appel ou un rendez-vous, puis nous créons votre menu.",
     request: { name: "Votre nom", restaurant: "Nom de votre restaurant", send: "Envoyer sur WhatsApp", hint: "WhatsApp s'ouvre avec votre message prêt : appuyez sur Envoyer.", error: "Indiquez votre nom et celui de votre restaurant." },
     footer: "Abidjan, Côte d'Ivoire",
-    otherLang: { href: "/ar", label: "العربية" },
     menuLang: "",
+  },
+  en: {
+    badge: "🇨🇮 Made for Abidjan",
+    title: <>The menu that makes people <span className="text-brand">hungry</span>, in one scan.</>,
+    lead: "Photos, prices in FCFA, menu of the day and WhatsApp orders. For maquis, restaurants, cafés and lounges. No app for your customers.",
+    create: "Request my menu", example: "See an example",
+    small: (price: string | null, single: boolean) => `We build your menu · ${price ? `${single ? "" : "From "}${price}/month · ` : ""}Pay with Wave or Orange Money`,
+    previewAlt: "Preview of a Tablimo menu on a phone", newOrder: "New order",
+    featuresTitle: "Everything you need. Nothing complicated.",
+    features: [
+      { title: "One scan, it's open", text: "No app, no account. Fast even on 3G." },
+      { title: "Prices changed in 5 s", text: "Dish sold out, new price: change it from your phone." },
+      { title: "WhatsApp orders", text: "Customers pick their dishes and send you their order." },
+      { title: "Menu of the day up front", text: "Today's special is shown big, at the top of the menu." },
+    ],
+    languages: { title: "Français, English, العربية", text: "Your customers choose their language. Arabic reads right to left." },
+    stepsTitle: "How it works",
+    steps: [
+      { title: "Message us", text: "Your name and your restaurant's name, sent on WhatsApp." },
+      { title: "We talk", text: "A call or a meeting to go over your menu and set up the subscription." },
+      { title: "Your menu is ready", text: "We build it. You put your QR codes on the tables." },
+    ],
+    demosTitle: "Try them",
+    demos: ["Maquis · Marcory", "Lebanese · Zone 4", "Café · Plateau"],
+    pricingTitle: "One price, everything included",
+    pricingLead: "No commitment: pay monthly with Wave or Orange Money.",
+    perMonth: "per month",
+    ctaTitle: "Let's talk about your menu.",
+    ctaText: "Leave us your name and your restaurant's name. We'll set up a call or a meeting, then build your menu.",
+    request: { name: "Your name", restaurant: "Restaurant name", send: "Send on WhatsApp", hint: "WhatsApp opens with your message ready: just press Send.", error: "Please enter your name and your restaurant's name." },
+    footer: "Abidjan, Côte d'Ivoire",
+    menuLang: "?lang=en",
   },
   ar: {
     badge: "🇨🇮 صُنع لأبيدجان",
@@ -73,10 +104,12 @@ const COPY = {
     ctaText: "اترك لنا اسمك واسم مطعمك. نحدد معك مكالمة أو موعداً، ثم ننشئ قائمتك.",
     request: { name: "اسمك", restaurant: "اسم مطعمك", send: "إرسال عبر واتساب", hint: "يفتح واتساب ورسالتك جاهزة: اضغط على إرسال.", error: "أدخل اسمك واسم مطعمك." },
     footer: "أبيدجان، ساحل العاج",
-    otherLang: { href: "/", label: "Français" },
     menuLang: "?lang=ar",
   },
 } satisfies Record<UiLocale, unknown>;
+
+/** Home page in each language. */
+const LANGS = [{ id: "fr", href: "/", label: "Français" }, { id: "en", href: "/en", label: "English" }, { id: "ar", href: "/ar", label: "العربية" }] as const;
 
 const ICONS = [
   { icon: IconQr, tint: "bg-[#e9f0ff] text-[#2453b8]" },
@@ -114,7 +147,9 @@ export async function Landing({ locale, features = planFeatures }: { locale: UiL
         <header className={`${WIDE} flex items-center justify-between gap-3 py-4`}>
           <Logo size={34} tone="light" />
           <div className="flex items-center gap-2">
-            <Link href={c.otherLang.href} lang={locale === "ar" ? "fr" : "ar"} className="flex h-11 items-center rounded-full px-3 text-sm font-semibold">{c.otherLang.label}</Link>
+            {LANGS.filter((l) => l.id !== locale).map((l) => (
+              <Link key={l.id} href={l.href} lang={l.id} className="flex h-11 items-center rounded-full px-3 text-sm font-semibold">{l.label}</Link>
+            ))}
           </div>
         </header>
 

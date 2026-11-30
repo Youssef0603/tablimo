@@ -29,13 +29,14 @@ async function openLogin(page: Page, next: string) {
   await page.locator("form[data-ready]").waitFor();
 }
 
-export async function loginWithEmail(page: Page, email: string, next = "/dashboard", password = DEMO_PASSWORD) {
-  await openLogin(page, next);
-  await page.getByRole("tab", { name: "E-mail" }).click();
-  await page.getByLabel("Adresse e-mail").fill(email);
+/** The platform admin signs in on the private admin page (username + password). */
+export async function loginAdmin(page: Page, next = "/admin", username = "admin@tablimo.test", password = DEMO_PASSWORD) {
+  await page.goto("/admin/connexion");
+  await page.getByLabel("Nom d'utilisateur").fill(username);
   await page.getByLabel("Mot de passe", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Se connecter" }).click();
-  await page.waitForURL((u) => !u.pathname.startsWith("/connexion"));
+  await page.waitForURL((u) => u.pathname.startsWith("/admin") && !u.pathname.startsWith("/admin/connexion"));
+  if (next !== "/admin") await page.goto(next);
 }
 
 export async function loginWithPhone(page: Page, phone: string, next = "/dashboard", password = DEMO_PASSWORD) {
@@ -49,9 +50,8 @@ export async function loginWithPhone(page: Page, phone: string, next = "/dashboa
 /** What the team does in /admin: an owner account with an empty, unpaid restaurant. */
 export async function createOwnerRestaurant(name: string) {
   const svc = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, { auth: { persistSession: false } });
-  const stamp = Date.now().toString(36);
-  const email = `owner-${stamp}@test.tablimo.dev`;
-  const user = await svc.auth.admin.createUser({ email, password: DEMO_PASSWORD, email_confirm: true });
+  const phone = `05${String(Date.now()).slice(-8)}`;
+  const user = await svc.auth.admin.createUser({ email: `p225${phone}@phone.tablimo.com`, password: DEMO_PASSWORD, email_confirm: true, user_metadata: { phone: `+225${phone}` } });
   if (user.error) throw user.error;
   const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
   const r = await svc.from("restaurants").insert({ name, slug, whatsapp: "+2250711223344", phone: "+2250711223344" }).select("id").single();
@@ -60,7 +60,7 @@ export async function createOwnerRestaurant(name: string) {
   await svc.from("memberships").insert({ restaurant_id: id, user_id: user.data.user.id, role: "owner" }).throwOnError();
   await svc.from("branches").insert({ restaurant_id: id, name: "Établissement principal", slug: "principal", is_main: true }).throwOnError();
   await svc.from("categories").insert([{ restaurant_id: id, name_fr: "Plats", position: 1 }, { restaurant_id: id, name_fr: "Boissons", position: 2 }]).throwOnError();
-  return { id, email };
+  return { id, phone };
 }
 
 /** Generate a valid PNG (solid colour) for upload tests. */

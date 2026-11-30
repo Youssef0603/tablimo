@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { loginWithEmail, loginWithPhone } from "./helpers";
+import { loginWithPhone } from "./helpers";
 
 test("dashboard requires sign-in", async ({ page }) => {
   await page.goto("/dashboard");
@@ -32,6 +32,6 @@ test("owner signs in with phone + password and lands on their dashboard", async 
 });
 
 test("sign in with e-mail + password", async ({ page }) => {
-  await loginWithEmail(page, "marie@tablimo.test", "/dashboard");
+  await loginWithPhone(page, "01 01 11 22 33", "/dashboard");
   await expect(page).toHaveURL(/\/dashboard\/cafe-du-plateau$/);
 });

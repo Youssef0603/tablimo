@@ -33,7 +33,7 @@ export function NewRestaurantForm() {
 
   const phoneOk = !f.phone.trim() || Boolean(normalizeCIPhone(f.phone));
   const waOk = !f.whatsapp.trim() || Boolean(normalizeCIPhone(f.whatsapp));
-  const canSubmit = f.name.trim().length >= 2 && (f.phone.trim() || f.email.trim()) && phoneOk && waOk && slugState?.available !== false;
+  const canSubmit = f.name.trim().length >= 2 && Boolean(normalizeCIPhone(f.phone)) && phoneOk && waOk && slugState?.available !== false;
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -55,7 +55,7 @@ export function NewRestaurantForm() {
           {created.password ? (
             <div className="flex max-w-md flex-col gap-3">
               <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-1.5 rounded-lg border border-line bg-surface-muted/50 p-4 text-sm">
-                <dt className="text-ink-muted">Identifiant</dt><dd className="font-medium" dir="ltr">{f.phone || f.email}</dd>
+                <dt className="text-ink-muted">Téléphone</dt><dd className="font-medium" dir="ltr">{f.phone}</dd>
                 <dt className="text-ink-muted">Mot de passe</dt><dd className="font-mono font-semibold">{created.password}</dd>
               </dl>
               <AccessShare restaurant={f.name} owner={{ email: f.email || null, phone: normalizeCIPhone(f.phone) }} password={created.password}
@@ -86,11 +86,10 @@ export function NewRestaurantForm() {
             <Input label="WhatsApp du restaurant" type="tel" {...bind("whatsapp")} placeholder={f.phone || "07 07 12 34 56"} error={waOk ? undefined : "Numéro invalide : 10 chiffres."} />
           </div>
         </FormSection>
-        <FormSection title="Propriétaire" hint="Il se connectera avec ce numéro (ou cet e-mail) pour modifier son menu. Un mot de passe temporaire est créé.">
+        <FormSection title="Propriétaire" hint="Il se connectera avec ce numéro pour modifier son menu. Un mot de passe temporaire est créé.">
           <div className="grid gap-4 sm:grid-cols-2">
             <Input label="Nom" {...bind("ownerName")} placeholder="Awa Koné" maxLength={80} />
             <Input label="Téléphone" type="tel" {...bind("phone")} placeholder="07 07 12 34 56" error={phoneOk ? undefined : "Numéro invalide : 10 chiffres."} />
-            <Input label="E-mail (facultatif)" type="email" {...bind("email")} placeholder="nom@exemple.ci" hint="Seulement s'il n'a pas de téléphone." />
           </div>
         </FormSection>
       </FormCard>

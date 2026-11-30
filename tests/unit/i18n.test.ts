@@ -22,6 +22,8 @@ describe("server messages are translated to Arabic", () => {
 
   it("found the messages", () => expect(list.length).toBeGreaterThan(25));
   it.each(list)("%s", (msg) => {
+    const en = translateError(msg, "en");
+    expect(en, msg).not.toBe(msg); // translated, not left in French
     const ar = translateError(msg, "ar");
     expect(/[؀-ۿ]/.test(ar)).toBe(true);
     if (msg !== "Une erreur est survenue. Réessayez.") expect(ar).not.toBe(GENERIC_AR);
@@ -47,6 +49,7 @@ describe("dictionaries", () => {
   }
   it("Arabic has exactly the same keys as French", () => {
     expect(keys(dicts.ar).sort()).toEqual(keys(dicts.fr).sort());
+    expect(keys(dicts.en).sort()).toEqual(keys(dicts.fr).sort());
   });
   // Placeholders of English input fields (keys ending in "En…") may stay Latin.
   it("Arabic strings are actually Arabic", () => {
@@ -57,7 +60,7 @@ describe("dictionaries", () => {
       else if (o && typeof o === "object") for (const [k, v] of Object.entries(o)) walk(v, `${p}.${k}`);
     };
     walk(dicts.ar, "ar");
-    const notArabic = leaves.filter(([p, v]) => typeof v === "string" && !/[؀-ۿ]/.test(v) && !/^ar\.lang\.(fr|ar)$/.test(p) && !/En(Placeholder)?$|PlaceholderEn$/.test(p) && !/^[\d\s.,:·/+✓FCFA%-]*$/.test(v));
+    const notArabic = leaves.filter(([p, v]) => typeof v === "string" && !/[؀-ۿ]/.test(v) && !/^ar\.lang\.(fr|en|ar)$/.test(p) && !/En(Placeholder)?$|PlaceholderEn$/.test(p) && !/^[\d\s.,:·/+✓FCFA%-]*$/.test(v));
     expect(notArabic.map(([p]) => p)).toEqual([]);
   });
 });

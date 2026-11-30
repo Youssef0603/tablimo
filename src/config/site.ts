@@ -12,7 +12,7 @@ export const site = {
 export type Locale = (typeof site.locales)[number];
 
 /** Languages of the owner dashboard / sign-in / landing (menus also support English). */
-export const UI_LOCALES = ["fr", "ar"] as const;
+export const UI_LOCALES = ["fr", "en", "ar"] as const;
 export type UiLocale = (typeof UI_LOCALES)[number];
 export const UI_LOCALE_COOKIE = "tablimo_lang";
 

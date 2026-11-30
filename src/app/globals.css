@@ -191,5 +191,24 @@ h1, h2, h3 { letter-spacing: -0.02em; }
 .admin-ui label:has([role="switch"]) { min-height: 2.5rem; }
 .admin-ui label:has([role="switch"]) .text-base { font-size: 0.875rem; }
 
+@media (min-width: 1024px) {
+/* Owner dashboard on a computer: the same compact controls as the admin (phones keep large touch sizes). */
+.owner-ui :is(input:not([type="checkbox"], [type="radio"], [type="color"], [type="file"]), select, textarea) {
+  min-height: 2.5rem;
+  border-radius: 0.5rem;
+  border-color: var(--line-strong);
+  background-color: var(--surface);
+  font-size: 0.875rem;
+}
+.owner-ui textarea { padding-block: 0.5rem; }
+.owner-ui :is(button, a)[data-size] { border-radius: 0.5rem; font-size: 0.875rem; }
+.owner-ui :is(button, a)[data-size="sm"] { min-height: 2.25rem; }
+.owner-ui :is(button, a)[data-size="md"], .owner-ui :is(button, a)[data-size="lg"] { min-height: 2.5rem; padding-inline: 1rem; }
+/* Forms: a normal-width save button, aligned to the start, instead of a full-width bar. */
+.owner-ui form [data-block] { width: auto; align-self: flex-start; }
+.owner-ui label:has([role="switch"]) { min-height: 2.5rem; }
+.owner-ui label:has([role="switch"]) .text-base { font-size: 0.875rem; }
+}
+
 /* Table headers align like their column (start by default; text-end etc. still apply). */
 :where(.admin-ui th) { text-align: start; }

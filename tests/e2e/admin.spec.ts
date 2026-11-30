@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { loginWithEmail, loginWithPhone } from "./helpers";
+import { loginAdmin, loginWithPhone } from "./helpers";
 
 test.describe.configure({ mode: "serial" });
 
@@ -12,14 +12,14 @@ test("non-admins are sent to the private admin sign-in", async ({ page }) => {
 test("admin: create a restaurant, record payment, owner view (audited), suspend", async ({ page, browser }) => {
   test.setTimeout(90_000);
   const stamp = Date.now().toString(36);
-  await loginWithEmail(page, "admin@tablimo.test", "/admin");
+  await loginAdmin(page, "/admin");
   await expect(page.getByRole("heading", { name: "Restaurants" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Chez Tantie Awa" })).toBeVisible();
   await page.screenshot({ path: "test-results/screens/admin-list.png", fullPage: true });
 
   await page.getByRole("link", { name: "Nouveau restaurant" }).first().click();
   await page.getByLabel("Nom du restaurant").fill(`Garbadrome ${stamp}`);
-  await page.getByLabel("E-mail (facultatif)").fill(`owner-${stamp}@test.tablimo.dev`);
+  await page.getByLabel("Téléphone").fill(`05${String(Date.now()).slice(-8)}`);
   await expect(page.getByText("✓ disponible")).toBeVisible();
   await page.getByRole("button", { name: "Créer le restaurant" }).click();
   await expect(page.getByText("Restaurant créé")).toBeVisible();
@@ -56,7 +56,7 @@ test("admin: create a restaurant, record payment, owner view (audited), suspend"
 });
 
 test("admin: one plan, editable data", async ({ page }) => {
-  await loginWithEmail(page, "admin@tablimo.test", "/admin/formules");
+  await loginAdmin(page, "/admin/formules");
   await expect(page.getByRole("heading", { name: "Formules" })).toBeVisible();
   await page.getByRole("link", { name: /Tablimo/ }).click();
   await expect(page.getByLabel("Nom de la formule")).toHaveValue("Tablimo");

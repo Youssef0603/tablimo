@@ -3,20 +3,17 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { IconWhatsApp } from "@/components/icons";
-import { Button, Input, Tabs } from "@/components/ui";
+import { Button, Input } from "@/components/ui";
 import { SUPPORT_WHATSAPP } from "@/config/site";
 import { resolveLogin } from "@/lib/auth-identity";
 import { supabaseBrowser } from "@/lib/supabase/browser";
 import { useT } from "@/i18n/client";
 import { whatsappUrl } from "@/lib/whatsapp";
 
-type Method = "phone" | "email";
-
 export function LoginForm({ next, requestHref }: { next: string; requestHref: string }) {
   const router = useRouter();
   const t = useT();
   const a = t.auth;
-  const [method, setMethod] = useState<Method>("phone");
   const [login, setLogin] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -31,17 +28,15 @@ export function LoginForm({ next, requestHref }: { next: string; requestHref: st
     e.preventDefault();
     setError(null);
     const id = resolveLogin(login);
-    if (!id || (method === "phone" && id.phone === null)) {
-      setError(method === "phone" ? a.errPhone : a.errEmail);
-      return;
-    }
+    // Owners sign in with their phone number only.
+    if (!id || id.phone === null) { setError(a.errPhone); return; }
     if (!password) { setError(a.errPassword); return; }
     setLoading(true);
     const res = await supabaseBrowser().auth.signInWithPassword({ email: id.email, password });
     setLoading(false);
     if (res.error) {
       const m = res.error.message.toLowerCase();
-      if (m.includes("invalid login")) setError(method === "phone" ? a.errPhoneWrong : a.errEmailWrong);
+      if (m.includes("invalid login")) setError(a.errPhoneWrong);
       else if (res.error.status === 429) setError(a.errTooMany);
       else setError(a.errNetwork);
       return;
@@ -58,15 +53,8 @@ export function LoginForm({ next, requestHref }: { next: string; requestHref: st
       </div>
 
       <form onSubmit={submit} className="flex flex-col gap-4" noValidate data-ready={ready || undefined}>
-        <Tabs label={a.method} value={method} onChange={(m) => { setMethod(m as Method); setLogin(""); setError(null); }}
-          items={[{ id: "phone", label: a.phoneTab }, { id: "email", label: a.emailTab }]} />
-        {method === "phone" ? (
-          <Input key="phone" label={a.phone} type="tel" dir="ltr" inputMode="tel" autoComplete="tel" placeholder="07 07 12 34 56"
-            value={login} onChange={(e) => setLogin(e.target.value)} />
-        ) : (
-          <Input key="email" label={a.email} type="email" dir="ltr" inputMode="email" autoComplete="email" placeholder="vous@exemple.ci"
-            value={login} onChange={(e) => setLogin(e.target.value)} />
-        )}
+        <Input label={a.phone} type="tel" dir="ltr" inputMode="tel" autoComplete="tel" placeholder="07 07 12 34 56"
+          value={login} onChange={(e) => setLogin(e.target.value)} />
         <Input
           label={a.password}
           type={showPassword ? "text" : "password"}

@@ -8,7 +8,7 @@ import { NextResponse, type NextRequest } from "next/server";
 export async function middleware(request: NextRequest) {
   // ?lang=fr|ar on owner pages: remember the UI language (cookie), visible to this very request too.
   const lang = request.nextUrl.searchParams.get("lang");
-  const setLang = lang === "fr" || lang === "ar" ? lang : null;
+  const setLang = lang === "fr" || lang === "en" || lang === "ar" ? lang : null;
   if (setLang) request.cookies.set("tablimo_lang", setLang);
   let response = NextResponse.next({ request });
   const supabase = createServerClient(

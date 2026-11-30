@@ -94,7 +94,7 @@ export default async function DashboardHome({ params }: { params: Promise<{ rid:
         </div>
       </Card>
 
-      <section aria-label={h.quickActions} className="grid grid-cols-2 gap-3">
+      <section aria-label={h.quickActions} className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {quick.map(({ href, label, icon: Icon, tint, badge }) => (
           <Link key={href} href={href} className="relative flex min-h-24 flex-col justify-between gap-3 rounded-card bg-surface p-4 shadow-card active:scale-[0.98]">
             <span className={`grid size-10 place-items-center rounded-full ${tint}`}><Icon size={20} /></span>

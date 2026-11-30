@@ -33,23 +33,23 @@ function tempPassword(): string {
 }
 
 /**
- * Find a user by e-mail or Ivorian phone, or create one with a temporary password
- * (no SMS / e-mail needed: the admin hands the password over). Service role, admin only.
+ * Find an owner by Ivorian phone number, or create one with a temporary password
+ * (no SMS needed: the admin hands the password over). Owners sign in with their phone only.
+ * Service role, admin only.
  */
-async function findOrCreateUser({ email, phone, fullName }: Contact): Promise<{ id: string; password?: string } | { error: string }> {
+async function findOrCreateUser({ phone, fullName }: Contact): Promise<{ id: string; password?: string } | { error: string }> {
   const svc = createServiceClient();
   const e164 = phone ? normalizeCIPhone(phone) : null;
   if (phone && !e164) return { error: "Numéro invalide : 10 chiffres, ex. 07 07 12 34 56." };
-  if (!email && !e164) return { error: "Indiquez l'e-mail ou le téléphone du propriétaire." };
-  const q = svc.from("profiles").select("id");
-  const { data: found } = email ? await q.eq("email", email.toLowerCase()).maybeSingle() : await q.eq("phone", e164!).maybeSingle();
+  if (!e164) return { error: "Indiquez le téléphone du propriétaire." };
+  const { data: found } = await svc.from("profiles").select("id").eq("phone", e164).maybeSingle();
   if (found) return { id: found.id };
   const password = tempPassword();
   const { data, error } = await svc.auth.admin.createUser({
-    email: email ? email.toLowerCase() : phoneAuthEmail(e164!),
+    email: phoneAuthEmail(e164),
     password,
     email_confirm: true,
-    user_metadata: { ...(e164 ? { phone: e164 } : {}), ...(fullName ? { full_name: fullName } : {}) },
+    user_metadata: { phone: e164, ...(fullName ? { full_name: fullName } : {}) },
   });
   if (error || !data.user) return { error: "Impossible de créer le compte du propriétaire." };
   return { id: data.user.id, password };
