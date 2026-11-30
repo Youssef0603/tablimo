@@ -1,5 +1,4 @@
-import Link from "next/link";
-import { IconChevronLeft, IconExternal } from "@/components/icons";
+import { IconExternal } from "@/components/icons";
 import { site } from "@/config/site";
 import { UiLocaleRoot } from "@/i18n/client";
 import { imageUrl } from "@/lib/images";
@@ -17,8 +16,7 @@ export default async function AdminRestaurantLayout({ children, params }: { chil
     <UiLocaleRoot locale="fr">
       <div>
         <div className="border-b border-line">
-          <Link href="/admin" className="inline-flex items-center gap-1 text-sm font-medium text-ink-muted hover:text-ink"><IconChevronLeft size={16} /> Restaurants</Link>
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-4">
+          <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="flex min-w-0 items-center gap-3">
               {r.logo_path ? (
                 // eslint-disable-next-line @next/next/no-img-element

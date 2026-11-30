@@ -23,7 +23,7 @@ export default async function AdminPlan({ params }: { params: Promise<{ planId: 
   return (
     <div className="max-w-4xl">
       <Link href="/admin/formules" className="mb-3 inline-flex items-center gap-1 text-sm font-medium text-ink-muted hover:text-ink"><IconChevronLeft size={16} /> Formules</Link>
-      <AdminHeader title={isNew ? "Nouvelle formule" : plan!.name} subtitle={isNew ? "Pré-remplie avec les limites de la formule actuelle : ajustez ce qui change." : undefined} />
+      <AdminHeader eyebrow="Formule" title={isNew ? "Nouvelle formule" : plan!.name} subtitle={isNew ? "Pré-remplie avec les limites de la formule actuelle : ajustez ce qui change." : undefined} />
       <PlanEditor plan={initial} isNew={isNew} isDefault={!isNew && Boolean(plan?.is_default)} />
     </div>
   );

@@ -4,7 +4,7 @@ import { NewRestaurantForm } from "./form";
 export default function AdminNewRestaurant() {
   return (
     <>
-      <AdminHeader back="/admin" title="Nouveau restaurant" subtitle="Après l'appel ou le rendez-vous. Vous enverrez ensuite ses accès au propriétaire sur WhatsApp." />
+      <AdminHeader eyebrow="Gestion" title="Nouveau restaurant" subtitle="Après l'appel ou le rendez-vous. Vous enverrez ensuite ses accès au propriétaire sur WhatsApp." />
       <Panel className="max-w-xl"><NewRestaurantForm /></Panel>
     </>
   );

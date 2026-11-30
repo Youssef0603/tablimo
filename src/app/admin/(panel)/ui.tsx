@@ -1,18 +1,27 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { IconChevronLeft } from "@/components/icons";
 import { cn } from "@/lib/cn";
 
-/** Page title row of the admin panel. */
-export function AdminHeader({ title, subtitle, back, actions }: { title: ReactNode; subtitle?: ReactNode; back?: string; actions?: ReactNode }) {
+/** Page title: small coloured section label, title, help text; optional key figure on the right. */
+export function AdminHeader({ eyebrow, title, subtitle, kpi, actions }: {
+  eyebrow?: string; title: ReactNode; subtitle?: ReactNode; kpi?: { value: ReactNode; label: string }; actions?: ReactNode;
+}) {
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
       <div className="min-w-0">
-        {back && <Link href={back} className="mb-2 inline-flex items-center gap-1 text-sm font-semibold text-ink-muted hover:text-ink"><IconChevronLeft size={16} /> Retour</Link>}
-        <h1 className="text-2xl font-bold tracking-tight">{title}</h1>
-        {subtitle && <div className="mt-1 text-sm text-ink-muted">{subtitle}</div>}
+        {eyebrow && <p className="mb-1.5 text-xs font-semibold tracking-[0.08em] text-brand-ink uppercase">{eyebrow}</p>}
+        <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
+        {subtitle && <div className="mt-1 text-[15px] text-ink-muted">{subtitle}</div>}
       </div>
-      {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
+      <div className="flex items-center gap-4">
+        {actions}
+        {kpi && (
+          <div className="border-s-[3px] border-brand-ink ps-3">
+            <p className="text-2xl leading-none font-semibold tabular-nums">{kpi.value}</p>
+            <p className="mt-1 text-sm text-ink-muted">{kpi.label}</p>
+          </div>
+        )}
+      </div>
     </div>
   );
 }
@@ -28,7 +37,64 @@ export function Panel({ title, description, children, className }: { title?: Rea
   );
 }
 
-const TONES = { green: "bg-success-soft text-success", red: "bg-danger-soft text-danger", amber: "bg-warning-soft text-warning", grey: "bg-surface-muted text-ink-muted" };
-export function Badge({ tone, children }: { tone: keyof typeof TONES; children: ReactNode }) {
-  return <span className={cn("inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold", TONES[tone])}>{children}</span>;
+const TONES = {
+  green: "border-success/20 bg-success-soft text-success",
+  red: "border-danger/20 bg-danger-soft text-danger",
+  amber: "border-warning/20 bg-warning-soft text-warning",
+  grey: "border-line-strong bg-surface-muted text-ink-muted",
+};
+/** Status pill with a dot. */
+export function Badge({ tone, children, dot = true }: { tone: keyof typeof TONES; children: ReactNode; dot?: boolean }) {
+  return (
+    <span className={cn("inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2 py-0.5 text-xs font-medium", TONES[tone])}>
+      {dot && <span aria-hidden className="size-1.5 rounded-full bg-current" />}{children}
+    </span>
+  );
+}
+
+/** Filter chips with counts (links, so the filter is in the URL). */
+export function FilterChips({ items, label }: { items: { href: string; label: string; count?: number; active: boolean }[]; label: string }) {
+  return (
+    <nav aria-label={label} className="flex flex-wrap gap-2">
+      {items.map((x) => (
+        <Link key={x.href} href={x.href} aria-current={x.active ? "page" : undefined}
+          className={cn("inline-flex h-8 items-center gap-2 rounded-lg border px-3 text-sm font-medium transition-colors",
+            x.active ? "border-brand-ink bg-brand-ink text-white" : "border-line bg-surface text-ink hover:border-line-strong")}>
+          {x.label}
+          {x.count != null && <span className={cn("rounded-md px-1.5 text-xs tabular-nums", x.active ? "bg-white/20" : "bg-surface-muted text-ink-muted")}>{x.count}</span>}
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
+/** Table card pieces. */
+export const table = {
+  card: "overflow-hidden rounded-xl border border-line bg-surface",
+  toolbar: "flex flex-wrap items-center gap-2 p-4",
+  table: "w-full text-sm",
+  thead: "border-y border-line bg-surface-muted/70 text-start",
+  th: "px-5 py-3 text-[13px] font-medium whitespace-nowrap text-ink-muted",
+  tr: "border-b border-line last:border-0 hover:bg-surface-muted/50",
+  td: "px-5 py-3.5 align-middle",
+  footer: "flex flex-wrap items-center justify-between gap-3 border-t border-line px-5 py-3 text-sm text-ink-muted",
+};
+
+/** Bordered square icon button (toolbar). */
+export const iconButton = "grid size-10 shrink-0 place-items-center rounded-lg border border-line bg-surface text-ink hover:border-line-strong hover:bg-surface-muted";
+export const outlineButton = "inline-flex h-10 shrink-0 items-center gap-2 rounded-lg border border-line bg-surface px-3.5 text-sm font-medium hover:border-line-strong hover:bg-surface-muted";
+
+/** "1–20 sur 57" and previous / next. */
+export function Pagination({ page, pages, total, from, to, href }: { page: number; pages: number; total: number; from: number; to: number; href: (p: number) => string }) {
+  const btn = "inline-flex h-8 items-center rounded-lg border border-line bg-surface px-3 font-medium text-ink";
+  return (
+    <div className={table.footer}>
+      <span className="tabular-nums">{total === 0 ? "0 résultat" : `${from}–${to} sur ${total}`}</span>
+      <div className="flex items-center gap-2">
+        {page > 1 ? <Link href={href(page - 1)} className={cn(btn, "hover:bg-surface-muted")}>Précédent</Link> : <span className={cn(btn, "opacity-50")}>Précédent</span>}
+        <span className="px-1 tabular-nums">Page {page} sur {Math.max(pages, 1)}</span>
+        {page < pages ? <Link href={href(page + 1)} className={cn(btn, "hover:bg-surface-muted")}>Suivant</Link> : <span className={cn(btn, "opacity-50")}>Suivant</span>}
+      </div>
+    </div>
+  );
 }

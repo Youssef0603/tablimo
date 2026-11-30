@@ -1,5 +1,6 @@
 import { formatFCFA } from "@/lib/format";
-import { Badge, Panel } from "../../../ui";
+import { cn } from "@/lib/cn";
+import { Badge, Panel, table } from "../../../ui";
 import { PaymentForm } from "../actions";
 import { loadAdminRestaurant, shortDate } from "../data";
 
@@ -19,17 +20,17 @@ export default async function AdminBillingPage({ params }: { params: Promise<{ i
         </div>
         <Panel title="Historique des paiements">
           {subs.length === 0 ? <p className="text-sm text-ink-muted">Aucun paiement pour l&apos;instant.</p> : (
-            <div className="-mx-5 -mb-5 overflow-x-auto border-t border-line">
+            <div className="-mx-5 -mb-5 overflow-x-auto">
               <table className="w-full text-sm">
-                <thead className="bg-surface-muted/60"><tr className="text-xs font-medium text-ink-muted"><th className="px-5 py-2.5 text-start">Date</th><th className="px-5 py-2.5 text-start">Moyen</th><th className="px-5 py-2.5 text-start">Référence</th><th className="px-5 py-2.5 text-start">Jusqu&apos;au</th><th className="px-5 py-2.5 text-end">Montant</th></tr></thead>
-                <tbody className="divide-y divide-line">
+                <thead className={table.thead}><tr><th className={table.th}>Date</th><th className={table.th}>Moyen</th><th className={table.th}>Référence</th><th className={table.th}>Jusqu&apos;au</th><th className={cn(table.th, "text-end")}>Montant</th></tr></thead>
+                <tbody>
                   {subs.map((s) => (
-                    <tr key={s.id}>
-                      <td className="px-5 py-3 whitespace-nowrap">{shortDate(s.created_at)}</td>
-                      <td className="px-5 py-3">{s.payment_method ? METHOD[s.payment_method] : "—"}</td>
-                      <td className="px-5 py-3 text-ink-muted">{s.payment_reference ?? "—"}</td>
-                      <td className="px-5 py-3 whitespace-nowrap">{s.paid_until ? shortDate(s.paid_until) : "—"}</td>
-                      <td className="px-5 py-3 text-end font-medium whitespace-nowrap tabular-nums">{s.amount_fcfa != null ? formatFCFA(s.amount_fcfa) : "—"}</td>
+                    <tr key={s.id} className={table.tr}>
+                      <td className="px-5 py-3.5 whitespace-nowrap">{shortDate(s.created_at)}</td>
+                      <td className="px-5 py-3.5">{s.payment_method ? METHOD[s.payment_method] : "—"}</td>
+                      <td className="px-5 py-3.5 text-ink-muted">{s.payment_reference ?? "—"}</td>
+                      <td className="px-5 py-3.5 whitespace-nowrap">{s.paid_until ? shortDate(s.paid_until) : "—"}</td>
+                      <td className="px-5 py-3.5 text-end font-medium whitespace-nowrap tabular-nums">{s.amount_fcfa != null ? formatFCFA(s.amount_fcfa) : "—"}</td>
                     </tr>
                   ))}
                 </tbody>

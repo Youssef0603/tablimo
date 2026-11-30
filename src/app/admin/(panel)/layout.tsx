@@ -1,31 +1,53 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { IconLogout } from "@/components/icons";
 import { ToastProvider } from "@/components/ui";
 import { site } from "@/config/site";
 import { requireAdminPage } from "@/server/services/admin";
 import { AdminNav } from "./nav";
+import { AdminNavMobile, Breadcrumb } from "./nav-extra";
 
 export const metadata: Metadata = { title: "Administration", robots: { index: false } };
 
-/** Sidebar on desktop, top bar on phones. */
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
-  await requireAdminPage();
+  const { supabase, user } = await requireAdminPage();
+  const { data: profile } = await supabase.from("profiles").select("full_name").eq("id", user.id).maybeSingle();
+  const name = profile?.full_name || (user.email ?? "").split("@")[0] || "Admin";
+  const initials = name.split(/[\s._-]+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join("");
+  const signOut = (
+    <form action="/auth/signout?next=/admin/connexion" method="post">
+      <button aria-label="Déconnexion" title="Déconnexion" className="grid size-9 place-items-center rounded-lg text-ink-muted hover:bg-surface-muted hover:text-ink"><IconLogout size={18} /></button>
+    </form>
+  );
   return (
     <ToastProvider>
-      <div className="min-h-dvh bg-surface-muted lg:grid lg:grid-cols-[240px_minmax(0,1fr)]">
-        <aside className="sticky top-0 z-20 flex flex-col gap-3 bg-[#0e0e10] px-3 py-3 text-white lg:h-dvh lg:gap-6 lg:px-4 lg:py-6">
-          <div className="flex items-center justify-between gap-2 px-2">
-            <Link href="/admin" className="text-lg font-black tracking-tight">{site.name}<span className="text-brand">.</span> <span className="text-sm font-semibold text-white/50">Admin</span></Link>
-            <form action="/auth/signout?next=/admin/connexion" method="post" className="lg:hidden">
-              <button className="min-h-10 rounded-lg px-3 text-sm font-semibold text-white/70 hover:bg-white/10">Déconnexion</button>
-            </form>
-          </div>
-          <AdminNav />
-          <form action="/auth/signout?next=/admin/connexion" method="post" className="mt-auto hidden lg:block">
-            <button className="min-h-10 w-full rounded-lg px-3 text-start text-sm font-semibold text-white/65 hover:bg-white/8 hover:text-white">Déconnexion</button>
-          </form>
+      <div className="min-h-dvh bg-[#f5f6f8] lg:grid lg:grid-cols-[256px_minmax(0,1fr)]">
+        <aside className="sticky top-0 hidden h-dvh flex-col bg-[#141518] text-white lg:flex">
+          <Link href="/admin" className="flex h-16 items-center gap-2.5 border-b border-white/10 px-5">
+            <span aria-hidden className="grid size-8 place-items-center rounded-lg bg-brand text-sm font-black text-white">T</span>
+            <span className="text-lg font-bold tracking-tight">{site.name}<span className="ms-1.5 text-xs font-medium text-white/45">Admin</span></span>
+          </Link>
+          <div className="flex-1 overflow-y-auto px-4 py-6"><AdminNav /></div>
+          <p className="flex items-center gap-2 border-t border-white/10 px-5 py-4 text-xs text-white/50"><span aria-hidden className="size-2 rounded-full bg-[#22c55e]" /> {site.domain}</p>
         </aside>
-        <main className="admin-ui mx-auto w-full max-w-6xl px-4 py-6 md:px-8 lg:py-10">{children}</main>
+
+        <div className="min-w-0">
+          <div className="bg-[#141518] px-4 py-2.5 text-white lg:hidden">
+            <div className="mb-2 flex items-center justify-between"><span className="font-bold">{site.name} <span className="text-xs font-medium text-white/45">Admin</span></span></div>
+            <AdminNavMobile />
+          </div>
+          <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-4 border-b border-line bg-surface px-4 md:px-8">
+            <Breadcrumb />
+            <div className="flex items-center gap-3">
+              <div className="flex items-center gap-2.5 border-s border-line ps-4">
+                <span aria-hidden className="grid size-9 place-items-center rounded-full bg-brand-ink text-xs font-semibold text-white">{initials}</span>
+                <div className="hidden leading-tight sm:block"><p className="text-sm font-semibold">{name}</p><p className="text-xs text-ink-muted">Administrateur</p></div>
+              </div>
+              {signOut}
+            </div>
+          </header>
+          <main className="admin-ui mx-auto w-full max-w-[1400px] px-4 py-7 md:px-8">{children}</main>
+        </div>
       </div>
     </ToastProvider>
   );
