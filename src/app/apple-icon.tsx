@@ -1,3 +1,4 @@
+// Tablimo mark, v2 (orange on white).
 import { ImageResponse } from "next/og";
 import { IconImage } from "@/components/brand/icon-image";
 
