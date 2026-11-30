@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ButtonLink, Card, EmptyState } from "@/components/ui";
-import { site, SUPPORT_WHATSAPP } from "@/config/site";
+import { SUPPORT_WHATSAPP } from "@/config/site";
 import { LanguageSwitch } from "@/i18n/client";
 import { getT } from "@/i18n/server";
 import { isPhoneAuthEmail } from "@/lib/auth-identity";
 import { whatsappUrl } from "@/lib/whatsapp";
 import { requireSession } from "@/server/services/session";
+import { Logo } from "@/components/brand/Logo";
 
 export default async function DashboardHome({ searchParams }: { searchParams: Promise<{ liste?: string; action?: string }> }) {
   const { user, memberships, isPlatformAdmin } = await requireSession();
@@ -19,7 +20,7 @@ export default async function DashboardHome({ searchParams }: { searchParams: Pr
     <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-6 px-4 py-6">
       <header className="flex items-center justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-xl font-black tracking-tight">{site.name}<span className="text-brand">.</span></p>
+          <Logo size={30} />
           {who && <p dir="ltr" className="truncate text-start text-sm text-ink-muted">{who}</p>}
         </div>
         <form action="/auth/signout" method="post">

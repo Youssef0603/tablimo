@@ -7,6 +7,7 @@ import { formatFCFA } from "@/lib/format";
 import { planFeatures, type PlanInfo } from "@/lib/plans";
 import { createAnonClient } from "@/server/db/clients";
 import { RequestForm } from "./RequestForm";
+import { Logo } from "@/components/brand/Logo";
 
 const COPY = {
   fr: {
@@ -111,7 +112,7 @@ export async function Landing({ locale, features = planFeatures }: { locale: UiL
         <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgb(14_14_16/0.78)_0%,rgb(14_14_16/0.62)_45%,rgb(14_14_16/0.94)_100%)]" />
 
         <header className={`${WIDE} flex items-center justify-between gap-3 py-4`}>
-          <span className="text-xl font-black tracking-tight">{site.name}<span className="text-brand">.</span></span>
+          <Logo size={34} tone="light" />
           <div className="flex items-center gap-2">
             <Link href={c.otherLang.href} lang={locale === "ar" ? "fr" : "ar"} className="flex h-11 items-center rounded-full px-3 text-sm font-semibold">{c.otherLang.label}</Link>
           </div>

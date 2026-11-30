@@ -7,6 +7,7 @@ import { weeklySchedule } from "@/lib/hours";
 import type { MenuStrings } from "@/lib/i18n";
 import type { PublicMenu } from "@/lib/menu-types";
 import { cn } from "@/lib/cn";
+import { LogoMark } from "@/components/brand/Logo";
 
 function Schedule({ menu, t, todayWeekday }: { menu: PublicMenu; t: MenuStrings; todayWeekday: number | null }) {
   return (
@@ -60,7 +61,7 @@ export function MenuFooter({ menu, t }: { menu: PublicMenu; t: MenuStrings }) {
       )}
       {r.show_branding && (
         <a href={`${site.url}/?ref=${encodeURIComponent(r.slug)}`} className="mx-auto flex items-center gap-2 rounded-full bg-surface px-4 py-2 text-sm text-ink-muted shadow-card">
-          {t.poweredBy} <span className="font-extrabold text-ink">{site.name}</span> · <span className="font-semibold text-accent-text">{t.createYours}</span>
+          {t.poweredBy} <LogoMark size={16} className="inline-block align-[-3px]" /> <span className="font-extrabold text-ink">{site.name}</span> · <span className="font-semibold text-accent-text">{t.createYours}</span>
         </a>
       )}
     </footer>
