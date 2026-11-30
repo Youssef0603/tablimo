@@ -1,10 +1,10 @@
 /* Tablimo service worker.
  * - Static assets: cache-first (they are content-hashed).
  * - Menu images: stale-while-revalidate (bounded).
- * - Public menu pages: network-first, cached copy when offline.
+ * - Public menu pages: network-first and always revalidated, cached copy when offline.
  * - Dashboard / admin / auth / API: never cached (private), offline page on failure.
  */
-const VERSION = "v1";
+const VERSION = "v2";
 const STATIC = `static-${VERSION}`;
 const PAGES = `pages-${VERSION}`;
 const IMAGES = `images-${VERSION}`;
@@ -53,8 +53,11 @@ self.addEventListener("fetch", (event) => {
       event.respondWith(fetch(req).catch(() => caches.match(OFFLINE_URL)));
       return;
     }
+    // Always revalidate with the server (cheap 304 via ETag). Without this, Chrome honours the
+    // CDN's stale-while-revalidate and would show a returning diner yesterday's menu/prices once.
+    const fresh = fetch(url.href, { cache: "no-cache", credentials: "same-origin", redirect: "manual", headers: { accept: req.headers.get("accept") || "text/html" } });
     event.respondWith(
-      fetch(req)
+      fresh
         .then((res) => {
           if (res.ok) { const copy = res.clone(); caches.open(PAGES).then((c) => { c.put(url.pathname, copy); trim(PAGES, 30); }); }
           return res;

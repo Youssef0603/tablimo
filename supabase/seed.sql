@@ -92,18 +92,18 @@ begin
   perform pg_temp.dish(r, c, 7, 'Alloco poulet', 'Alloco & chicken', 'Bananes plantain frites et cuisse de poulet braisée.', 'Fried plantain with a grilled chicken leg.', 3500, '{popular}');
 
   c := pg_temp.cat(r, 3, 'Accompagnements', 'Sides');
-  perform pg_temp.dish(r, c, 1, 'Attiéké', 'Attiéké', null, null, 500, '{vegetarian}');
-  perform pg_temp.dish(r, c, 2, 'Alloco', 'Fried plantain', null, null, 1000, '{vegetarian}');
-  perform pg_temp.dish(r, c, 3, 'Frites d''igname', 'Yam fries', null, null, 1000, '{vegetarian}');
-  perform pg_temp.dish(r, c, 4, 'Riz blanc', 'White rice', null, null, 500, '{vegetarian}');
+  perform pg_temp.dish(r, c, 1, 'Attiéké', 'Attiéké', 'Semoule de manioc fermentée, légère et parfumée.', 'Light, fragrant fermented cassava semolina.', 500, '{vegetarian}');
+  perform pg_temp.dish(r, c, 2, 'Alloco', 'Fried plantain', 'Bananes plantains mûres frites, dorées et fondantes.', 'Ripe plantains fried until golden and soft.', 1000, '{vegetarian}');
+  perform pg_temp.dish(r, c, 3, 'Frites d''igname', 'Yam fries', 'Igname coupée en bâtonnets et frite, croustillante.', 'Crispy fried yam sticks.', 1000, '{vegetarian}');
+  perform pg_temp.dish(r, c, 4, 'Riz blanc', 'White rice', 'Riz parfumé cuit nature, parfait avec une sauce.', 'Plain fragrant rice, perfect with any sauce.', 500, '{vegetarian}');
 
   c := pg_temp.cat(r, 4, 'Boissons', 'Drinks');
   perform pg_temp.dish(r, c, 1, 'Bissap maison', 'Homemade bissap', 'Jus d''hibiscus frais, menthe et gingembre.', 'Fresh hibiscus juice with mint and ginger.', 500, '{house,vegetarian}');
   perform pg_temp.dish(r, c, 2, 'Gnamakoudji', 'Ginger juice', 'Jus de gingembre pressé, citron et ananas.', 'Fresh ginger juice with lemon and pineapple.', 500, '{house,vegetarian}');
   perform pg_temp.dish(r, c, 3, 'Flag', 'Flag beer', 'Bière locale bien fraîche.', 'Ice-cold local beer.', null, '{}', '[["33 cl", "33 cl", 700], ["65 cl", "65 cl", 1000]]');
-  perform pg_temp.dish(r, c, 4, 'Bock', 'Bock beer', null, null, 1000, '{}');
-  perform pg_temp.dish(r, c, 5, 'Coca-Cola', 'Coca-Cola', null, null, 600, '{}');
-  perform pg_temp.dish(r, c, 6, 'Eau minérale', 'Mineral water', null, null, null, '{}', '[["Petite", "Small", 300], ["Grande", "Large", 600]]');
+  perform pg_temp.dish(r, c, 4, 'Bock', 'Bock beer', 'Bière blonde ivoirienne bien fraîche, 65 cl.', 'Ice-cold Ivorian lager, 65 cl.', 1000, '{}');
+  perform pg_temp.dish(r, c, 5, 'Coca-Cola', 'Coca-Cola', 'Bouteille 33 cl servie bien fraîche.', '33 cl bottle, served ice-cold.', 600, '{}');
+  perform pg_temp.dish(r, c, 6, 'Eau minérale', 'Mineral water', 'Eau minérale plate, servie fraîche.', 'Still mineral water, served chilled.', null, '{}', '[["Petite", "Small", 300], ["Grande", "Large", 600]]');
 
   insert into public.daily_specials (restaurant_id, valid_on, dish_id, title_fr, title_en, description_fr, description_en, price_fcfa)
   select r, d, kedjenou, 'Formule Kedjenou', 'Kedjenou set menu', 'Kedjenou de poulet + attiéké + bissap', 'Chicken kedjenou + attiéké + bissap', 5000
@@ -155,7 +155,7 @@ begin
   perform pg_temp.dish(r, c, 2, 'Mouhallabié', 'Mouhalabieh', 'Flan au lait parfumé à la fleur d''oranger.', 'Orange-blossom milk pudding.', 2000, '{vegetarian}');
 
   c := pg_temp.cat(r, 6, 'Boissons', 'Drinks');
-  perform pg_temp.dish(r, c, 1, 'Citronnade à la menthe', 'Mint lemonade', null, null, 2000, '{vegan}');
+  perform pg_temp.dish(r, c, 1, 'Citronnade à la menthe', 'Mint lemonade', 'Citron pressé, menthe fraîche et une touche de fleur d''oranger.', 'Fresh lemon, mint and a hint of orange blossom.', 2000, '{vegan}');
   perform pg_temp.dish(r, c, 2, 'Ayran', 'Ayran', 'Boisson au yaourt salée.', 'Salted yoghurt drink.', 1500, '{vegetarian}');
   perform pg_temp.dish(r, c, 3, 'Cocktail de fruits frais', 'Fresh fruit cocktail', 'Mangue, ananas, fraise, selon la saison.', 'Mango, pineapple, strawberry — seasonal.', 2500, '{vegan}');
 
@@ -187,25 +187,25 @@ begin
 
   c := pg_temp.cat(r, 1, 'Cafés & thés', 'Coffee & tea');
   perform pg_temp.dish(r, c, 1, 'Expresso', 'Espresso', 'Café 100 % arabica, torréfié à Abidjan.', '100% arabica, roasted in Abidjan.', 1500, '{}');
-  perform pg_temp.dish(r, c, 2, 'Cappuccino', 'Cappuccino', null, null, null, '{popular}', '[["Normal", "Regular", 2500], ["Grand", "Large", 3000]]');
+  perform pg_temp.dish(r, c, 2, 'Cappuccino', 'Cappuccino', 'Espresso, lait mousseux et une pointe de cacao.', 'Espresso, foamed milk and a dusting of cocoa.', null, '{popular}', '[["Normal", "Regular", 2500], ["Grand", "Large", 3000]]');
   perform pg_temp.dish(r, c, 3, 'Café Touba', 'Touba coffee', 'Café épicé au poivre de Guinée.', 'Coffee spiced with grains of Selim.', 1000, '{house}');
-  perform pg_temp.dish(r, c, 4, 'Thé à la menthe', 'Mint tea', null, null, 1500, '{vegan}');
+  perform pg_temp.dish(r, c, 4, 'Thé à la menthe', 'Mint tea', 'Thé vert infusé à la menthe fraîche, sucré à votre goût.', 'Green tea brewed with fresh mint, sweetened to taste.', 1500, '{vegan}');
   perform pg_temp.dish(r, c, 5, 'Chocolat chaud', 'Hot chocolate', 'Cacao ivoirien, lait entier.', 'Ivorian cocoa, whole milk.', 2500, '{vegetarian}');
 
   c := pg_temp.cat(r, 2, 'Petit-déjeuner', 'Breakfast');
   formule := pg_temp.dish(r, c, 1, 'Formule petit-déj', 'Breakfast set', 'Boisson chaude, jus frais, viennoiserie et tartine.', 'Hot drink, fresh juice, pastry and toast.', 4500, '{popular}');
-  perform pg_temp.dish(r, c, 2, 'Croissant', 'Croissant', null, null, 800, '{vegetarian}');
-  perform pg_temp.dish(r, c, 3, 'Pain au chocolat', 'Chocolate croissant', null, null, 900, '{vegetarian}');
+  perform pg_temp.dish(r, c, 2, 'Croissant', 'Croissant', 'Croissant pur beurre, cuit chaque matin.', 'All-butter croissant, baked every morning.', 800, '{vegetarian}');
+  perform pg_temp.dish(r, c, 3, 'Pain au chocolat', 'Chocolate croissant', 'Pâte feuilletée pur beurre et deux barres de chocolat.', 'All-butter pastry with two bars of chocolate.', 900, '{vegetarian}');
   perform pg_temp.dish(r, c, 4, 'Omelette complète', 'Full omelette', 'Œufs, fromage, jambon de dinde, pain grillé.', 'Eggs, cheese, turkey ham, toast.', 3000, '{}');
 
   c := pg_temp.cat(r, 3, 'Jus frais', 'Fresh juices');
-  perform pg_temp.dish(r, c, 1, 'Jus de gingembre', 'Ginger juice', null, null, 1500, '{vegan,spicy}');
+  perform pg_temp.dish(r, c, 1, 'Jus de gingembre', 'Ginger juice', 'Gingembre frais pressé, citron vert et miel. Ça pique !', 'Fresh-pressed ginger, lime and honey. It has a kick!', 1500, '{vegan,spicy}');
   perform pg_temp.dish(r, c, 2, 'Jus d''ananas', 'Pineapple juice', 'Ananas de Bonoua pressé minute.', 'Freshly pressed Bonoua pineapple.', 2000, '{vegan}');
-  perform pg_temp.dish(r, c, 3, 'Smoothie mangue-passion', 'Mango-passion smoothie', null, null, 3000, '{vegan,new}');
+  perform pg_temp.dish(r, c, 3, 'Smoothie mangue-passion', 'Mango-passion smoothie', 'Mangue et fruit de la passion mixés, sans sucre ajouté.', 'Blended mango and passion fruit, no added sugar.', 3000, '{vegan,new}');
 
   c := pg_temp.cat(r, 4, 'Pâtisseries', 'Pastries');
-  perform pg_temp.dish(r, c, 1, 'Cake banane', 'Banana cake', null, null, 1500, '{vegetarian}');
-  perform pg_temp.dish(r, c, 2, 'Tarte coco', 'Coconut tart', null, null, 2000, '{vegetarian}', null, false);
+  perform pg_temp.dish(r, c, 1, 'Cake banane', 'Banana cake', 'Moelleux à la banane mûre, part généreuse.', 'Moist ripe-banana cake, generous slice.', 1500, '{vegetarian}');
+  perform pg_temp.dish(r, c, 2, 'Tarte coco', 'Coconut tart', 'Tarte sablée garnie de noix de coco fraîche râpée.', 'Shortcrust tart filled with fresh grated coconut.', 2000, '{vegetarian}', null, false);
 
   insert into public.daily_specials (restaurant_id, valid_on, dish_id, title_fr, title_en, description_fr, description_en, price_fcfa)
   select r, d, formule, 'Formule du matin', 'Morning set', 'Jusqu''à 11 h : cappuccino + croissant + jus d''ananas', 'Until 11am: cappuccino + croissant + pineapple juice', 4000
@@ -286,16 +286,16 @@ begin
   perform pg_temp.ar(m, 'Foutou banane sauce claire', 'فوتو موز مع صلصة خفيفة', 'موز مهروس مع صلصة دجاج خفيفة وباذنجان.');
   perform pg_temp.ar(m, 'Placali sauce kplala', 'بلاكالي بصلصة كبلالا', 'عجينة الكسافا مع صلصة أوراق الجوت والسلطعون.');
   perform pg_temp.ar(m, 'Alloco poulet', 'ألوكو مع دجاج', 'موز الجنة المقلي مع فخذ دجاج مشوي.');
-  perform pg_temp.ar(m, 'Attiéké', 'أتيكيه');
-  perform pg_temp.ar(m, 'Alloco', 'ألوكو (موز مقلي)');
-  perform pg_temp.ar(m, 'Frites d''igname', 'بطاطا اليام المقلية');
-  perform pg_temp.ar(m, 'Riz blanc', 'أرز أبيض');
+  perform pg_temp.ar(m, 'Attiéké', 'أتيكيه', 'سميد الكسافا المخمّر، خفيف وعطري.');
+  perform pg_temp.ar(m, 'Alloco', 'ألوكو (موز مقلي)', 'موز الجنة الناضج مقلي حتى يصبح ذهبياً وطرياً.');
+  perform pg_temp.ar(m, 'Frites d''igname', 'بطاطا اليام المقلية', 'أصابع اليام المقلية المقرمشة.');
+  perform pg_temp.ar(m, 'Riz blanc', 'أرز أبيض', 'أرز عطري مطهو بدون إضافات، مثالي مع الصلصة.');
   perform pg_temp.ar(m, 'Bissap maison', 'بيساب منزلي', 'عصير الكركديه الطازج بالنعناع والزنجبيل.');
   perform pg_temp.ar(m, 'Gnamakoudji', 'عصير الزنجبيل', 'زنجبيل معصور مع الليمون والأناناس.');
   perform pg_temp.ar(m, 'Flag', 'بيرة فلاغ', 'بيرة محلية باردة جداً.');
-  perform pg_temp.ar(m, 'Bock', 'بيرة بوك');
-  perform pg_temp.ar(m, 'Coca-Cola', 'كوكا كولا');
-  perform pg_temp.ar(m, 'Eau minérale', 'مياه معدنية');
+  perform pg_temp.ar(m, 'Bock', 'بيرة بوك', 'بيرة إيفوارية شقراء باردة، 65 سل.');
+  perform pg_temp.ar(m, 'Coca-Cola', 'كوكا كولا', 'زجاجة 33 سل تقدَّم باردة.');
+  perform pg_temp.ar(m, 'Eau minérale', 'مياه معدنية', 'مياه معدنية غير غازية، تقدَّم باردة.');
   perform pg_temp.arv(m, 'Demi', 'نصف');
   perform pg_temp.arv(m, 'Entier', 'كامل');
   perform pg_temp.arv(m, 'Moyenne', 'وسط');
@@ -327,7 +327,7 @@ begin
   perform pg_temp.ar(l, 'Grillade mixte', 'مشاوي مشكّلة', 'شيش طاووق وكفتة ولحم مشوي لأصحاب الشهية.');
   perform pg_temp.ar(l, 'Baklawa', 'بقلاوة', '4 قطع بقلاوة بالفستق.');
   perform pg_temp.ar(l, 'Mouhallabié', 'مهلّبية', 'مهلّبية بماء الزهر.');
-  perform pg_temp.ar(l, 'Citronnade à la menthe', 'ليموناضة بالنعناع');
+  perform pg_temp.ar(l, 'Citronnade à la menthe', 'ليموناضة بالنعناع', 'ليمون معصور ونعناع طازج ولمسة من ماء الزهر.');
   perform pg_temp.ar(l, 'Ayran', 'عيران', 'مشروب لبن مالح.');
   perform pg_temp.ar(l, 'Cocktail de fruits frais', 'كوكتيل فواكه طازجة', 'مانجو، أناناس، فراولة حسب الموسم.');
   perform pg_temp.arv(l, 'Sandwich', 'سندويش');
@@ -341,19 +341,19 @@ begin
   perform pg_temp.arc(c, 'Jus frais', 'عصائر طازجة');
   perform pg_temp.arc(c, 'Pâtisseries', 'حلويات');
   perform pg_temp.ar(c, 'Expresso', 'إسبريسو', 'قهوة أرابيكا 100%، محمّصة في أبيدجان.');
-  perform pg_temp.ar(c, 'Cappuccino', 'كابتشينو');
+  perform pg_temp.ar(c, 'Cappuccino', 'كابتشينو', 'إسبريسو مع حليب رغوي ورشة كاكاو.');
   perform pg_temp.ar(c, 'Café Touba', 'قهوة توبا', 'قهوة متبّلة بفلفل غينيا.');
-  perform pg_temp.ar(c, 'Thé à la menthe', 'شاي بالنعناع');
+  perform pg_temp.ar(c, 'Thé à la menthe', 'شاي بالنعناع', 'شاي أخضر منقوع بالنعناع الطازج، يُحلّى حسب الرغبة.');
   perform pg_temp.ar(c, 'Chocolat chaud', 'شوكولا ساخنة', 'كاكاو إيفواري وحليب كامل الدسم.');
   perform pg_temp.ar(c, 'Formule petit-déj', 'وجبة الفطور', 'مشروب ساخن، عصير طازج، معجّنات وخبز محمّص.');
-  perform pg_temp.ar(c, 'Croissant', 'كرواسون');
-  perform pg_temp.ar(c, 'Pain au chocolat', 'كرواسون بالشوكولا');
+  perform pg_temp.ar(c, 'Croissant', 'كرواسون', 'كرواسون بالزبدة الطبيعية، يُخبز كل صباح.');
+  perform pg_temp.ar(c, 'Pain au chocolat', 'كرواسون بالشوكولا', 'عجينة مورّقة بالزبدة مع قطعتين من الشوكولا.');
   perform pg_temp.ar(c, 'Omelette complète', 'أومليت كاملة', 'بيض، جبنة، لحم ديك رومي، خبز محمّص.');
-  perform pg_temp.ar(c, 'Jus de gingembre', 'عصير الزنجبيل');
+  perform pg_temp.ar(c, 'Jus de gingembre', 'عصير الزنجبيل', 'زنجبيل طازج معصور مع الليمون الأخضر والعسل. لاذع!');
   perform pg_temp.ar(c, 'Jus d''ananas', 'عصير أناناس', 'أناناس بونوا معصور في الحال.');
-  perform pg_temp.ar(c, 'Smoothie mangue-passion', 'سموذي مانجو وفاكهة العاطفة');
-  perform pg_temp.ar(c, 'Cake banane', 'كيك الموز');
-  perform pg_temp.ar(c, 'Tarte coco', 'تارت جوز الهند');
+  perform pg_temp.ar(c, 'Smoothie mangue-passion', 'سموذي مانجو وفاكهة العاطفة', 'مانجو وفاكهة العاطفة مخفوقة، بدون سكر مضاف.');
+  perform pg_temp.ar(c, 'Cake banane', 'كيك الموز', 'كيك طري بالموز الناضج، قطعة سخية.');
+  perform pg_temp.ar(c, 'Tarte coco', 'تارت جوز الهند', 'تارت بعجينة هشة محشوة بجوز الهند الطازج المبشور.');
   perform pg_temp.arv(c, 'Normal', 'عادي');
   perform pg_temp.arv(c, 'Grand', 'كبير');
   update public.daily_specials set title_ar = 'وجبة الصباح', description_ar = 'حتى الساعة 11: كابتشينو + كرواسون + عصير أناناس' where restaurant_id = c;

@@ -114,6 +114,7 @@ function DishLine({ rid, dish, handle }: { rid: string; dish: EditableDish; hand
         <span className="min-w-0">
           <span className={cn("block truncate font-semibold", !dish.visible && "text-ink-muted line-through")}>{dish.name_fr}</span>
           <span className="block text-sm text-ink-muted tabular-nums">{priceText(dish, te.from)}{!available && te.soldOutSuffix}</span>
+          {!dish.description_fr?.trim() && <span className="block text-xs font-medium text-warning">{te.noDescription}</span>}
         </span>
       </Link>
       <Toggle hideLabel label={te.dishAvailable(dish.name_fr)} checked={available} onChange={async (v) => {
