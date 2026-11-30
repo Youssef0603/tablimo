@@ -1,28 +1,16 @@
 import { expect, test } from "@playwright/test";
-import { freshPhone, loginWithEmail, loginWithPhone, signUpWithPhone } from "./helpers";
+import { loginWithEmail, loginWithPhone } from "./helpers";
 
 test("dashboard requires sign-in", async ({ page }) => {
   await page.goto("/dashboard");
   await expect(page).toHaveURL(/\/connexion\?next=%2Fdashboard/);
 });
 
-test("sign up with phone + password, no SMS: lands on onboarding", async ({ page }) => {
-  await signUpWithPhone(page, freshPhone(), "Aminata Traoré");
-  await expect(page).toHaveURL(/\/dashboard\/nouveau/);
-  await expect(page.getByRole("heading", { name: "Créons votre menu" })).toBeVisible();
-});
-
-test("a phone number can only have one account", async ({ page }) => {
-  const phone = freshPhone();
-  await signUpWithPhone(page, phone);
-  await page.context().clearCookies();
+test("no self-sign-up: the sign-in page sends newcomers to the WhatsApp request form", async ({ page }) => {
   await page.goto("/connexion?mode=inscription");
-  await page.locator("form[data-ready]").waitFor();
-  await page.getByLabel("Votre nom").fill("Autre");
-  await page.getByLabel("Numéro de téléphone").fill(phone);
-  await page.getByLabel("Mot de passe", { exact: true }).fill("motdepasse-456");
-  await page.getByRole("button", { name: "Créer mon compte" }).click();
-  await expect(page.getByText("Ce numéro a déjà un compte. Connectez-vous.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Créer mon compte" })).toHaveCount(0);
+  await page.getByRole("link", { name: "Demander mon menu" }).click();
+  await expect(page.getByLabel("Nom de votre restaurant")).toBeVisible();
 });
 
 test("wrong password shows an error; forgotten password goes to WhatsApp support", async ({ page }) => {

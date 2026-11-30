@@ -33,8 +33,11 @@ export async function userClient(label: string): Promise<{ client: Client; id: s
 /** Restaurant created by `owner` through RLS (so the owner trigger runs), published via service role. */
 export async function makeRestaurant(owner: Client, name: string, publish = true) {
   const slug = uniq(name.toLowerCase().replace(/[^a-z0-9]+/g, "-"));
-  const { data: r, error } = await owner.rpc("create_restaurant", { p_name: name, p_slug: slug });
+  // Only the platform creates restaurants: insert with the service role, then give `owner` access.
+  const { data: { user } } = await owner.auth.getUser();
+  const { data: r, error } = await service().from("restaurants").insert({ name, slug }).select().single();
   if (error) throw error;
+  await service().from("memberships").insert({ restaurant_id: r.id, user_id: user!.id, role: "owner" }).throwOnError();
   if (publish) {
     await owner.from("restaurants").update({ published: true }).eq("id", r.id).throwOnError();
     // Paid-only platform: a published menu is public only with an active subscription.

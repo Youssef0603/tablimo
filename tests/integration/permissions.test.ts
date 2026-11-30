@@ -33,9 +33,14 @@ describe("creating a restaurant", () => {
     expect(error?.code).toBe("42501");
   });
 
+  it("an owner cannot create restaurants (only the platform can)", async () => {
+    const { error } = await owner.rpc("create_restaurant", { p_name: "Self service", p_slug: uniq("self") });
+    expect(error?.code).toBe("42501");
+  });
+
   it("rejects duplicate, reserved and malformed slugs", async () => {
     for (const slug of [r.slug, "admin", "dashboard", "bad slug", "-x-", "a"]) {
-      const { error } = await owner.rpc("create_restaurant", { p_name: "X", p_slug: slug });
+      const { error } = await admin.rpc("create_restaurant", { p_name: "X", p_slug: slug });
       expect(error, slug).not.toBeNull();
     }
   });

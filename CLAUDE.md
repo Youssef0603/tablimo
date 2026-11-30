@@ -40,7 +40,7 @@ It must work for **thousands of restaurants** and **heavy scan traffic** while k
 
 ### 3.2 Restaurant owner dashboard (mobile-first web app, installable as PWA)
 - Sign in with phone number or email + password (decided by the owner on 2026-11-29: no paid SMS/e-mail provider at launch). Forgotten password: WhatsApp support, admin resets it. SMS codes can be added later.
-- Onboarding: restaurant name, logo, cover, accent colour, address, hours, WhatsApp number.
+- No self-sign-up (decided by the owner on 2026-11-30): restaurants send their name + restaurant name by WhatsApp (+225 07 48 46 20 58) from the website; after a call/meeting and payment, the platform admin creates the restaurant. The owner then completes logo, cover, accent colour, address, hours and WhatsApp number in settings.
 - Menu editor: categories (reorder by drag), dishes (add/edit/duplicate/delete, reorder), photos (upload from phone camera; auto-compress and crop), variants/options, tags, availability toggle (one tap), translations.
 - **Quick actions**: "change a price", "mark sold out", "set menu of the day" reachable in ≤ 2 taps from the home screen.
 - Import help: upload a photo/PDF of the existing paper menu so the owner (or our team) can transcribe it faster (v1 can be manual; design the flow so AI extraction can be added later).

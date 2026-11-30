@@ -1,21 +1,15 @@
 import { expect, test } from "@playwright/test";
-import { freshPhone, loginWithEmail, loginWithPhone, PNG_BYTES, recordPayment, signUpWithPhone } from "./helpers";
+import { createOwnerRestaurant, loginWithEmail, loginWithPhone, PNG_BYTES, recordPayment } from "./helpers";
 
 test.describe.configure({ mode: "serial" });
 
 test("owner journey: create restaurant, add dish with photo, publish, edit price — public menu updates", async ({ page, browser }) => {
   test.setTimeout(90_000);
   const name = `Maquis Test ${Date.now().toString(36)}`;
-  await signUpWithPhone(page, freshPhone(), "Owner Test");
-  await expect(page).toHaveURL(/\/dashboard\/nouveau/);
-
-  // Onboarding
-  await page.getByLabel("Nom du restaurant").fill(name);
-  await expect(page.getByText("✓ Disponible")).toBeVisible();
-  await page.getByLabel("Numéro WhatsApp pour les commandes").fill("07 11 22 33 44");
-  await page.getByRole("button", { name: "Créer mon restaurant" }).click();
+  const created = await createOwnerRestaurant(name);
+  await loginWithEmail(page, created.email, `/dashboard/${created.id}`);
   await expect(page.getByText("Bien démarrer")).toBeVisible();
-  const rid = page.url().split("/dashboard/")[1]!.split(/[/?]/)[0]!;
+  const rid = created.id;
 
   // Add a dish with a photo
   await page.getByRole("link", { name: "Ajouter un plat" }).first().click();

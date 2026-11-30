@@ -7,10 +7,9 @@ import { LoginForm } from "./login-form";
 
 export const metadata: Metadata = { title: "Connexion", robots: { index: false } };
 
-export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string; mode?: string }> }) {
-  const { next, mode } = await searchParams;
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
+  const { next } = await searchParams;
   const safeNext = next?.startsWith("/") && !next.startsWith("//") ? next : "/dashboard";
-  const signup = mode === "inscription" || safeNext.startsWith("/dashboard/nouveau");
   const locale = await getUiLocale();
   return (
     <UiLocaleRoot locale={locale}>
@@ -20,7 +19,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           <LanguageSwitch />
         </div>
         <div className="flex flex-1 flex-col justify-center gap-8 py-10">
-          <LoginForm next={safeNext} initialMode={signup ? "signup" : "signin"} />
+          <LoginForm next={safeNext} requestHref={`${locale === "ar" ? "/ar" : "/"}#demande`} />
         </div>
       </main>
     </UiLocaleRoot>

@@ -2,7 +2,6 @@
 import { z } from "zod";
 import { normalizeCIPhone } from "@/lib/format";
 import { slugify } from "@/lib/slug";
-import { createUserClient } from "@/server/db/clients";
 import { friendlyError, fail, ok, type ActionResult } from "@/server/services/errors";
 import { invalidateMenu } from "@/server/services/public-menu";
 import { actionContext } from "@/server/services/restaurant-context";
@@ -14,34 +13,6 @@ const phone = z.string().trim().transform((s, ctx) => {
   return n;
 }).nullable().optional();
 const optText = (max: number) => z.string().trim().max(max).transform((s) => (s === "" ? null : s)).nullable().optional();
-
-export async function createRestaurant(input: { name: string; slug?: string; whatsapp?: string }): Promise<ActionResult<{ id: string }>> {
-  const p = z.object({
-    name: z.string().trim().min(2, "Nom du restaurant requis").max(80),
-    slug: z.string().trim().optional(),
-    whatsapp: phone,
-  }).safeParse(input);
-  if (!p.success) return fail(p.error.issues[0]!.message);
-  const supabase = await createUserClient();
-  const slug = slugify(p.data.slug || p.data.name);
-  const { data, error } = await supabase.rpc("create_restaurant", { p_name: p.data.name, p_slug: slug });
-  if (error) return fail(friendlyError(error));
-  if (p.data.whatsapp) await supabase.from("restaurants").update({ whatsapp: p.data.whatsapp, phone: p.data.whatsapp }).eq("id", data.id);
-  await supabase.from("branches").insert({ restaurant_id: data.id, name: "Établissement principal", slug: "principal", is_main: true });
-  // Starter categories so the editor isn't empty.
-  await supabase.from("categories").insert([
-    { restaurant_id: data.id, name_fr: "Plats", name_en: "Mains", position: 1 },
-    { restaurant_id: data.id, name_fr: "Boissons", name_en: "Drinks", position: 2 },
-  ]);
-  return ok({ id: data.id });
-}
-
-export async function checkSlug(slug: string): Promise<{ available: boolean; slug: string }> {
-  const s = slugify(slug);
-  const supabase = await createUserClient();
-  const { data } = await supabase.rpc("is_slug_available", { p_slug: s });
-  return { available: Boolean(data), slug: s };
-}
 
 const settingsInput = z.object({
   name: z.string().trim().min(2).max(80).optional(),

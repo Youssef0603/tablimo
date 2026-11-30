@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ButtonLink, Card, EmptyState } from "@/components/ui";
-import { site } from "@/config/site";
+import { site, SUPPORT_WHATSAPP } from "@/config/site";
 import { LanguageSwitch } from "@/i18n/client";
 import { getT } from "@/i18n/server";
 import { isPhoneAuthEmail } from "@/lib/auth-identity";
+import { whatsappUrl } from "@/lib/whatsapp";
 import { requireSession } from "@/server/services/session";
 
 export default async function DashboardHome({ searchParams }: { searchParams: Promise<{ liste?: string; action?: string }> }) {
@@ -35,7 +36,7 @@ export default async function DashboardHome({ searchParams }: { searchParams: Pr
             icon="🍽️"
             title={t.list.empty}
             description={t.list.emptyHint}
-            action={<ButtonLink href="/dashboard/nouveau">{t.list.create}</ButtonLink>}
+            action={<a href={whatsappUrl(SUPPORT_WHATSAPP, "Bonjour Tablimo ! Je souhaite un menu digital.")} className="flex h-12 items-center rounded-full bg-whatsapp px-6 font-bold text-white">{t.list.contact}</a>}
           />
         </Card>
       ) : (
@@ -59,7 +60,6 @@ export default async function DashboardHome({ searchParams }: { searchParams: Pr
         </ul>
       )}
 
-      {memberships.length > 0 && <ButtonLink href="/dashboard/nouveau" variant="secondary" block>{t.list.addAnother}</ButtonLink>}
       {isPlatformAdmin && <ButtonLink href="/admin" variant="secondary" block>{t.list.admin}</ButtonLink>}
     </main>
   );

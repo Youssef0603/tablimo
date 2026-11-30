@@ -38,17 +38,21 @@ export async function loginWithPhone(page: Page, phone: string, next = "/dashboa
   await page.waitForURL((u) => !u.pathname.startsWith("/connexion"));
 }
 
-/** A fresh, unused Ivorian mobile number for sign-up tests. */
-export const freshPhone = () => `05${String(Date.now()).slice(-8)}`;
-
-export async function signUpWithPhone(page: Page, phone: string, name = "Test Owner", password = "motdepasse-123") {
-  await page.goto("/connexion?mode=inscription");
-  await page.locator("form[data-ready]").waitFor();
-  await page.getByLabel("Votre nom").fill(name);
-  await page.getByLabel("Numéro de téléphone").fill(phone);
-  await page.getByLabel("Mot de passe", { exact: true }).fill(password);
-  await page.getByRole("button", { name: "Créer mon compte" }).click();
-  await page.waitForURL((u) => !u.pathname.startsWith("/connexion"));
+/** What the team does in /admin: an owner account with an empty, unpaid restaurant. */
+export async function createOwnerRestaurant(name: string) {
+  const svc = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, { auth: { persistSession: false } });
+  const stamp = Date.now().toString(36);
+  const email = `owner-${stamp}@test.tablimo.dev`;
+  const user = await svc.auth.admin.createUser({ email, password: DEMO_PASSWORD, email_confirm: true });
+  if (user.error) throw user.error;
+  const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+  const r = await svc.from("restaurants").insert({ name, slug, whatsapp: "+2250711223344", phone: "+2250711223344" }).select("id").single();
+  if (r.error) throw r.error;
+  const id = r.data.id as string;
+  await svc.from("memberships").insert({ restaurant_id: id, user_id: user.data.user.id, role: "owner" }).throwOnError();
+  await svc.from("branches").insert({ restaurant_id: id, name: "Établissement principal", slug: "principal", is_main: true }).throwOnError();
+  await svc.from("categories").insert([{ restaurant_id: id, name_fr: "Plats", position: 1 }, { restaurant_id: id, name_fr: "Boissons", position: 2 }]).throwOnError();
+  return { id, email };
 }
 
 /** Generate a valid PNG (solid colour) for upload tests. */

@@ -6,14 +6,15 @@ import { site, type UiLocale } from "@/config/site";
 import { formatFCFA } from "@/lib/format";
 import { planFeatures, type PlanInfo } from "@/lib/plans";
 import { createAnonClient } from "@/server/db/clients";
+import { RequestForm } from "./RequestForm";
 
 const COPY = {
   fr: {
     signIn: "Se connecter", badge: "🇨🇮 Fait pour Abidjan",
     title: <>Le menu qui donne <span className="text-brand">faim</span>, en un scan.</>,
     lead: "Photos, prix en FCFA, menu du jour et commandes WhatsApp. Pour les maquis, restaurants, cafés et lounges. Sans application pour vos clients.",
-    create: "Créer mon menu", example: "Voir un exemple",
-    small: (price: string | null, single: boolean) => `Prêt en 10 minutes · ${price ? `${single ? "" : "Dès "}${price}/mois · ` : ""}Paiement Wave ou Orange Money`,
+    create: "Demander mon menu", example: "Voir un exemple",
+    small: (price: string | null, single: boolean) => `Nous créons votre menu · ${price ? `${single ? "" : "Dès "}${price}/mois · ` : ""}Paiement Wave ou Orange Money`,
     previewAlt: "Aperçu d'un menu Tablimo sur téléphone", newOrder: "Nouvelle commande",
     featuresTitle: "Tout ce qu'il faut. Rien de compliqué.",
     features: [
@@ -26,9 +27,11 @@ const COPY = {
     demosTitle: "Essayez-les",
     demos: ["Maquis · Marcory", "Libanais · Zone 4", "Café · Plateau"],
     pricingTitle: "Un seul prix, tout compris",
-    pricingLead: "Préparez votre menu gratuitement, puis activez-le. Sans engagement : payez au mois, par Wave ou Orange Money.",
+    pricingLead: "Sans engagement : payez au mois, par Wave ou Orange Money.",
     perMonth: " /mois",
-    ctaTitle: "Votre menu en ligne ce soir.",
+    ctaTitle: "Parlons de votre menu.",
+    ctaText: "Laissez-nous votre nom et celui de votre restaurant. Nous fixons un appel ou un rendez-vous, puis nous créons votre menu.",
+    request: { name: "Votre nom", restaurant: "Nom de votre restaurant", send: "Envoyer sur WhatsApp", hint: "WhatsApp s'ouvre avec votre message prêt : appuyez sur Envoyer.", error: "Indiquez votre nom et celui de votre restaurant." },
     footer: "Abidjan, Côte d'Ivoire",
     otherLang: { href: "/ar", label: "العربية" },
     menuLang: "",
@@ -37,8 +40,8 @@ const COPY = {
     signIn: "تسجيل الدخول", badge: "🇨🇮 صُنع لأبيدجان",
     title: <>قائمة طعام <span className="text-brand">تفتح الشهية</span>، بمسحة واحدة.</>,
     lead: "صور، أسعار بالفرنك الإفريقي، طبق اليوم وطلبات عبر واتساب. للمطاعم والمقاهي والصالات. بدون تطبيق لزبائنك.",
-    create: "أنشئ قائمتي", example: "شاهد مثالاً",
-    small: (price: string | null, single: boolean) => `جاهزة في 10 دقائق · ${price ? `${single ? "" : "ابتداءً من "}${price} شهرياً · ` : ""}الدفع عبر Wave أو Orange Money`,
+    create: "اطلب قائمتي", example: "شاهد مثالاً",
+    small: (price: string | null, single: boolean) => `ننشئ قائمتك لك · ${price ? `${single ? "" : "ابتداءً من "}${price} شهرياً · ` : ""}الدفع عبر Wave أو Orange Money`,
     previewAlt: "معاينة قائمة Tablimo على الهاتف", newOrder: "طلب جديد",
     featuresTitle: "كل ما تحتاجه. بلا تعقيد.",
     features: [
@@ -51,9 +54,11 @@ const COPY = {
     demosTitle: "جرّبها",
     demos: ["ماكي · ماركوري", "لبناني · زون 4", "مقهى · بلاتو"],
     pricingTitle: "سعر واحد، كل شيء مشمول",
-    pricingLead: "جهّز قائمتك مجاناً ثم فعّلها. بدون التزام: ادفع شهرياً عبر Wave أو Orange Money.",
+    pricingLead: "بدون التزام: ادفع شهرياً عبر Wave أو Orange Money.",
     perMonth: " /شهرياً",
-    ctaTitle: "قائمتك على الإنترنت هذا المساء.",
+    ctaTitle: "لنتحدث عن قائمتك.",
+    ctaText: "اترك لنا اسمك واسم مطعمك. نحدد معك مكالمة أو موعداً، ثم ننشئ قائمتك.",
+    request: { name: "اسمك", restaurant: "اسم مطعمك", send: "إرسال عبر واتساب", hint: "يفتح واتساب ورسالتك جاهزة: اضغط على إرسال.", error: "أدخل اسمك واسم مطعمك." },
     footer: "أبيدجان، ساحل العاج",
     otherLang: { href: "/", label: "Français" },
     menuLang: "?lang=ar",
@@ -81,7 +86,6 @@ export async function Landing({ locale, features = planFeatures }: { locale: UiL
   const c = COPY[locale];
   const plans = await getPlans().catch(() => []);
   const from = plans.length ? formatFCFA(Math.min(...plans.map((p) => p.price))) : null;
-  const signupHref = `/connexion?next=%2Fdashboard%2Fnouveau${locale === "ar" ? "&lang=ar" : "&lang=fr"}`;
   return (
     <main className="overflow-x-clip" dir={locale === "ar" ? "rtl" : "ltr"} lang={locale}>
       <header className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-5 py-4">
@@ -99,7 +103,7 @@ export async function Landing({ locale, features = planFeatures }: { locale: UiL
           <h1 className="text-[42px] leading-[1.1] font-black tracking-[-0.035em] text-balance md:text-6xl">{c.title}</h1>
           <p className="text-lg text-ink-muted">{c.lead}</p>
           <div className="flex flex-col gap-3 sm:flex-row">
-            <Link href={signupHref} className="flex h-14 items-center justify-center rounded-full bg-ink px-7 text-[17px] font-bold text-canvas">{c.create}</Link>
+            <a href="#demande" className="flex h-14 items-center justify-center rounded-full bg-ink px-7 text-[17px] font-bold text-canvas">{c.create}</a>
             <Link href={`/chez-tantie-awa${c.menuLang}`} className="flex h-14 items-center justify-center rounded-full bg-surface-muted px-7 text-[17px] font-bold">{c.example}</Link>
           </div>
           <p className="text-sm text-ink-muted">{c.small(from, plans.length === 1)}</p>
@@ -170,9 +174,12 @@ export async function Landing({ locale, features = planFeatures }: { locale: UiL
       </section>
 
       <section className="mx-auto max-w-5xl px-5 pt-6 pb-16">
-        <div className="flex flex-col items-start gap-5 rounded-[28px] bg-brand p-8 text-white md:flex-row md:items-center md:justify-between">
-          <p className="text-3xl leading-tight font-black tracking-tight">{c.ctaTitle}</p>
-          <Link href={signupHref} className="flex h-14 items-center rounded-full bg-white px-7 text-[17px] font-bold text-[#0e0e10]">{c.create}</Link>
+        <div id="demande" className="grid scroll-mt-4 gap-6 rounded-[28px] bg-brand p-6 text-white md:grid-cols-2 md:items-center md:p-8">
+          <div className="flex flex-col gap-3">
+            <h2 className="text-3xl leading-tight font-black tracking-tight">{c.ctaTitle}</h2>
+            <p className="text-[17px]">{c.ctaText}</p>
+          </div>
+          <RequestForm copy={c.request} />
         </div>
         <p className="mt-10 text-sm text-ink-muted">© {site.name} · {c.footer}</p>
       </section>
