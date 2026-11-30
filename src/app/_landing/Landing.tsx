@@ -90,9 +90,9 @@ const DEMOS = [
 ];
 
 const STRIP = ["poulet-braise", "houmous", "cappuccino", "poisson-braise", "falafel", "grillade-mixte", "croissant", "chawarma-poulet", "smoothie-mangue", "baklava"];
-/** Sections use the whole screen width; only the side padding grows on large screens. */
-const WIDE = "w-full px-5 md:px-10 lg:px-16";
-const HEADING = "text-[clamp(2.25rem,4.5vw,4.5rem)] leading-[1.1] font-black tracking-tight text-balance";
+/** Backgrounds run edge to edge; content stays in a centred column. */
+const WIDE = "mx-auto w-full max-w-6xl px-5 md:px-8";
+const HEADING = "text-2xl leading-tight font-bold tracking-tight text-balance md:text-4xl";
 
 export const getPlans = unstable_cache(async (): Promise<PlanInfo[]> => {
   const { data } = await createAnonClient().from("plans").select("id, name, price_fcfa_monthly, limits, features").eq("active", true).order("sort");
@@ -106,32 +106,32 @@ export async function Landing({ locale, features = planFeatures }: { locale: UiL
   return (
     <main className="overflow-x-clip" dir={locale === "ar" ? "rtl" : "ltr"} lang={locale}>
       {/* Full-screen hero over a food photo */}
-      <section className="relative isolate flex min-h-svh flex-col bg-[#0e0e10] text-white">
+      <section className="relative isolate bg-[#0e0e10] text-white">
         <Image src="/landing/hero.webp" alt="" fill priority sizes="100vw" className="-z-20 object-cover" />
         <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgb(14_14_16/0.78)_0%,rgb(14_14_16/0.62)_45%,rgb(14_14_16/0.94)_100%)]" />
 
-        <header className="flex w-full items-center justify-between gap-3 px-5 py-4 md:px-10 lg:px-16 lg:py-6">
-          <span className="text-2xl font-black tracking-tight">{site.name}<span className="text-brand">.</span></span>
+        <header className={`${WIDE} flex items-center justify-between gap-3 py-4`}>
+          <span className="text-xl font-black tracking-tight">{site.name}<span className="text-brand">.</span></span>
           <div className="flex items-center gap-2">
             <Link href={c.otherLang.href} lang={locale === "ar" ? "fr" : "ar"} className="flex h-11 items-center rounded-full px-3 text-sm font-semibold">{c.otherLang.label}</Link>
             <Link href={`/connexion?lang=${locale}`} className="flex h-11 items-center rounded-full bg-white/15 px-5 text-sm font-semibold backdrop-blur-md">{c.signIn}</Link>
           </div>
         </header>
 
-        <div className="grid flex-1 items-center gap-12 px-5 pt-6 pb-14 md:px-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:px-16">
-          <div className="flex flex-col gap-7">
-            <span className="w-fit rounded-full bg-white/15 px-4 py-1.5 text-sm font-semibold backdrop-blur-md">{c.badge}</span>
-            <h1 className={`text-[clamp(3rem,7.4vw,8.5rem)] font-black tracking-[-0.045em] text-balance ${locale === "ar" ? "leading-[1.25]" : "leading-[0.98]"}`}>{c.title}</h1>
-            <p className="max-w-2xl text-lg text-white/85 lg:text-2xl">{c.lead}</p>
+        <div className={`${WIDE} grid items-center gap-12 pt-8 pb-16 lg:grid-cols-[minmax(0,1fr)_auto] lg:pt-14 lg:pb-20`}>
+          <div className="flex flex-col gap-5">
+            <span className="w-fit rounded-full bg-white/15 px-3 py-1 text-sm font-medium backdrop-blur-md">{c.badge}</span>
+            <h1 className={`max-w-xl text-4xl font-extrabold tracking-[-0.025em] text-balance md:text-5xl ${locale === "ar" ? "leading-[1.3]" : "leading-[1.12]"}`}>{c.title}</h1>
+            <p className="max-w-lg text-base text-white/85 md:text-lg">{c.lead}</p>
             <div className="flex flex-col gap-3 sm:flex-row">
-              <a href="#demande" className="flex h-16 items-center justify-center rounded-full bg-brand-ink px-9 text-lg font-bold">{c.create}</a>
-              <Link href={`/chez-tantie-awa${c.menuLang}`} className="flex h-16 items-center justify-center rounded-full bg-white px-9 text-lg font-bold text-[#0e0e10]">{c.example}</Link>
+              <a href="#demande" className="flex h-12 items-center justify-center rounded-full bg-brand-ink px-6 text-[15px] font-semibold">{c.create}</a>
+              <Link href={`/chez-tantie-awa${c.menuLang}`} className="flex h-12 items-center justify-center rounded-full bg-white px-6 text-[15px] font-semibold text-[#0e0e10]">{c.example}</Link>
             </div>
             <p className="text-sm text-white/75">{c.small(from, plans.length === 1)}</p>
           </div>
-          <div className="relative mx-auto w-[260px] lg:me-[3vw] lg:w-[min(340px,34svh)] lg:min-w-[280px]">
-            <div className="overflow-hidden rounded-[44px] border-[10px] border-[#0e0e10] bg-[#0e0e10] shadow-[0_40px_90px_-20px_rgb(0_0_0/0.7)] lg:rotate-3 rtl:lg:-rotate-3">
-              <Image src={locale === "ar" ? "/landing/menu-preview-ar.webp" : "/landing/menu-preview.webp"} alt={c.previewAlt} width={720} height={1560} sizes="340px" className="h-auto w-full" />
+          <div className="relative mx-auto w-[220px] md:w-[250px] lg:me-6">
+            <div className="overflow-hidden rounded-[36px] border-8 border-[#0e0e10] bg-[#0e0e10] shadow-[0_40px_90px_-20px_rgb(0_0_0/0.7)]">
+              <Image src={locale === "ar" ? "/landing/menu-preview-ar.webp" : "/landing/menu-preview.webp"} alt={c.previewAlt} width={720} height={1560} sizes="250px" className="h-auto w-full" />
             </div>
             <div className="absolute -bottom-5 -start-8 flex items-center gap-2 rounded-full bg-white px-4 py-3 text-[#0e0e10] shadow-raised">
               <span className="grid size-8 place-items-center rounded-full bg-[#e3f6ea] text-[#13803f]"><IconWhatsApp size={18} /></span>
@@ -142,82 +142,83 @@ export async function Landing({ locale, features = planFeatures }: { locale: UiL
       </section>
 
       {/* Edge-to-edge moving strip of dishes (decorative; stops with "reduce motion") */}
-      <div aria-hidden dir="ltr" className="overflow-hidden bg-[#0e0e10] pb-4">
+      <div aria-hidden dir="ltr" className="overflow-hidden bg-[#0e0e10] py-3">
         <div className="flex w-max animate-marquee">
           {[...STRIP, ...STRIP].map((k, i) => (
-            <div key={`${k}-${i}`} className="relative me-4 h-56 w-44 shrink-0 overflow-hidden rounded-3xl md:h-80 md:w-64">
-              <Image src={`/landing/dishes/${k}.webp`} alt="" fill sizes="(min-width: 768px) 256px, 176px" className="object-cover" />
+            <div key={`${k}-${i}`} className="relative me-3 h-36 w-28 shrink-0 overflow-hidden rounded-2xl md:h-48 md:w-40">
+              <Image src={`/landing/dishes/${k}.webp`} alt="" fill sizes="(min-width: 768px) 160px, 112px" className="object-cover" />
             </div>
           ))}
         </div>
       </div>
 
-      <section aria-labelledby="features" className={`${WIDE} py-16 lg:py-28`}>
+      <section aria-labelledby="features" className={`${WIDE} py-14 md:py-20`}>
         <h2 id="features" className={HEADING}>{c.featuresTitle}</h2>
-        <ul className="mt-10 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <ul className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {c.features.map(({ title, text }, i) => {
             const { icon: Icon, tint } = ICONS[i]!;
             return (
-              <li key={title} className="flex min-h-64 flex-col justify-between gap-8 rounded-[32px] bg-surface-muted p-7 lg:p-10">
-                <span className={`grid size-16 place-items-center rounded-3xl ${tint}`}><Icon size={30} /></span>
-                <div><h3 className="text-2xl font-black tracking-tight lg:text-3xl">{title}</h3><p className="mt-2 text-lg text-ink-muted">{text}</p></div>
+              <li key={title} className="flex flex-col gap-4 rounded-card bg-surface-muted p-6">
+                <span className={`grid size-11 place-items-center rounded-xl ${tint}`}><Icon size={22} /></span>
+                <div><h3 className="text-lg font-bold">{title}</h3><p className="mt-1 text-[15px] text-ink-muted">{text}</p></div>
               </li>
             );
           })}
-          <li className="flex min-h-64 flex-col justify-between gap-8 rounded-[32px] bg-[#0e0e10] p-7 text-white lg:p-10">
-            <span className="grid size-16 place-items-center rounded-3xl bg-[#efe9ff] text-2xl font-black text-[#5b3cc4]">ع</span>
-            <div><h3 className="text-2xl font-black tracking-tight lg:text-3xl">{c.languages.title}</h3><p className="mt-2 text-lg text-white/75">{c.languages.text}</p></div>
+          <li className="flex flex-col gap-4 rounded-card bg-[#0e0e10] p-6 text-white">
+            <span className="grid size-11 place-items-center rounded-xl bg-[#efe9ff] text-lg font-black text-[#5b3cc4]">ع</span>
+            <div><h3 className="text-lg font-bold">{c.languages.title}</h3><p className="mt-1 text-[15px] text-white/75">{c.languages.text}</p></div>
           </li>
-          <li aria-hidden className="relative min-h-64 overflow-hidden rounded-[32px]">
-            <Image src="/landing/dishes/grillade-mixte.webp" alt="" fill sizes="(min-width: 1280px) 33vw, (min-width: 768px) 50vw, 100vw" className="object-cover" />
+          <li aria-hidden className="relative min-h-44 overflow-hidden rounded-card">
+            <Image src="/landing/dishes/grillade-mixte.webp" alt="" fill sizes="(min-width: 1024px) 360px, (min-width: 768px) 50vw, 100vw" className="object-cover" />
           </li>
         </ul>
       </section>
 
-      <section aria-labelledby="steps" className="bg-brand-ink py-16 text-white lg:py-24">
+      <section aria-labelledby="steps" className="bg-surface-muted py-14 md:py-20">
         <div className={WIDE}>
           <h2 id="steps" className={HEADING}>{c.stepsTitle}</h2>
-          <ol className="mt-10 grid gap-10 md:grid-cols-3">
+          <ol className="mt-8 grid gap-4 md:grid-cols-3">
             {c.steps.map(({ title, text }, i) => (
-              <li key={title} className="border-t-2 border-white/40 pt-6">
-                <span aria-hidden className="text-7xl font-black tabular-nums lg:text-8xl">{i + 1}</span>
-                <h3 className="mt-4 text-2xl font-black tracking-tight lg:text-3xl">{title}</h3>
-                <p className="mt-2 text-lg">{text}</p>
+              <li key={title} className="rounded-card bg-surface p-6">
+                <span aria-hidden className="grid size-9 place-items-center rounded-full bg-brand-ink text-sm font-bold text-white tabular-nums">{i + 1}</span>
+                <h3 className="mt-4 text-lg font-bold">{title}</h3>
+                <p className="mt-1 text-[15px] text-ink-muted">{text}</p>
               </li>
             ))}
           </ol>
         </div>
       </section>
 
-      <section aria-labelledby="demos">
-        <h2 id="demos" className={`${WIDE} ${HEADING} py-14`}>{c.demosTitle}</h2>
-        <ul className="grid md:grid-cols-3">
+      <section aria-labelledby="demos" className={`${WIDE} py-14 md:py-20`}>
+        <h2 id="demos" className={HEADING}>{c.demosTitle}</h2>
+        <ul className="mt-8 grid gap-4 md:grid-cols-3">
           {DEMOS.map((d, i) => (
             <li key={d.slug}>
-              <Link href={`/${d.slug}${c.menuLang}`} className="group relative flex h-[58svh] min-h-80 items-end overflow-hidden bg-[#0e0e10] text-white md:h-[80svh]">
-                <Image src={`/landing/${d.slug}.webp`} alt="" fill sizes="(min-width: 768px) 34vw, 100vw" className="object-cover transition-transform duration-700 group-hover:scale-105" />
-                <div aria-hidden className="absolute inset-0 bg-[linear-gradient(180deg,transparent_45%,rgb(14_14_16/0.85)_100%)]" />
-                <div className="relative p-7 lg:p-10"><p className="text-3xl font-black tracking-tight lg:text-4xl">{d.name}</p><p className="mt-1 text-lg text-white/85">{c.demos[i]}</p></div>
+              <Link href={`/${d.slug}${c.menuLang}`} className="group block overflow-hidden rounded-card bg-surface shadow-card">
+                <div className="relative aspect-[4/3] overflow-hidden bg-surface-muted">
+                  <Image src={`/landing/${d.slug}.webp`} alt="" fill sizes="(min-width: 768px) 360px, 100vw" className="object-cover transition-transform duration-500 group-hover:scale-105" />
+                </div>
+                <div className="p-4"><p className="font-bold">{d.name}</p><p className="text-sm text-ink-muted">{c.demos[i]}</p></div>
               </Link>
             </li>
           ))}
         </ul>
       </section>
 
-      <section aria-labelledby="pricing" className="bg-[#0e0e10] py-16 text-white lg:py-28">
+      <section aria-labelledby="pricing" className="bg-[#0e0e10] py-14 text-white md:py-20">
         <div className={WIDE}>
           <h2 id="pricing" className={HEADING}>{c.pricingTitle}</h2>
-          <p className="mt-3 text-lg text-white/75">{c.pricingLead}</p>
-          <ul className="mt-10 flex flex-col gap-10">
+          <p className="mt-2 text-white/75">{c.pricingLead}</p>
+          <ul className="mt-8 flex flex-col gap-8">
             {plans.map((p) => (
-              <li key={p.id} className="grid items-center gap-10 border-t border-white/20 pt-10 lg:grid-cols-2">
+              <li key={p.id} className="grid items-center gap-8 rounded-card bg-white/5 p-6 md:grid-cols-[2fr_3fr] md:p-10">
                 <div>
-                  <p className="text-xl font-bold">{p.name}</p>
-                  <p className="mt-2 text-[clamp(3rem,7vw,7.5rem)] leading-none font-black tracking-tight tabular-nums">{formatFCFA(p.price)}</p>
-                  <p className="mt-2 text-xl text-white/75">{c.perMonth}</p>
+                  <p className="text-base font-semibold">{p.name}</p>
+                  <p className="mt-2 text-4xl font-extrabold tracking-tight tabular-nums md:text-5xl">{formatFCFA(p.price)}</p>
+                  <p className="mt-1 text-white/75">{c.perMonth}</p>
                 </div>
-                <ul className="grid gap-4 sm:grid-cols-2">
-                  {features(p).map((item) => <li key={item} className="flex items-start gap-3 text-lg"><IconCheck size={22} strokeWidth={3} className="mt-0.5 shrink-0 text-[#4ade80]" />{item}</li>)}
+                <ul className="grid gap-3 sm:grid-cols-2">
+                  {features(p).map((item) => <li key={item} className="flex items-start gap-2.5 text-[15px]"><IconCheck size={18} strokeWidth={3} className="mt-0.5 shrink-0 text-[#4ade80]" />{item}</li>)}
                 </ul>
               </li>
             ))}
@@ -225,17 +226,17 @@ export async function Landing({ locale, features = planFeatures }: { locale: UiL
         </div>
       </section>
 
-      <section className="bg-brand-ink py-16 text-white lg:py-28">
-        <div id="demande" className={`${WIDE} grid scroll-mt-8 items-center gap-10 lg:grid-cols-2`}>
+      <section className={`${WIDE} py-14 md:py-20`}>
+        <div id="demande" className="grid scroll-mt-8 items-center gap-8 rounded-[28px] bg-brand-ink p-6 text-white md:grid-cols-2 md:p-10">
           <div className="flex flex-col gap-4">
             <h2 className={HEADING}>{c.ctaTitle}</h2>
-            <p className="max-w-xl text-xl">{c.ctaText}</p>
+            <p className="max-w-md">{c.ctaText}</p>
           </div>
-          <div className="w-full max-w-xl lg:justify-self-end"><RequestForm copy={c.request} /></div>
+          <div className="w-full max-w-md md:justify-self-end"><RequestForm copy={c.request} /></div>
         </div>
       </section>
 
-      <footer className={`${WIDE} py-8`}><p className="text-sm text-ink-muted">© {site.name} · {c.footer}</p></footer>
+      <footer className={`${WIDE} pb-10`}><p className="text-sm text-ink-muted">© {site.name} · {c.footer}</p></footer>
     </main>
   );
 }
