@@ -13,7 +13,7 @@ const COPY = {
     title: <>Le menu qui donne <span className="text-brand">faim</span>, en un scan.</>,
     lead: "Photos, prix en FCFA, menu du jour et commandes WhatsApp. Pour les maquis, restaurants, cafés et lounges. Sans application pour vos clients.",
     create: "Créer mon menu", example: "Voir un exemple",
-    small: (from: string | null) => `Prêt en 10 minutes · ${from ? `Dès ${from}/mois · ` : ""}Paiement Wave ou Orange Money`,
+    small: (price: string | null, single: boolean) => `Prêt en 10 minutes · ${price ? `${single ? "" : "Dès "}${price}/mois · ` : ""}Paiement Wave ou Orange Money`,
     previewAlt: "Aperçu d'un menu Tablimo sur téléphone", newOrder: "Nouvelle commande",
     featuresTitle: "Tout ce qu'il faut. Rien de compliqué.",
     features: [
@@ -25,8 +25,8 @@ const COPY = {
     languages: { title: "Français, English, العربية", text: "Vos clients choisissent leur langue. L'arabe s'affiche de droite à gauche." },
     demosTitle: "Essayez-les",
     demos: ["Maquis · Marcory", "Libanais · Zone 4", "Café · Plateau"],
-    pricingTitle: "Des prix simples",
-    pricingLead: "Préparez votre menu, puis activez-le. Sans engagement : payez au mois, par Wave ou Orange Money.",
+    pricingTitle: "Un seul prix, tout compris",
+    pricingLead: "Préparez votre menu gratuitement, puis activez-le. Sans engagement : payez au mois, par Wave ou Orange Money.",
     perMonth: " /mois",
     ctaTitle: "Votre menu en ligne ce soir.",
     footer: "Abidjan, Côte d'Ivoire",
@@ -38,7 +38,7 @@ const COPY = {
     title: <>قائمة طعام <span className="text-brand">تفتح الشهية</span>، بمسحة واحدة.</>,
     lead: "صور، أسعار بالفرنك الإفريقي، طبق اليوم وطلبات عبر واتساب. للمطاعم والمقاهي والصالات. بدون تطبيق لزبائنك.",
     create: "أنشئ قائمتي", example: "شاهد مثالاً",
-    small: (from: string | null) => `جاهزة في 10 دقائق · ${from ? `ابتداءً من ${from} شهرياً · ` : ""}الدفع عبر Wave أو Orange Money`,
+    small: (price: string | null, single: boolean) => `جاهزة في 10 دقائق · ${price ? `${single ? "" : "ابتداءً من "}${price} شهرياً · ` : ""}الدفع عبر Wave أو Orange Money`,
     previewAlt: "معاينة قائمة Tablimo على الهاتف", newOrder: "طلب جديد",
     featuresTitle: "كل ما تحتاجه. بلا تعقيد.",
     features: [
@@ -50,8 +50,8 @@ const COPY = {
     languages: { title: "Français، English، العربية", text: "يختار زبائنك لغتهم. العربية تُعرض من اليمين إلى اليسار." },
     demosTitle: "جرّبها",
     demos: ["ماكي · ماركوري", "لبناني · زون 4", "مقهى · بلاتو"],
-    pricingTitle: "أسعار بسيطة",
-    pricingLead: "جهّز قائمتك ثم فعّلها. بدون التزام: ادفع شهرياً عبر Wave أو Orange Money.",
+    pricingTitle: "سعر واحد، كل شيء مشمول",
+    pricingLead: "جهّز قائمتك مجاناً ثم فعّلها. بدون التزام: ادفع شهرياً عبر Wave أو Orange Money.",
     perMonth: " /شهرياً",
     ctaTitle: "قائمتك على الإنترنت هذا المساء.",
     footer: "أبيدجان، ساحل العاج",
@@ -102,7 +102,7 @@ export async function Landing({ locale, features = planFeatures }: { locale: UiL
             <Link href={signupHref} className="flex h-14 items-center justify-center rounded-full bg-ink px-7 text-[17px] font-bold text-canvas">{c.create}</Link>
             <Link href={`/chez-tantie-awa${c.menuLang}`} className="flex h-14 items-center justify-center rounded-full bg-surface-muted px-7 text-[17px] font-bold">{c.example}</Link>
           </div>
-          <p className="text-sm text-ink-muted">{c.small(from)}</p>
+          <p className="text-sm text-ink-muted">{c.small(from, plans.length === 1)}</p>
         </div>
         <div className="relative mx-auto w-[280px] md:w-[320px]">
           <div className="overflow-hidden rounded-[44px] border-[10px] border-[#0e0e10] bg-[#0e0e10] shadow-[0_40px_80px_-20px_rgb(0_0_0/0.35)]">
@@ -153,9 +153,9 @@ export async function Landing({ locale, features = planFeatures }: { locale: UiL
       <section aria-labelledby="pricing" className="mx-auto max-w-5xl px-5 py-10">
         <h2 id="pricing" className="text-3xl font-black tracking-tight">{c.pricingTitle}</h2>
         <p className="mt-2 text-ink-muted">{c.pricingLead}</p>
-        <ul className="mt-6 grid gap-3 sm:grid-cols-2">
+        <ul className={plans.length === 1 ? "mt-6 grid max-w-md gap-3" : "mt-6 grid gap-3 sm:grid-cols-2"}>
           {plans.map((p, i) => {
-            const highlight = i === plans.length - 1 && plans.length > 1;
+            const highlight = i === plans.length - 1;
             return (
               <li key={p.id} className={highlight ? "rounded-card bg-ink p-6 text-canvas" : "rounded-card bg-surface-muted p-6"}>
                 <p className="text-lg font-bold">{p.name}</p>

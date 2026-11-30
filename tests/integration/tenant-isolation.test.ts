@@ -14,7 +14,7 @@ beforeAll(async () => {
   ({ client: B } = await userClient("owner-b"));
   a = await makeRestaurant(A, "Resto A");
   b = await makeRestaurant(B, "Resto B");
-  await service().from("subscriptions").insert({ restaurant_id: b.restaurant.id, plan_id: "pro", status: "active" }).throwOnError();
+  await service().from("subscriptions").insert({ restaurant_id: b.restaurant.id, plan_id: "tablimo", status: "active" }).throwOnError();
   await service().from("opening_hours").insert({ restaurant_id: b.restaurant.id, weekday: 1, opens_at: "08:00", closes_at: "20:00" }).throwOnError();
   await service().rpc("track_event", { p_restaurant: b.restaurant.id, p_metric: "menu_view" }).throwOnError();
 });

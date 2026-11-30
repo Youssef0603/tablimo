@@ -4,7 +4,7 @@
 -- ---------------------------------------------------------------------------
 -- Plans
 -- ---------------------------------------------------------------------------
--- Plans (Essentiel, Pro) are created by migration 20261129000700_paid_only.sql.
+-- The single plan (Tablimo, 10 000 FCFA/mois) is created by migration 20261130000200_single_plan.sql.
 
 -- ---------------------------------------------------------------------------
 -- Demo users
@@ -69,7 +69,7 @@ begin
   insert into public.restaurants (id, slug, name, tagline_fr, tagline_en, cuisine, accent_color, whatsapp, phone, address, maps_url, latitude, longitude, published, status, plan_id)
   values (r, 'chez-tantie-awa', 'Chez Tantie Awa', 'Le vrai goût du maquis ivoirien', 'Authentic Ivorian maquis flavours', 'Maquis ivoirien',
     '#D35400', '+2250707112233', '+2250707112233', 'Rue Pierre et Marie Curie, Zone 4C, Marcory',
-    'https://maps.google.com/?q=5.2950,-3.9900', 5.2950, -3.9900, true, 'active', 'essentiel');
+    'https://maps.google.com/?q=5.2950,-3.9900', 5.2950, -3.9900, true, 'active', 'tablimo');
   insert into public.memberships (restaurant_id, user_id, role) values
     (r, 'a0000000-0000-4000-8000-000000000002', 'owner'),
     (r, 'a0000000-0000-4000-8000-000000000005', 'editor');
@@ -114,7 +114,7 @@ begin
 end $$;
 
 -- ---------------------------------------------------------------------------
--- 2. Lebanese — Le Cèdre (Zone 4) — Pro plan
+-- 2. Lebanese — Le Cèdre (Zone 4) — table QR codes, 2 branches
 -- ---------------------------------------------------------------------------
 do $$
 declare
@@ -124,7 +124,7 @@ begin
   insert into public.restaurants (id, slug, name, tagline_fr, tagline_en, cuisine, accent_color, whatsapp, phone, address, maps_url, latitude, longitude, published, status, plan_id)
   values (r, 'le-cedre', 'Le Cèdre', 'Cuisine libanaise généreuse depuis 1998', 'Generous Lebanese cooking since 1998', 'Libanais',
     '#1F6F50', '+2250505223344', '+2250505223344', 'Boulevard de Marseille, Zone 4, Marcory',
-    'https://maps.google.com/?q=5.2890,-3.9820', 5.2890, -3.9820, true, 'active', 'pro');
+    'https://maps.google.com/?q=5.2890,-3.9820', 5.2890, -3.9820, true, 'active', 'tablimo');
   insert into public.memberships (restaurant_id, user_id, role) values (r, 'a0000000-0000-4000-8000-000000000003', 'owner');
   insert into public.branches (restaurant_id, name, slug, address, is_main) values
     (r, 'Zone 4', 'zone-4', 'Boulevard de Marseille, Zone 4', true),
@@ -167,7 +167,7 @@ begin
 
   insert into public.table_codes (restaurant_id, label, zone) values (r, 'T1', 'Salle'), (r, 'T2', 'Salle'), (r, 'TERRASSE', 'Terrasse');
   insert into public.subscriptions (restaurant_id, plan_id, status, starts_at, paid_until, amount_fcfa, payment_method, payment_reference, recorded_by, notes)
-  values (r, 'pro', 'active', current_date - 10, current_date + 20, 10000, 'wave', 'WAVE-DEMO-0001', 'a0000000-0000-4000-8000-000000000001', 'Paiement reçu au restaurant');
+  values (r, 'tablimo', 'active', current_date - 10, current_date + 20, 10000, 'wave', 'WAVE-DEMO-0001', 'a0000000-0000-4000-8000-000000000001', 'Paiement reçu au restaurant');
 end $$;
 
 -- ---------------------------------------------------------------------------
@@ -181,7 +181,7 @@ begin
   insert into public.restaurants (id, slug, name, tagline_fr, tagline_en, cuisine, accent_color, whatsapp, phone, address, maps_url, latitude, longitude, published, status, plan_id)
   values (r, 'cafe-du-plateau', 'Café du Plateau', 'Café, viennoiseries & jus frais au cœur du Plateau', 'Coffee, pastries & fresh juice in the heart of Plateau', 'Café',
     '#6B4226', '+2250101334455', '+2250101334455', 'Avenue Chardy, Plateau',
-    'https://maps.google.com/?q=5.3230,-4.0170', 5.3230, -4.0170, true, 'active', 'essentiel');
+    'https://maps.google.com/?q=5.3230,-4.0170', 5.3230, -4.0170, true, 'active', 'tablimo');
   insert into public.memberships (restaurant_id, user_id, role) values (r, 'a0000000-0000-4000-8000-000000000004', 'owner');
   insert into public.branches (restaurant_id, name, slug, address, is_main) values (r, 'Plateau', 'plateau', 'Avenue Chardy', true);
 
@@ -243,11 +243,11 @@ cross join (values ('share'::public.counter_metric), ('call_tap'::public.counter
 -- Le Cèdre uses the dark menu theme.
 update public.restaurants set menu_theme = 'dark' where slug = 'le-cedre';
 
--- Demo subscriptions: the maquis and the café pay Essentiel (Wave / Orange Money).
+-- Demo subscriptions: the maquis and the café pay by Wave / Orange Money.
 insert into public.subscriptions (restaurant_id, plan_id, status, starts_at, paid_until, amount_fcfa, payment_method, payment_reference, recorded_by)
 values
-  ('b0000000-0000-4000-8000-000000000001', 'essentiel', 'active', current_date - 12, current_date + 18, 5000, 'wave', 'WAVE-DEMO-0002', 'a0000000-0000-4000-8000-000000000001'),
-  ('b0000000-0000-4000-8000-000000000003', 'essentiel', 'active', current_date - 25, current_date + 4, 5000, 'orange_money', 'OM-DEMO-0003', 'a0000000-0000-4000-8000-000000000001');
+  ('b0000000-0000-4000-8000-000000000001', 'tablimo', 'active', current_date - 12, current_date + 18, 10000, 'wave', 'WAVE-DEMO-0002', 'a0000000-0000-4000-8000-000000000001'),
+  ('b0000000-0000-4000-8000-000000000003', 'tablimo', 'active', current_date - 25, current_date + 4, 10000, 'orange_money', 'OM-DEMO-0003', 'a0000000-0000-4000-8000-000000000001');
 
 -- ---------------------------------------------------------------------------
 -- Arabic translations (all three demo menus)

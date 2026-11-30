@@ -95,8 +95,8 @@ describe("menu editing actions", () => {
     await service().from("plans").upsert({ id: "tiny", name: "Tiny", price_fcfa_monthly: 1000, limits: { max_dishes: 1 } }).throwOnError();
     await service().from("restaurants").update({ plan_id: "tiny" }).eq("id", r.restaurant.id).throwOnError();
     const res = await menu.saveDish(r.restaurant.id, null, { category_id: r.category.id, name_fr: "Trop", price_fcfa: 100 });
-    expect(res).toEqual({ ok: false, error: "Votre formule permet 1 plats maximum. Passez à la formule Pro pour en ajouter plus." });
-    await service().from("restaurants").update({ plan_id: "essentiel" }).eq("id", r.restaurant.id).throwOnError();
+    expect(res).toEqual({ ok: false, error: "Votre formule permet 1 plats maximum. Contactez-nous sur WhatsApp si vous avez besoin de plus." });
+    await service().from("restaurants").update({ plan_id: "tablimo" }).eq("id", r.restaurant.id).throwOnError();
     await service().from("plans").delete().eq("id", "tiny").throwOnError(); // don't leave test plans behind
   });
 });

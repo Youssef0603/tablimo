@@ -19,6 +19,22 @@ function rich(template: string, parts: Record<string, ReactNode>): ReactNode {
   });
 }
 
+function PlanSummary({ plan, on, perMonth, items }: { plan: Plan; on: boolean; perMonth: string; items: string[] }) {
+  return (
+    <>
+      <div className="flex items-baseline justify-between gap-3">
+        <span className="text-lg font-extrabold">{plan.name}</span>
+        <span className="text-lg font-extrabold tabular-nums">{formatFCFA(plan.price)}<span className="text-sm font-medium opacity-70">{perMonth}</span></span>
+      </div>
+      <ul className="mt-3 flex flex-col gap-1.5">
+        {items.map((f) => (
+          <li key={f} className="flex items-center gap-2 text-[15px]"><IconCheck size={16} strokeWidth={3} className={on ? "text-[#4ade80]" : "text-success"} />{f}</li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
 export function SubscribePanel({ restaurant, menuUrl, plans }: { restaurant: { name: string; slug: string; planId: string }; menuUrl: string; plans: Plan[] }) {
   const s = useT().settings.plan;
   const [planId, setPlanId] = useState(restaurant.planId && plans.some((p) => p.id === restaurant.planId) ? restaurant.planId : plans[0]?.id);
@@ -32,27 +48,23 @@ export function SubscribePanel({ restaurant, menuUrl, plans }: { restaurant: { n
 
   return (
     <div className="flex flex-col gap-5 pb-8">
-      <ul className="flex flex-col gap-3" role="radiogroup" aria-label={s.plans}>
-        {plans.map((p) => {
-          const on = p.id === plan.id;
-          return (
-            <li key={p.id}>
-              <button type="button" role="radio" aria-checked={on} onClick={() => setPlanId(p.id)}
-                className={cn("w-full rounded-card p-5 text-start transition-colors", on ? "bg-ink text-canvas" : "bg-surface shadow-card")}>
-                <div className="flex items-baseline justify-between gap-3">
-                  <span className="text-lg font-extrabold">{p.name}</span>
-                  <span className="text-lg font-extrabold tabular-nums">{formatFCFA(p.price)}<span className="text-sm font-medium opacity-70">{s.perMonth}</span></span>
-                </div>
-                <ul className="mt-3 flex flex-col gap-1.5">
-                  {features(p, s.features).map((f) => (
-                    <li key={f} className="flex items-center gap-2 text-[15px]"><IconCheck size={16} strokeWidth={3} className={on ? "text-[#4ade80]" : "text-success"} />{f}</li>
-                  ))}
-                </ul>
-              </button>
-            </li>
-          );
-        })}
-      </ul>
+      {plans.length === 1 ? (
+        <div className="rounded-card bg-ink p-5 text-canvas"><PlanSummary plan={plan} on perMonth={s.perMonth} items={features(plan, s.features)} /></div>
+      ) : (
+        <ul className="flex flex-col gap-3" role="radiogroup" aria-label={s.plans}>
+          {plans.map((p) => {
+            const on = p.id === plan.id;
+            return (
+              <li key={p.id}>
+                <button type="button" role="radio" aria-checked={on} onClick={() => setPlanId(p.id)}
+                  className={cn("w-full rounded-card p-5 text-start transition-colors", on ? "bg-ink text-canvas" : "bg-surface shadow-card")}>
+                  <PlanSummary plan={p} on={on} perMonth={s.perMonth} items={features(p, s.features)} />
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
 
       <div className="flex flex-col gap-2">
         <p className="text-sm font-semibold">{s.duration}</p>

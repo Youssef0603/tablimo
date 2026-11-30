@@ -3,12 +3,12 @@ import type { PostgrestError } from "@supabase/supabase-js";
 export type ActionResult<T = undefined> = { ok: true; data: T } | { ok: false; error: string };
 
 const LIMIT_LABEL: Record<string, (n: string) => string> = {
-  max_dishes: (n) => `Votre formule permet ${n} plats maximum. Passez à la formule Pro pour en ajouter plus.`,
-  max_photos: (n) => `Votre formule permet ${n} photos maximum. Passez à la formule Pro pour en ajouter plus.`,
-  max_members: (n) => `Votre formule permet ${n} membre${n === "1" ? "" : "s"} d'équipe. Passez à la formule Pro pour inviter plus de personnes.`,
-  max_branches: (n) => `Votre formule permet ${n} établissement${n === "1" ? "" : "s"}. Passez à la formule Pro pour en ajouter.`,
+  max_dishes: (n) => `Votre formule permet ${n} plats maximum. Contactez-nous sur WhatsApp si vous avez besoin de plus.`,
+  max_photos: (n) => `Votre formule permet ${n} photos maximum. Contactez-nous sur WhatsApp si vous avez besoin de plus.`,
+  max_members: (n) => `Votre formule permet ${n} membre${n === "1" ? "" : "s"} d'équipe. Contactez-nous sur WhatsApp si vous avez besoin de plus.`,
+  max_branches: (n) => `Votre formule permet ${n} établissement${n === "1" ? "" : "s"}. Contactez-nous sur WhatsApp si vous avez besoin de plus.`,
   max_table_codes: (n) => n === "0"
-    ? "Les QR codes par table sont inclus dans la formule Pro."
+    ? "Les QR codes par table ne sont pas inclus dans votre formule."
     : `Votre formule permet ${n} QR codes de table maximum.`,
 };
 

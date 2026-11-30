@@ -50,7 +50,7 @@ export async function makeRestaurant(owner: Client, name: string, publish = true
   if (publish) {
     await owner.from("restaurants").update({ published: true }).eq("id", r.id).throwOnError();
     // Paid-only platform: a published menu is public only with an active subscription.
-    await service().from("subscriptions").insert({ restaurant_id: r.id, plan_id: "essentiel", status: "active", paid_until: "2099-01-01", amount_fcfa: 5000, payment_method: "wave" }).throwOnError();
+    await service().from("subscriptions").insert({ restaurant_id: r.id, plan_id: "tablimo", status: "active", paid_until: "2099-01-01", amount_fcfa: 10000, payment_method: "wave" }).throwOnError();
   }
   const { data: c } = await owner.from("categories").insert({ restaurant_id: r.id, name_fr: "Plats" }).select().single().throwOnError();
   const { data: d } = await owner

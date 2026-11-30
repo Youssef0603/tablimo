@@ -28,7 +28,7 @@ test("admin: create on behalf, record payment, support mode (audited), suspend",
   await expect(page.getByRole("heading", { name: `Garbadrome ${stamp}` })).toBeVisible();
   await expect(page.getByText(`owner-${stamp}@test.tablimo.dev`)).toBeVisible();
 
-  // Manual payment -> Pro, paid until +1 month
+  // Manual payment (single plan), paid until +1 month
   await page.getByRole("button", { name: "Enregistrer le paiement" }).click();
   await expect(page.getByText("Paiement enregistré")).toBeVisible();
   await expect(page.getByText("subscription.payment_recorded")).toBeVisible();
@@ -52,10 +52,10 @@ test("admin: create on behalf, record payment, support mode (audited), suspend",
   await expect.poll(async () => (await diner.goto("/le-cedre"))?.status(), { timeout: 10_000 }).toBe(200);
 });
 
-test("admin: plans are editable data", async ({ page }) => {
+test("admin: one plan, editable data", async ({ page }) => {
   await loginWithEmail(page, "admin@tablimo.test", "/admin/formules");
   await expect(page.getByRole("heading", { name: "Formules" })).toBeVisible();
   const names = await page.getByLabel("Nom affiché").evaluateAll((els) => els.map((e) => (e as HTMLInputElement).value));
-  expect(names).toEqual(expect.arrayContaining(["Essentiel", "Pro"]));
+  expect(names.filter(Boolean)).toEqual(["Tablimo"]); // + the empty "new plan" form
   expect(names).not.toContain("Gratuit");
 });

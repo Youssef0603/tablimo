@@ -24,12 +24,12 @@ describe("creating a restaurant", () => {
   it("makes the creator the owner, on the default plan, active", async () => {
     const { data } = await service().from("memberships").select("user_id, role").eq("restaurant_id", r.restaurant.id).eq("role", "owner");
     expect(data).toEqual([{ user_id: ids.owner, role: "owner" }]);
-    expect(r.restaurant.plan_id).toBe("essentiel");
+    expect(r.restaurant.plan_id).toBe("tablimo");
     expect(r.restaurant.status).toBe("active");
   });
 
   it("cannot insert restaurants directly (e.g. to self-assign a paid plan)", async () => {
-    const { error } = await owner.from("restaurants").insert({ name: "Sneaky", slug: uniq("sneaky"), plan_id: "pro" });
+    const { error } = await owner.from("restaurants").insert({ name: "Sneaky", slug: uniq("sneaky"), plan_id: "tablimo" });
     expect(error?.code).toBe("42501");
   });
 
@@ -86,14 +86,16 @@ describe("roles", () => {
 
 describe("platform-only fields", () => {
   it("owner cannot change plan or status", async () => {
-    const { error } = await owner.from("restaurants").update({ plan_id: "pro" }).eq("id", r.restaurant.id);
+    await service().from("plans").upsert({ id: "autre-test", name: "Autre", price_fcfa_monthly: 1 }).throwOnError();
+    const { error } = await owner.from("restaurants").update({ plan_id: "autre-test" }).eq("id", r.restaurant.id);
+    await service().from("plans").delete().eq("id", "autre-test").throwOnError();
     expect(error?.code).toBe("42501");
     const { error: e2 } = await owner.from("restaurants").update({ status: "active" as const, name: "Roles" }).eq("id", r.restaurant.id);
     expect(e2).toBeNull(); // unchanged status is fine
   });
 
   it("owner cannot write subscriptions but can read them", async () => {
-    const { error } = await owner.from("subscriptions").insert({ restaurant_id: r.restaurant.id, plan_id: "pro", status: "active" });
+    const { error } = await owner.from("subscriptions").insert({ restaurant_id: r.restaurant.id, plan_id: "tablimo", status: "active" });
     expect(error?.code).toBe("42501");
   });
 
@@ -103,13 +105,13 @@ describe("platform-only fields", () => {
   });
 
   it("platform admin can change plan, record a payment and read any restaurant", async () => {
-    await admin.from("restaurants").update({ plan_id: "pro" }).eq("id", r.restaurant.id).throwOnError();
+    await admin.from("restaurants").update({ plan_id: "tablimo" }).eq("id", r.restaurant.id).throwOnError();
     await admin.from("subscriptions").insert({
-      restaurant_id: r.restaurant.id, plan_id: "pro", status: "active", paid_until: "2030-01-01",
+      restaurant_id: r.restaurant.id, plan_id: "tablimo", status: "active", paid_until: "2030-01-01",
       amount_fcfa: 10000, payment_method: "wave", recorded_by: ids.admin,
     }).throwOnError();
     const { data } = await owner.from("subscriptions").select("plan_id, paid_until").eq("restaurant_id", r.restaurant.id);
-    expect(data).toEqual(expect.arrayContaining([{ plan_id: "pro", paid_until: "2030-01-01" }]));
+    expect(data).toEqual(expect.arrayContaining([{ plan_id: "tablimo", paid_until: "2030-01-01" }]));
   });
 });
 
@@ -137,7 +139,7 @@ describe("admin functions", () => {
     const svc = service();
     await svc.from("subscriptions").delete().eq("restaurant_id", r.restaurant.id).throwOnError();
     const iso = (d: number) => new Date(Date.now() + d * 864e5).toISOString().slice(0, 10);
-    await svc.from("subscriptions").insert({ restaurant_id: r.restaurant.id, plan_id: "pro", status: "active", paid_until: iso(-2) }).throwOnError();
+    await svc.from("subscriptions").insert({ restaurant_id: r.restaurant.id, plan_id: "tablimo", status: "active", paid_until: iso(-2) }).throwOnError();
     // Within the 3-day grace period: still online.
     expect((await anon().rpc("get_public_menu", { p_slug: r.slug })).data).not.toBeNull();
     await svc.from("subscriptions").update({ paid_until: iso(-4) }).eq("restaurant_id", r.restaurant.id).throwOnError();
@@ -147,7 +149,7 @@ describe("admin functions", () => {
     const { data: log } = await svc.from("audit_log").select("action").eq("restaurant_id", r.restaurant.id).eq("action", "subscription.expired");
     expect(log!.length).toBeGreaterThan(0);
     // Paying again brings it back.
-    await svc.from("subscriptions").insert({ restaurant_id: r.restaurant.id, plan_id: "pro", status: "active", paid_until: iso(30) }).throwOnError();
+    await svc.from("subscriptions").insert({ restaurant_id: r.restaurant.id, plan_id: "tablimo", status: "active", paid_until: iso(30) }).throwOnError();
     expect((await anon().rpc("get_public_menu", { p_slug: r.slug })).data).not.toBeNull();
   });
 

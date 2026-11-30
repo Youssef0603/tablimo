@@ -23,7 +23,7 @@ const AR: Record<string, string> = {
   "L'heure d'ouverture et de fermeture ne peuvent pas être identiques.": "لا يمكن أن يتطابق وقت الفتح ووقت الإغلاق.",
   "Le nom du plat est requis": "اسم الطبق مطلوب",
   "Le restaurant doit garder au moins un propriétaire.": "يجب أن يبقى للمطعم مالك واحد على الأقل.",
-  "Les QR codes par table sont inclus dans la formule Pro.": "رموز QR لكل طاولة متوفرة في باقة Pro.",
+  "Les QR codes par table ne sont pas inclus dans votre formule.": "رموز QR لكل طاولة غير مشمولة في باقتك.",
   "Lien Google Maps invalide": "رابط خرائط Google غير صالح",
   "Limite de votre formule atteinte.": "تم بلوغ حد باقتك.",
   "Nom de la variante requis": "اسم الخيار مطلوب",
@@ -49,10 +49,10 @@ const AR: Record<string, string> = {
 };
 
 const AR_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
-  [/^Votre formule permet (\d+) plats maximum/, (m) => `تسمح باقتك بـ ${m[1]} طبقاً كحد أقصى. انتقل إلى باقة Pro لإضافة المزيد.`],
-  [/^Votre formule permet (\d+) photos maximum/, (m) => `تسمح باقتك بـ ${m[1]} صورة كحد أقصى. انتقل إلى باقة Pro لإضافة المزيد.`],
-  [/^Votre formule permet (\d+) membres? d'équipe/, (m) => `تسمح باقتك بـ ${m[1]} عضو في الفريق. انتقل إلى باقة Pro لدعوة المزيد.`],
-  [/^Votre formule permet (\d+) établissements?/, (m) => `تسمح باقتك بـ ${m[1]} فرع. انتقل إلى باقة Pro لإضافة المزيد.`],
+  [/^Votre formule permet (\d+) plats maximum/, (m) => `تسمح باقتك بـ ${m[1]} طبقاً كحد أقصى. تواصل معنا عبر واتساب إذا احتجت المزيد.`],
+  [/^Votre formule permet (\d+) photos maximum/, (m) => `تسمح باقتك بـ ${m[1]} صورة كحد أقصى. تواصل معنا عبر واتساب إذا احتجت المزيد.`],
+  [/^Votre formule permet (\d+) membres? d'équipe/, (m) => `تسمح باقتك بـ ${m[1]} عضو في الفريق. تواصل معنا عبر واتساب إذا احتجت المزيد.`],
+  [/^Votre formule permet (\d+) établissements?/, (m) => `تسمح باقتك بـ ${m[1]} فرع. تواصل معنا عبر واتساب إذا احتجت المزيد.`],
   [/^Votre formule permet (\d+) QR codes de table/, (m) => `تسمح باقتك بـ ${m[1]} رمز QR للطاولات كحد أقصى.`],
 ];
 

@@ -125,7 +125,7 @@ test("screenshots: dashboard screens", async ({ page }) => {
   await page.screenshot({ path: "test-results/screens/dash-dish.png", fullPage: true });
 });
 
-test("QR screen downloads a print-ready PDF and table QR codes (Pro)", async ({ page }) => {
+test("QR screen downloads a print-ready PDF and table QR codes", async ({ page }) => {
   await loginWithEmail(page, "karim@tablimo.test", "/dashboard");
   await page.goto("/dashboard/b0000000-0000-4000-8000-000000000002/qr");
   await expect(page.getByRole("img", { name: /QR code vers/ })).toBeVisible();
@@ -136,13 +136,14 @@ test("QR screen downloads a print-ready PDF and table QR codes (Pro)", async ({ 
   await page.screenshot({ path: "test-results/screens/dash-qr.png", fullPage: true });
 });
 
-test("free plan sees table QR codes as a Pro feature", async ({ page }) => {
+test("single plan: every restaurant gets table QR codes", async ({ page }) => {
   await loginWithEmail(page, "marie@tablimo.test", "/dashboard");
   await page.goto("/dashboard/b0000000-0000-4000-8000-000000000003/qr");
-  await expect(page.getByText("Disponible avec la formule Pro.")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "QR codes par table" })).toBeVisible();
+  await expect(page.getByText(/Non inclus dans votre formule/)).toHaveCount(0);
 });
 
-test("stats: KPIs, chart, top dishes, tables; free plan limited to 7 days", async ({ page }) => {
+test("stats: KPIs, chart, top dishes, tables", async ({ page }) => {
   await loginWithEmail(page, "karim@tablimo.test", "/dashboard");
   await page.goto("/dashboard/b0000000-0000-4000-8000-000000000002/stats?periode=30");
   await expect(page.getByText("Vues du menu")).toBeVisible();
@@ -152,10 +153,8 @@ test("stats: KPIs, chart, top dishes, tables; free plan limited to 7 days", asyn
   await page.screenshot({ path: "test-results/screens/dash-stats.png", fullPage: true });
 });
 
-test("stats: Essentiel has 30 days of history, 90 days is Pro", async ({ page }) => {
+test("stats: single plan includes 90 days of history", async ({ page }) => {
   await loginWithEmail(page, "marie@tablimo.test", "/dashboard");
   await page.goto("/dashboard/b0000000-0000-4000-8000-000000000003/stats?periode=90");
-  await expect(page.getByRole("link", { name: "7 jours" })).toHaveAttribute("aria-current", "page");
-  await expect(page.getByRole("link", { name: "30 jours" })).toBeVisible();
-  await expect(page.getByText("90 j · Pro")).toBeVisible();
+  await expect(page.getByRole("link", { name: "90 jours" })).toHaveAttribute("aria-current", "page");
 });
