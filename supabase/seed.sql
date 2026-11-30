@@ -108,6 +108,15 @@ begin
   select r, d, kedjenou, 'Formule Kedjenou', 'Kedjenou set menu', 'Kedjenou de poulet + attiéké + bissap', 'Chicken kedjenou + attiéké + bissap', 5000
   from generate_series(current_date - 1, current_date + 7, interval '1 day') d;
 
+  -- Several dishes of the day (a list on the menu).
+  insert into public.daily_specials (restaurant_id, valid_on, dish_id, title_fr, title_en, description_fr, description_en, price_fcfa, position)
+  select r, d, x.dish, x.fr, x.en, x.dfr, x.den, x.price, x.pos
+  from generate_series(current_date - 1, current_date + 7, interval '1 day') d,
+  lateral (values
+    ((select id from public.dishes where restaurant_id = r and name_fr = 'Attiéké poisson braisé'), 'Attiéké poisson du jour', 'Fish of the day with attiéké', 'Poisson braisé du marché, attiéké, sauce tomate', 'Market fish, attiéké, tomato sauce', 4000, 2),
+    ((select id from public.dishes where restaurant_id = r and name_fr = 'Garba'), 'Garba spécial', 'Special garba', 'Attiéké, thon frit, œuf et piment', 'Attiéké, fried tuna, egg and chilli', 1500, 3)
+  ) as x(dish, fr, en, dfr, den, price, pos);
+
   perform pg_temp.hours(r, '{0,1,2,3,6}', '11:00', '23:30');
   perform pg_temp.hours(r, '{4,5}', '11:00', '01:00');
 end $$;
@@ -302,7 +311,9 @@ begin
   perform pg_temp.arv(m, 'Petite', 'صغيرة');
   perform pg_temp.arv(m, '33 cl', '33 سل');
   perform pg_temp.arv(m, '65 cl', '65 سل');
-  update public.daily_specials set title_ar = 'وجبة كيدجينو', description_ar = 'كيدجينو دجاج + أتيكيه + بيساب' where restaurant_id = m;
+  update public.daily_specials set title_ar = 'وجبة كيدجينو', description_ar = 'كيدجينو دجاج + أتيكيه + بيساب' where restaurant_id = m and title_fr = 'Formule Kedjenou';
+  update public.daily_specials set title_ar = 'أتيكيه وسمك اليوم', description_ar = 'سمك مشوي من السوق، أتيكيه، صلصة طماطم' where restaurant_id = m and title_fr = 'Attiéké poisson du jour';
+  update public.daily_specials set title_ar = 'غاربا خاص', description_ar = 'أتيكيه، تونة مقلية، بيض وفلفل حار' where restaurant_id = m and title_fr = 'Garba spécial';
 
   -- Lebanese — Le Cèdre
   update public.restaurants set tagline_ar = 'مطبخ لبناني سخي منذ 1998', default_locale = 'fr' where id = l;
