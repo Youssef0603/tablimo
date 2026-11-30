@@ -153,7 +153,8 @@ function Menu({ menu, renderedOn }: { menu: PublicMenu; renderedOn: string }) {
   const canOrder = Boolean(r.whatsapp);
 
   return (
-    <div className="mx-auto max-w-2xl lg:max-w-6xl lg:px-6 lg:pt-6" dir={locale === "ar" ? "rtl" : "ltr"} lang={locale}>
+    <div dir={locale === "ar" ? "rtl" : "ltr"} lang={locale}>
+      <div className="mx-auto max-w-2xl lg:max-w-6xl lg:px-6 lg:pt-6">
       {!online && (
         <p role="status" className="sticky top-0 z-40 flex items-center justify-center gap-2 bg-ink px-4 py-2 text-sm text-canvas">
           <IconWifiOff size={16} /> {t.offline}
@@ -198,6 +199,7 @@ function Menu({ menu, renderedOn }: { menu: PublicMenu; renderedOn: string }) {
           </div>
         </>
       )}
+      </div>
 
       <MenuFooter menu={menu} t={t} />
 

@@ -35,7 +35,8 @@ export function MenuFooter({ menu, t }: { menu: PublicMenu; t: MenuStrings }) {
   const mapsHref = r.maps_url ?? (r.address ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${r.address}, ${r.city}`)}` : null);
   const branches = (menu.branches?.length ?? 0) > 1 ? menu.branches! : [];
   return (
-    <footer className="mt-8 flex flex-col gap-6 bg-surface-muted px-4 pt-8 pb-32">
+    <footer className="mt-8 bg-surface-muted px-4 pt-8 pb-32 lg:mt-12 lg:px-6 lg:pt-12">
+      <div className="mx-auto flex max-w-2xl flex-col gap-6 lg:max-w-6xl">
       <div className="flex flex-col gap-3">
         <p className="text-lg font-extrabold">{r.name}</p>
         {r.address && (
@@ -64,6 +65,7 @@ export function MenuFooter({ menu, t }: { menu: PublicMenu; t: MenuStrings }) {
           {t.poweredBy} <LogoMark size={16} className="inline-block align-[-3px]" /> <span className="font-extrabold text-ink">{site.name}</span> · <span className="font-semibold text-accent-text">{t.createYours}</span>
         </a>
       )}
+      </div>
     </footer>
   );
 }
