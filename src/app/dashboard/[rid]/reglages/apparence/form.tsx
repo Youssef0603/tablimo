@@ -40,28 +40,28 @@ export function AppearanceForm({ rid, logo, cover, accent, name, theme: initialT
 
       <fieldset className="flex flex-col gap-3">
         <legend className="mb-2 text-sm font-semibold">{s.color}</legend>
-        <div className="grid grid-cols-6 gap-2">
+        <div className="flex flex-wrap gap-2.5">
           {PRESETS.map((c) => (
             <button key={c} type="button" aria-label={s.colorN(c)} aria-pressed={color === c} onClick={() => setColor(c)}
-              className={cn("aspect-square rounded-full border-2", color === c ? "border-ink ring-2 ring-ink ring-offset-2" : "border-transparent")} style={{ background: c }} />
+              className={cn("size-11 shrink-0 rounded-full border border-black/10 lg:size-9", color === c && "ring-2 ring-ink ring-offset-2 ring-offset-canvas")} style={{ background: c }} />
           ))}
         </div>
         <label className="flex min-h-12 items-center gap-3 text-sm font-semibold">
-          <input type="color" value={color} onChange={(e) => setColor(e.target.value.toUpperCase())} className="size-11 cursor-pointer rounded-md border border-line-strong bg-surface" />
+          <input type="color" value={color} onChange={(e) => setColor(e.target.value.toUpperCase())} className="size-11 cursor-pointer rounded-md border border-line-strong bg-surface lg:size-9" />
           {s.otherColor(color)}
         </label>
       </fieldset>
 
       <fieldset className="flex flex-col gap-3">
         <legend className="mb-2 text-sm font-semibold">{s.bgColor}</legend>
-        <div className="grid grid-cols-6 gap-2">
+        <div className="flex flex-wrap gap-2.5">
           {BG_PRESETS.map((c) => (
             <button key={c} type="button" aria-label={s.colorN(c)} aria-pressed={bg === c} onClick={() => setBg(c)}
-              className={cn("aspect-square rounded-full border border-line-strong", bg === c && "ring-2 ring-ink ring-offset-2")} style={{ background: c }} />
+              className={cn("size-11 shrink-0 rounded-full border border-line-strong lg:size-9", bg === c && "ring-2 ring-ink ring-offset-2 ring-offset-canvas")} style={{ background: c }} />
           ))}
         </div>
         <label className="flex min-h-12 items-center gap-3 text-sm font-semibold">
-          <input type="color" value={bg ?? "#FFFFFF"} onChange={(e) => setBg(e.target.value.toUpperCase())} className="size-11 cursor-pointer rounded-md border border-line-strong bg-surface" />
+          <input type="color" value={bg ?? "#FFFFFF"} onChange={(e) => setBg(e.target.value.toUpperCase())} className="size-11 cursor-pointer rounded-md border border-line-strong bg-surface lg:size-9" />
           {bg ? s.otherColor(bg) : s.bgCustom}
         </label>
         {bg && <button type="button" onClick={() => setBg(null)} className="min-h-11 self-start rounded-full bg-surface-muted px-4 text-sm font-semibold">{s.bgStandard}</button>}
