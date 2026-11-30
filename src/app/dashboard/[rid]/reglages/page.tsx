@@ -31,7 +31,7 @@ export default async function SettingsPage({ params }: { params: Promise<{ rid: 
   return (
     <>
       <PageHeader title={s.title} />
-      <div className="mb-4 flex min-h-16 items-center justify-between gap-3 rounded-card bg-surface px-4 py-2 shadow-card">
+      <div className="mb-4 flex min-h-16 items-center justify-between gap-3 rounded-card bg-surface px-4 py-2 shadow-card lg:hidden">
         <span className="font-semibold">{t.lang.label}</span>
         <LanguageSwitch />
       </div>
@@ -48,7 +48,7 @@ export default async function SettingsPage({ params }: { params: Promise<{ rid: 
       </ul>
       <div className="mt-6 flex flex-col items-center gap-2 text-sm text-ink-muted">
         <p>{s.connected} {isPhoneAuthEmail(user.email) ? s.byPhone : <bdi dir="ltr">{user.email}</bdi>}</p>
-        <form action="/auth/signout" method="post"><button className="min-h-11 font-semibold text-danger">{s.signOut}</button></form>
+        <form action="/auth/signout" method="post" className="lg:hidden"><button className="min-h-11 font-semibold text-danger">{s.signOut}</button></form>
       </div>
     </>
   );
