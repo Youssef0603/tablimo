@@ -27,7 +27,7 @@ export function DishRow({ dish, locale, t, qty, canOrder, onOpen, onQuickAdd }: 
         <h3 className={cn("text-base font-semibold leading-snug", !dish.available && "text-ink-muted")}>{name}</h3>
         {desc && <p className="line-clamp-2 text-sm text-ink-muted">{desc}</p>}
         <div className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1">
-          <PriceLabel dish={dish} t={t} className={cn("text-[15px] font-semibold tabular-nums", !dish.available && "text-ink-muted line-through")} />
+          <PriceLabel dish={dish} t={t} className={cn("text-[15px] font-semibold tabular-nums", dish.available ? "text-accent-text" : "text-ink-muted line-through")} />
           {!dish.available && <span className="rounded-full bg-warning-soft px-2 py-0.5 text-xs font-bold text-warning">{t.soldOut}</span>}
         </div>
         <Tags tags={dish.tags} locale={locale} className="mt-0.5" />

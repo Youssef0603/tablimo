@@ -26,7 +26,7 @@ export function DishCarousel({ id, title, dishes, minCount = 1, locale, t, qtyOf
                   <Img path={d.image_path!} sizes="(min-width: 1024px) 200px, 148px" max={400} className="aspect-square w-full rounded-card" />
                 </div>
                 <p className="mt-2 line-clamp-2 text-sm leading-snug font-semibold">{name}</p>
-                <PriceLabel dish={d} t={t} className="text-sm text-ink-muted tabular-nums" />
+                <PriceLabel dish={d} t={t} className="text-sm font-semibold text-accent-text tabular-nums" />
               </button>
               {canOrder && d.available && (
                 <AddButton qty={qtyOf(d.id)} label={t.quickAdd(name)} onClick={() => onQuickAdd(d)} className="absolute top-[104px] end-2 lg:top-[156px]" />

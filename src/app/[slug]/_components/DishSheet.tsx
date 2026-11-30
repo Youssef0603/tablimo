@@ -42,7 +42,7 @@ function Body({ dish, locale, t, canOrder, onAdd }: { dish: PublicDish; locale: 
     <div className="flex flex-col gap-5">
       <div className="flex flex-col gap-1.5">
         {dish.image_path && <h2 className="text-2xl font-extrabold">{tr(dish, "name", locale)}</h2>}
-        <PriceLabel dish={dish} t={t} className="text-lg font-semibold tabular-nums" />
+        <PriceLabel dish={dish} t={t} className="text-lg font-semibold text-accent-text tabular-nums" />
         {desc && <p className="text-[15px] leading-relaxed text-ink-muted">{desc}</p>}
         <Tags tags={dish.tags} locale={locale} className="mt-1 text-sm" />
         {!dish.available && <p className="mt-1 self-start rounded-full bg-warning-soft px-3 py-1 text-sm font-bold text-warning">{t.soldOut}</p>}

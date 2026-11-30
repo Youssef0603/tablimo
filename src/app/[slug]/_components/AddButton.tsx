@@ -12,7 +12,8 @@ export function AddButton({ qty, label, onClick, className, flat }: { qty: numbe
       className={cn(
         "grid size-10 place-items-center rounded-full font-bold transition-transform active:scale-90",
         !flat && "shadow-float",
-        qty > 0 ? "bg-accent text-on-accent" : flat ? "bg-surface-muted text-ink" : "bg-surface-raised text-ink",
+        flat && qty === 0 ? "bg-accent-soft text-accent-text" : "bg-accent text-on-accent",
+        qty > 0 && "ring-2 ring-surface-raised",
         className,
       )}
     >

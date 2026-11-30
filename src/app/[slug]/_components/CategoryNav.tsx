@@ -69,7 +69,7 @@ export function CategoryNav({
                 onClick={(e) => { e.preventDefault(); onSelect(c.id); }}
                 className={cn(
                   "flex h-10 shrink-0 items-center rounded-full px-4 text-sm font-semibold whitespace-nowrap transition-colors",
-                  active === c.id ? "bg-ink text-canvas" : "text-ink-muted hover:text-ink",
+                  active === c.id ? "bg-accent text-on-accent" : "text-ink-muted hover:text-ink",
                 )}
               >
                 {c.label}
