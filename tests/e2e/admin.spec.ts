@@ -54,8 +54,7 @@ test("admin: create on behalf, record payment, support mode (audited), suspend",
 
 test("admin: one plan, editable data", async ({ page }) => {
   await loginWithEmail(page, "admin@tablimo.test", "/admin/formules");
-  await expect(page.getByRole("heading", { name: "Formules" })).toBeVisible();
-  const names = await page.getByLabel("Nom affiché").evaluateAll((els) => els.map((e) => (e as HTMLInputElement).value));
-  expect(names.filter(Boolean)).toEqual(["Tablimo"]); // + the empty "new plan" form
-  expect(names).not.toContain("Gratuit");
+  await expect(page.getByRole("heading", { name: "Formule" })).toBeVisible();
+  await expect(page.getByLabel("Nom de la formule")).toHaveValue("Tablimo");
+  await expect(page.getByText("Nouvelle formule")).toHaveCount(0);
 });

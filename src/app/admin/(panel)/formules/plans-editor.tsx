@@ -1,42 +1,83 @@
 "use client";
-import { useState } from "react";
-import { Button, Card, Input, Toggle } from "@/components/ui";
+import { useState, type ReactNode } from "react";
+import { Button, Input, Toggle } from "@/components/ui";
 import { useAction } from "@/components/dashboard/use-action";
+import { formatFCFA } from "@/lib/format";
 import { savePlan } from "@/server/actions/admin";
 
-const LIMITS: [string, string][] = [["max_dishes", "Plats max"], ["max_photos", "Photos max"], ["stats_history_days", "Historique stats (jours)"], ["max_branches", "Établissements"], ["max_table_codes", "QR de table"], ];
-const FEATURES: [string, string][] = [["remove_branding", "Sans mention Tablimo"], ["translations", "Traductions EN"], ["table_qr", "QR par table"], ["menu_import_help", "Saisie du menu papier"]];
 type Plan = { id: string; name: string; price_fcfa_monthly: number; active: boolean; sort: number; limits: Record<string, number>; features: Record<string, boolean> };
 
-export function PlansEditor({ plans }: { plans: Plan[] }) {
+const LIMITS: { key: string; label: string; unit: string }[] = [
+  { key: "max_dishes", label: "Plats", unit: "plats" },
+  { key: "max_photos", label: "Photos", unit: "photos" },
+  { key: "max_table_codes", label: "QR codes de table", unit: "tables" },
+  { key: "max_branches", label: "Établissements", unit: "adresses" },
+  { key: "stats_history_days", label: "Historique des statistiques", unit: "jours" },
+];
+const FEATURES: { key: string; label: string; hint: string }[] = [
+  { key: "translations", label: "Menu en plusieurs langues", hint: "Anglais et arabe en plus du français." },
+  { key: "table_qr", label: "QR code par table", hint: "Statistiques et commandes WhatsApp par table." },
+  { key: "menu_import_help", label: "Saisie du menu papier", hint: "Le restaurant envoie une photo, vous saisissez le menu." },
+  { key: "remove_branding", label: "Sans mention « Menu créé avec Tablimo »", hint: "Masque le lien Tablimo en bas du menu." },
+];
+const num = (s: string) => Number(s.replace(/\D/g, "") || 0);
+
+/** One section of the settings page: title and help on the left, controls on the right. */
+function Section({ title, hint, children }: { title: string; hint: string; children: ReactNode }) {
   return (
-    <div className="flex flex-col gap-4">
-      {plans.map((p) => <PlanCard key={p.id} plan={p} />)}
-      <PlanCard plan={{ id: "", name: "", price_fcfa_monthly: 0, active: true, sort: plans.length, limits: {}, features: {} }} isNew />
-    </div>
+    <section className="grid gap-4 px-5 py-6 md:grid-cols-[220px_minmax(0,1fr)] md:gap-10 md:px-6">
+      <div><h2 className="text-sm font-semibold">{title}</h2><p className="mt-1 text-sm text-ink-muted">{hint}</p></div>
+      <div>{children}</div>
+    </section>
   );
 }
 
-function PlanCard({ plan, isNew }: { plan: Plan; isNew?: boolean }) {
+export function PlanEditor({ plan }: { plan: Plan }) {
   const [p, setP] = useState(plan);
+  const [saved, setSaved] = useState(plan);
   const { run, pending } = useAction();
+  const dirty = JSON.stringify(p) !== JSON.stringify(saved);
+
+  async function save() {
+    const res = await run(() => savePlan(p), { success: "Formule enregistrée" });
+    if (res.ok) setSaved(p);
+  }
+
   return (
-    <Card className="flex flex-col gap-3 p-4">
-      <h2 className="font-bold">{isNew ? "Nouvelle formule" : p.name}</h2>
-      <div className="grid grid-cols-2 gap-3">
-        <Input label="Identifiant" value={p.id} disabled={!isNew} onChange={(e) => setP({ ...p, id: e.target.value })} />
-        <Input label="Nom affiché" value={p.name} onChange={(e) => setP({ ...p, name: e.target.value })} />
-        <Input label="Prix mensuel" inputMode="numeric" suffix="FCFA" value={String(p.price_fcfa_monthly)} onChange={(e) => setP({ ...p, price_fcfa_monthly: Number(e.target.value.replace(/\D/g, "") || 0) })} />
-        <Input label="Ordre" inputMode="numeric" value={String(p.sort)} onChange={(e) => setP({ ...p, sort: Number(e.target.value.replace(/\D/g, "") || 0) })} />
-        {LIMITS.map(([k, l]) => (
-          <Input key={k} label={l} inputMode="numeric" value={p.limits[k] != null ? String(p.limits[k]) : ""} onChange={(e) => setP({ ...p, limits: { ...p.limits, [k]: Number(e.target.value.replace(/\D/g, "") || 0) } })} />
-        ))}
-      </div>
+    <div className="overflow-hidden rounded-xl border border-line bg-surface">
       <div className="divide-y divide-line">
-        {FEATURES.map(([k, l]) => <Toggle key={k} label={l} checked={Boolean(p.features[k])} onChange={(v) => setP({ ...p, features: { ...p.features, [k]: v } })} />)}
-        <Toggle label="Formule active (proposée)" checked={p.active} onChange={(v) => setP({ ...p, active: v })} />
+        <Section title="Tarif" hint="Ce que paie un restaurant chaque mois. Affiché sur le site et dans l'espace des restaurants.">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Input label="Nom de la formule" value={p.name} onChange={(e) => setP({ ...p, name: e.target.value })} maxLength={40} />
+            <Input label="Prix par mois" inputMode="numeric" suffix="FCFA" value={p.price_fcfa_monthly ? String(p.price_fcfa_monthly) : ""}
+              onChange={(e) => setP({ ...p, price_fcfa_monthly: num(e.target.value) })} hint={p.price_fcfa_monthly ? `${formatFCFA(p.price_fcfa_monthly)} / mois` : "Obligatoire : pas de formule gratuite."} />
+          </div>
+        </Section>
+
+        <Section title="Limites" hint="Le maximum autorisé par restaurant.">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {LIMITS.map((l) => (
+              <Input key={l.key} label={l.label} inputMode="numeric" suffix={l.unit} value={p.limits[l.key] != null ? String(p.limits[l.key]) : ""}
+                onChange={(e) => setP({ ...p, limits: { ...p.limits, [l.key]: num(e.target.value) } })} />
+            ))}
+          </div>
+        </Section>
+
+        <Section title="Inclus" hint="Les fonctionnalités dont profitent les restaurants.">
+          <div className="-my-2 divide-y divide-line">
+            {FEATURES.map((f) => (
+              <Toggle key={f.key} label={f.label} description={f.hint} checked={Boolean(p.features[f.key])}
+                onChange={(v) => setP({ ...p, features: { ...p.features, [f.key]: v } })} />
+            ))}
+          </div>
+        </Section>
       </div>
-      <Button loading={pending} disabled={!p.id || !p.name} onClick={() => run(() => savePlan(p), { success: "Formule enregistrée" })}>Enregistrer</Button>
-    </Card>
+
+      <div className="flex flex-wrap items-center justify-end gap-3 border-t border-line bg-surface-muted/50 px-5 py-3 md:px-6">
+        {dirty && <span className="me-auto text-sm text-ink-muted">Modifications non enregistrées</span>}
+        <Button variant="secondary" size="sm" disabled={!dirty || pending} onClick={() => setP(saved)}>Annuler</Button>
+        <Button size="sm" loading={pending} disabled={!dirty || !p.name.trim() || p.price_fcfa_monthly <= 0} onClick={save}>Enregistrer</Button>
+      </div>
+    </div>
   );
 }
