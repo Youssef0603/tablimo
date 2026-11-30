@@ -75,7 +75,7 @@ const dishInput = z.object({
 
 export type DishInput = z.input<typeof dishInput>;
 
-export async function saveDish(rid: string, id: string | null, input: DishInput): Promise<ActionResult<{ id: string }>> {
+export async function saveDish(rid: string, id: string | null, input: DishInput): Promise<ActionResult<{ id: string; slug: string }>> {
   const p = dishInput.safeParse(input);
   if (!p.success) return fail(p.error.issues[0]!.message);
   const { variants, ...fields } = p.data;
@@ -92,7 +92,8 @@ export async function saveDish(rid: string, id: string | null, input: DishInput)
     }
     const { error: ve } = await supabase.rpc("set_dish_variants", { p_dish: dishId, p_variants: variants });
     if (ve) return fail(friendlyError(ve));
-    return ok({ id: dishId });
+    const { data: saved } = await supabase.from("dishes").select("slug").eq("id", dishId).single();
+    return ok({ id: dishId, slug: saved?.slug ?? dishId });
   });
 }
 
@@ -130,10 +131,12 @@ export async function setDishImage(rid: string, dishId: string, path: string | n
   });
 }
 
-export async function duplicateDish(rid: string, dishId: string): Promise<ActionResult<{ id: string }>> {
+export async function duplicateDish(rid: string, dishId: string): Promise<ActionResult<{ id: string; slug: string }>> {
   return withMenu(rid, async ({ supabase }) => {
     const { data, error } = await supabase.rpc("duplicate_dish", { p_dish: dishId });
-    return error ? fail(friendlyError(error)) : ok({ id: data as string });
+    if (error) return fail(friendlyError(error));
+    const { data: copy } = await supabase.from("dishes").select("slug").eq("id", data as string).single();
+    return ok({ id: data as string, slug: copy?.slug ?? (data as string) });
   });
 }
 

@@ -7,7 +7,7 @@ import { cn } from "@/lib/cn";
 export function CategoryNav({
   items, active, onSelect, t, searching, setSearching, query, setQuery, className,
 }: {
-  items: { id: string; label: string }[];
+  items: { id: string; anchor: string; label: string }[];
   active: string | null;
   onSelect: (id: string) => void;
   t: MenuStrings;
@@ -63,7 +63,7 @@ export function CategoryNav({
             {items.map((c) => (
               <a
                 key={c.id}
-                href={`#c-${c.id}`}
+                href={`#${c.anchor}`}
                 data-cat={c.id}
                 aria-current={active === c.id ? "true" : undefined}
                 onClick={(e) => { e.preventDefault(); onSelect(c.id); }}

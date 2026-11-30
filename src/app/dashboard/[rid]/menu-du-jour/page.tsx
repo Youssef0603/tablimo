@@ -6,7 +6,8 @@ import { getRestaurantContext } from "@/server/services/restaurant-context";
 import { SpecialsEditor } from "./specials-editor";
 
 export default async function SpecialsPage({ params, searchParams }: { params: Promise<{ rid: string }>; searchParams: Promise<{ jour?: string }> }) {
-  const { rid } = await params;
+  const { rid: ref } = await params;
+  const { restaurant: { id: rid }, dash } = await getRestaurantContext(ref);
   const { jour } = await searchParams;
   const { supabase, restaurant } = await getRestaurantContext(rid);
   const t = await getT();
@@ -21,9 +22,10 @@ export default async function SpecialsPage({ params, searchParams }: { params: P
   ]);
   return (
     <>
-      <PageHeader title={t.menuEditor.specials.title} back={`/dashboard/${rid}`} subtitle={t.menuEditor.specials.subtitle} />
+      <PageHeader title={t.menuEditor.specials.title} back={`${dash}`} subtitle={t.menuEditor.specials.subtitle} />
       <SpecialsEditor
         rid={rid}
+        basePath={`${dash}/menu-du-jour`}
         day={day}
         isTomorrow={day === tomorrow}
         yesterday={yesterday}

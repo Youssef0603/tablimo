@@ -65,7 +65,7 @@ export function AdminMenu({ rid, base, menu }: { rid: string; base: string; menu
         </div>
         <div className="flex gap-2">
           <Button variant="secondary" size="sm" onClick={newCat} icon={<IconPlus size={16} />}>Catégorie</Button>
-          <Link href={`${base}/nouveau${selected !== "all" ? `?categorie=${selected}` : ""}`} className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-ink px-3.5 text-sm font-medium text-canvas hover:opacity-90"><IconPlus size={16} /> Ajouter un plat</Link>
+          <Link href={`${base}/nouveau${selected !== "all" ? `?categorie=${menu.find((c) => c.id === selected)?.slug ?? ""}` : ""}`} className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-ink px-3.5 text-sm font-medium text-canvas hover:opacity-90"><IconPlus size={16} /> Ajouter un plat</Link>
         </div>
       </div>
 
@@ -87,13 +87,13 @@ export function AdminMenu({ rid, base, menu }: { rid: string; base: string; menu
               <header className="flex items-center justify-between gap-3 border-b border-line px-4 py-3">
                 <h2 className="flex items-center gap-2 font-semibold">{c.name_fr} {!c.visible && <span className="rounded-full bg-surface-muted px-2 py-0.5 text-xs font-medium text-ink-muted">Masquée</span>}</h2>
                 <div className="flex items-center gap-1">
-                  <Link href={`${base}/nouveau?categorie=${c.id}`} className="inline-flex h-8 items-center gap-1 rounded-lg px-2.5 text-sm font-medium text-ink-muted hover:bg-surface-muted hover:text-ink"><IconPlus size={15} /> Plat</Link>
+                  <Link href={`${base}/nouveau?categorie=${c.slug}`} className="inline-flex h-8 items-center gap-1 rounded-lg px-2.5 text-sm font-medium text-ink-muted hover:bg-surface-muted hover:text-ink"><IconPlus size={15} /> Plat</Link>
                   <button type="button" onClick={() => editCat(c)} aria-label={`Modifier la catégorie ${c.name_fr}`} className="grid size-8 place-items-center rounded-lg text-ink-muted hover:bg-surface-muted hover:text-ink"><IconSettings size={16} /></button>
                 </div>
               </header>
               {c.dishes.length === 0 ? <p className="px-4 py-6 text-center text-sm text-ink-muted">Aucun plat dans cette catégorie.</p> : (
                 <ul className="divide-y divide-line">
-                  {c.dishes.map((d) => <DishLine key={d.id} rid={rid} d={d} href={`${base}/${d.id}`} run={run}
+                  {c.dishes.map((d) => <DishLine key={d.id} rid={rid} d={d} href={`${base}/${d.slug}`} run={run}
                     onDuplicate={() => run(() => duplicateDish(rid, d.id), { success: "Plat dupliqué" })}
                     onDelete={() => setToDelete({ kind: "dish", id: d.id, name: d.name_fr })} />)}
                 </ul>

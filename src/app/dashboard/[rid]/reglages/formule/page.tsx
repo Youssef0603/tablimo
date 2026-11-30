@@ -8,7 +8,8 @@ import { SubscribePanel } from "./subscribe";
 const arDate = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("ar-u-nu-latn", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 
 export default async function PlanPage({ params }: { params: Promise<{ rid: string }> }) {
-  const { rid } = await params;
+  const { rid: ref } = await params;
+  const { restaurant: { id: rid }, dash } = await getRestaurantContext(ref);
   const [{ supabase, restaurant: r }, t, locale] = await Promise.all([getRestaurantContext(rid), getT(), getUiLocale()]);
   const s = t.settings.plan;
   const date = locale === "ar" ? arDate : frDate;
@@ -18,7 +19,7 @@ export default async function PlanPage({ params }: { params: Promise<{ rid: stri
   ]);
   return (
     <>
-      <PageHeader title={s.title} back={`/dashboard/${rid}/reglages`} />
+      <PageHeader title={s.title} back={`${dash}/reglages`} />
       <div className={sub.active ? "mb-5 rounded-card bg-success-soft p-4" : "mb-5 rounded-card bg-warning-soft p-4"}>
         {sub.active ? (
           <>

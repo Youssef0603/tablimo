@@ -137,3 +137,19 @@ describe("settings actions", () => {
     r.slug = `${old}-v2`;
   });
 });
+
+describe("readable addresses", () => {
+  it("dishes and categories get a name-based slug, unique per restaurant", async () => {
+    const { data: r } = await service().from("restaurants").insert({ name: "Slugs", slug: `slugs-${Date.now().toString(36)}` }).select("id").single().throwOnError();
+    const { data: c } = await service().from("categories").insert({ restaurant_id: r!.id, name_fr: "Grillades & Braisés" }).select("id, slug").single().throwOnError();
+    expect(c!.slug).toBe("grillades-braises");
+    const add = (name_fr: string) => service().from("dishes").insert({ restaurant_id: r!.id, category_id: c!.id, name_fr, price_fcfa: 1000 }).select("id, slug").single().throwOnError();
+    const a = (await add("Poulet braisé")).data!, b = (await add("Poulet braisé")).data!;
+    expect([a.slug, b.slug]).toEqual(["poulet-braise", "poulet-braise-2"]);
+    expect((await add("Nouveau")).data!.slug).toBe("nouveau-plat"); // never clashes with the "new dish" page
+    await service().from("dishes").update({ name_fr: "Poulet DG" }).eq("id", a.id).throwOnError();
+    const { data: renamed } = await service().from("dishes").select("slug").eq("id", a.id).single();
+    expect(renamed!.slug).toBe("poulet-dg");
+    await service().from("restaurants").delete().eq("id", r!.id);
+  });
+});

@@ -199,7 +199,8 @@ export async function startSupportSession(rid: string, target = "home"): Promise
   const a = await requireAdmin();
   if (!a) redirect("/");
   await a.supabase.rpc("log_admin_action", { p_restaurant: rid, p_action: "support.impersonate" });
-  redirect(`/dashboard/${rid}${SUPPORT_TARGETS[target] ?? ""}`);
+  const slug = await slugOf(a.supabase, rid);
+  redirect(`/dashboard/${slug ?? rid}${SUPPORT_TARGETS[target] ?? ""}`);
 }
 
 const planSchema = z.object({

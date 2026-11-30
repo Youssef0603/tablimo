@@ -19,12 +19,12 @@ const digits = (s: string) => s.replace(/[^\d]/g, "");
 export function DishForm({ rid, dish, categories, defaultCategory, translations, menuHref, dishHrefPrefix, desktop }: {
   rid: string; dish: DishRow | null; categories: { id: string; name_fr: string }[]; defaultCategory: string; translations: boolean;
   /** Where to go after saving or deleting (the admin panel has its own pages). */
-  menuHref?: string; dishHrefPrefix?: string;
+  menuHref: string; dishHrefPrefix: string;
   /** Admin panel: plain footer instead of the phone's floating save bar. */
   desktop?: boolean;
 }) {
-  const menuPath = menuHref ?? `/dashboard/${rid}/menu`;
-  const dishPath = (id: string) => `${dishHrefPrefix ?? `/dashboard/${rid}/menu/plat`}/${id}`;
+  const menuPath = menuHref;
+  const dishPath = (slug: string) => `${dishHrefPrefix}/${slug}`;
   const router = useRouter();
   const { run, pending } = useAction();
   const t = useT();
@@ -172,7 +172,7 @@ export function DishForm({ rid, dish, categories, defaultCategory, translations,
         <div className="flex flex-col gap-2 border-t border-line pt-5">
           <Button variant="secondary" block loading={pending} onClick={async () => {
             const res = await run(() => duplicateDish(rid, dish.id), { success: td.duplicated, refresh: false });
-            if (res.ok) router.push(dishPath(res.data.id));
+            if (res.ok) router.push(dishPath(res.data.slug));
           }}>{td.duplicate}</Button>
           {confirmDelete ? (
             <div className="rounded-md bg-danger-soft p-3">

@@ -17,7 +17,7 @@ function priceText(d: EditableDish, from: (price: string) => string) {
   return d.price_fcfa != null ? formatFCFA(d.price_fcfa) : "—";
 }
 
-export function MenuEditor({ rid, menu, categoryNamesAr }: { rid: string; menu: EditableCategory[]; categoryNamesAr: Record<string, string> }) {
+export function MenuEditor({ rid, base, menu, categoryNamesAr }: { rid: string; base: string; menu: EditableCategory[]; categoryNamesAr: Record<string, string> }) {
   const { run, pending } = useAction();
   const t = useT();
   const te = t.menuEditor.editor;
@@ -82,10 +82,10 @@ export function MenuEditor({ rid, menu, categoryNamesAr }: { rid: string; menu: 
                 label={(d) => d.name_fr}
                 onReorder={(ids) => run(() => reorderDishes(rid, c.id, ids), { success: te.orderSaved })}
                 className="divide-y divide-line overflow-hidden rounded-t-card bg-surface shadow-card"
-                render={(d, handle) => <DishLine rid={rid} dish={d} handle={handle} />}
+                render={(d, handle) => <DishLine rid={rid} base={base} dish={d} handle={handle} />}
               />
             )}
-            <Link href={`/dashboard/${rid}/menu/plat/nouveau?categorie=${c.id}`}
+            <Link href={`${base}/menu/plat/nouveau?categorie=${c.slug}`}
               className={cn("flex min-h-12 items-center justify-center gap-2 border-t border-line bg-surface text-sm font-bold text-accent-text shadow-card", c.dishes.length ? "rounded-b-card" : "rounded-card border-t-0")}>
               <IconPlus size={18} /> {te.addDish}
             </Link>
@@ -97,14 +97,14 @@ export function MenuEditor({ rid, menu, categoryNamesAr }: { rid: string; menu: 
   );
 }
 
-function DishLine({ rid, dish, handle }: { rid: string; dish: EditableDish; handle: React.ReactNode }) {
+function DishLine({ rid, base, dish, handle }: { rid: string; base: string; dish: EditableDish; handle: React.ReactNode }) {
   const [available, setAvailable] = useState(dish.available);
   const { run } = useAction();
   const te = useT().menuEditor.editor;
   return (
     <div className="flex items-center gap-1 py-1.5 pe-2 ps-0.5">
       {handle}
-      <Link href={`/dashboard/${rid}/menu/plat/${dish.id}`} className="flex min-h-14 min-w-0 flex-1 items-center gap-3">
+      <Link href={`${base}/menu/plat/${dish.slug}`} className="flex min-h-14 min-w-0 flex-1 items-center gap-3">
         {dish.image_path ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={imageUrl(dish.image_path, 400)} alt="" width={56} height={56} loading="lazy" className="size-14 shrink-0 rounded-xl object-cover" />

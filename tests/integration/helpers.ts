@@ -35,7 +35,7 @@ export async function makeRestaurant(owner: Client, name: string, publish = true
   const slug = uniq(name.toLowerCase().replace(/[^a-z0-9]+/g, "-"));
   // Only the platform creates restaurants: insert with the service role, then give `owner` access.
   const { data: { user } } = await owner.auth.getUser();
-  const { data: r, error } = await service().from("restaurants").insert({ name, slug }).select().single();
+  const { data: r, error } = await service().from("restaurants").insert({ name, slug, status: "active" }).select().single();
   if (error) throw error;
   await service().from("memberships").insert({ restaurant_id: r.id, user_id: user!.id, role: "owner" }).throwOnError();
   if (publish) {

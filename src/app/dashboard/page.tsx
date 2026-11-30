@@ -13,7 +13,7 @@ export default async function DashboardHome({ searchParams }: { searchParams: Pr
   const { user, memberships, isPlatformAdmin } = await requireSession();
   const { liste, action } = await searchParams;
   const shortcut = action === "prix" || action === "menu-du-jour" ? `/${action}` : "";
-  if (memberships.length === 1 && !liste && !isPlatformAdmin) redirect(`/dashboard/${memberships[0]!.restaurant!.id}${shortcut}`);
+  if (memberships.length === 1 && !liste && !isPlatformAdmin) redirect(`/dashboard/${memberships[0]!.restaurant!.slug}${shortcut}`);
   const t = await getT();
   const who = isPhoneAuthEmail(user.email) ? "" : user.email ?? "";
   return (
@@ -52,7 +52,7 @@ export default async function DashboardHome({ searchParams }: { searchParams: Pr
                   <p className="truncate font-bold">{r!.name}</p>
                   <p className="text-sm text-ink-muted">{t.roles[role]} · {r!.published ? t.list.online : t.list.draft}</p>
                 </div>
-                <Link href={`/dashboard/${r!.id}`} className="min-h-11 content-center rounded-full px-3 text-sm font-semibold text-accent-text hover:bg-accent-soft">
+                <Link href={`/dashboard/${r!.slug}`} className="min-h-11 content-center rounded-full px-3 text-sm font-semibold text-accent-text hover:bg-accent-soft">
                   {t.list.manage}
                 </Link>
               </Card>

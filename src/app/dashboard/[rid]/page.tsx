@@ -13,7 +13,8 @@ import { CopyLink } from "./_components/CopyLink";
 const nf = new Intl.NumberFormat("fr-FR");
 
 export default async function DashboardHome({ params }: { params: Promise<{ rid: string }> }) {
-  const { rid } = await params;
+  const { rid: ref } = await params;
+  const { restaurant: { id: rid }, dash } = await getRestaurantContext(ref);
   const { supabase, restaurant: r, user, isPlatformAdmin } = await getRestaurantContext(rid);
   const [t, locale] = await Promise.all([getT(), getUiLocale()]);
   const h = t.menuEditor.home;
@@ -34,15 +35,15 @@ export default async function DashboardHome({ params }: { params: Promise<{ rid:
   const sum = (metric: string, day?: string) => (counters ?? []).filter((c) => c.metric === metric && (!day || c.day === day)).reduce((s, c) => s + c.count, 0);
 
   const checklist = [
-    { done: (dishCount ?? 0) > 0, label: h.stepDishes, href: `/dashboard/${rid}/menu` },
-    { done: Boolean(r.whatsapp), label: h.stepWhatsapp, href: `/dashboard/${rid}/reglages/infos` },
-    { done: Boolean(r.logo_path && r.cover_path), label: h.stepBranding, href: `/dashboard/${rid}/reglages/apparence` },
-    { done: (hoursCount ?? 0) > 0, label: h.stepHours, href: `/dashboard/${rid}/reglages/horaires` },
-    { done: subState.active, label: h.stepSubscription, href: `/dashboard/${rid}/reglages/formule` },
+    { done: (dishCount ?? 0) > 0, label: h.stepDishes, href: `${dash}/menu` },
+    { done: Boolean(r.whatsapp), label: h.stepWhatsapp, href: `${dash}/reglages/infos` },
+    { done: Boolean(r.logo_path && r.cover_path), label: h.stepBranding, href: `${dash}/reglages/apparence` },
+    { done: (hoursCount ?? 0) > 0, label: h.stepHours, href: `${dash}/reglages/horaires` },
+    { done: subState.active, label: h.stepSubscription, href: `${dash}/reglages/formule` },
     { done: r.published, label: h.stepPublish, href: null },
   ];
   const setupDone = checklist.every((c) => c.done);
-  const base = `/dashboard/${rid}`;
+  const base = `${dash}`;
   const fmtDate = (iso: string) => locale === "ar"
     ? new Date(`${iso}T00:00:00Z`).toLocaleDateString("ar-u-nu-latn", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })
     : frDate(iso);

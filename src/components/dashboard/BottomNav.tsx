@@ -6,10 +6,9 @@ import { useT } from "@/i18n/client";
 import { cn } from "@/lib/cn";
 
 /** Floating pill tab bar (thumb-friendly). */
-export function BottomNav({ rid }: { rid: string }) {
+export function BottomNav({ base }: { base: string }) {
   const path = usePathname();
   const t = useT();
-  const base = `/dashboard/${rid}`;
   const items = [
     { href: base, label: t.nav.home, icon: IconHome, match: (p: string) => p === base || ["/prix", "/disponibilite", "/menu-du-jour"].some((s) => p.startsWith(base + s)) },
     { href: `${base}/menu`, label: t.nav.menu, icon: IconList, match: (p: string) => p.startsWith(`${base}/menu`) && !p.startsWith(`${base}/menu-du-jour`) },

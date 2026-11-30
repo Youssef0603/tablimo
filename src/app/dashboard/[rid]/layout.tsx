@@ -7,7 +7,8 @@ import { getT } from "@/i18n/server";
 import { getRestaurantContext } from "@/server/services/restaurant-context";
 
 export default async function RestaurantDashboardLayout({ children, params }: { children: React.ReactNode; params: Promise<{ rid: string }> }) {
-  const { rid } = await params;
+  const { rid: ref } = await params;
+  const { restaurant: { id: rid }, dash } = await getRestaurantContext(ref);
   const { restaurant, supportMode, memberships, supabase } = await getRestaurantContext(rid);
   const t = await getT();
   // Every page an admin opens in someone else's dashboard is audited.
@@ -22,7 +23,7 @@ export default async function RestaurantDashboardLayout({ children, params }: { 
       )}
       <header className="sticky top-0 z-20 bg-surface-muted/85 backdrop-blur-xl">
         <div className="mx-auto flex max-w-md items-center gap-3 px-4 py-2.5">
-          <Link href={memberships.length > 1 ? "/dashboard?liste=1" : `/dashboard/${rid}`} className="flex min-h-11 min-w-0 flex-1 items-center gap-2.5">
+          <Link href={memberships.length > 1 ? "/dashboard?liste=1" : `${dash}`} className="flex min-h-11 min-w-0 flex-1 items-center gap-2.5">
             {restaurant.logo_path ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={imageUrl(restaurant.logo_path, 400)} alt="" width={36} height={36} className="size-9 shrink-0 rounded-xl object-cover" />
@@ -40,7 +41,7 @@ export default async function RestaurantDashboardLayout({ children, params }: { 
       </header>
       <OfflineBanner />
       <main className="mx-auto max-w-md px-4 pt-3">{children}</main>
-      <BottomNav rid={rid} />
+      <BottomNav base={dash} />
     </div>
   );
 }

@@ -1,30 +1,30 @@
 import { notFound } from "next/navigation";
 import { PageHeader } from "@/components/dashboard/PageHeader";
 import { getT } from "@/i18n/server";
+import { loadDishCategories, loadDishForEdit } from "@/server/services/menu-admin";
 import { getRestaurantContext } from "@/server/services/restaurant-context";
 import { DishForm } from "./dish-form";
 
 export default async function DishPage({ params, searchParams }: { params: Promise<{ rid: string; dishId: string }>; searchParams: Promise<{ categorie?: string }> }) {
-  const { rid, dishId } = await params;
+  const { rid: ref, dishId } = await params;
+  const { restaurant: { id: rid }, dash } = await getRestaurantContext(ref);
   const { categorie } = await searchParams;
   const { supabase, restaurant } = await getRestaurantContext(rid);
   const t = await getT();
-  const { data: categories } = await supabase.from("categories").select("id, name_fr").eq("restaurant_id", rid).order("position");
-  let dish = null;
-  if (dishId !== "nouveau") {
-    const { data } = await supabase.from("dishes").select("*, dish_variants(id, name_fr, name_en, name_ar, price_fcfa, position)").eq("id", dishId).eq("restaurant_id", rid).maybeSingle();
-    if (!data) notFound();
-    dish = { ...data, dish_variants: [...data.dish_variants].sort((a, b) => a.position - b.position) };
-  }
+  const { categories, defaultCategory } = await loadDishCategories(supabase, rid, categorie);
+  const dish = dishId === "nouveau" ? null : await loadDishForEdit(supabase, rid, dishId);
+  if (dishId !== "nouveau" && !dish) notFound();
   const plan = restaurant.plan as { features?: { translations?: boolean } } | null;
   return (
     <>
-      <PageHeader title={dish ? t.menuEditor.dish.editTitle : t.menuEditor.dish.newTitle} back={`/dashboard/${rid}/menu`} />
+      <PageHeader title={dish ? t.menuEditor.dish.editTitle : t.menuEditor.dish.newTitle} back={`${dash}/menu`} />
       <DishForm
         rid={rid}
+        menuHref={`${dash}/menu`}
+        dishHrefPrefix={`${dash}/menu/plat`}
         dish={dish}
-        categories={categories ?? []}
-        defaultCategory={categorie ?? categories?.[0]?.id ?? ""}
+        categories={categories}
+        defaultCategory={defaultCategory}
         translations={plan?.features?.translations !== false}
       />
     </>

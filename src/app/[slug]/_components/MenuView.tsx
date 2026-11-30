@@ -7,6 +7,7 @@ import { menuTheme } from "@/lib/color";
 import { zonedParts } from "@/lib/hours";
 import { menuStrings, tr } from "@/lib/i18n";
 import type { PublicDish, PublicMenu } from "@/lib/menu-types";
+import { slugify } from "@/lib/slug";
 import { normalizeSearch } from "@/lib/text";
 import { CategoryNav } from "./CategoryNav";
 import { DishRow } from "./DishRow";
@@ -96,10 +97,22 @@ function Menu({ menu, renderedOn }: { menu: PublicMenu; renderedOn: string }) {
     return () => io.disconnect();
   }, [searching, menu]);
 
+  // Readable section anchors from the category names ("#grillades"), never database ids.
+  const anchors = useMemo(() => {
+    const used = new Set<string>();
+    return new Map(menu.categories.map((c) => {
+      const base = slugify(c.name_fr) || "categorie";
+      let a = base;
+      for (let n = 2; used.has(a); n++) a = `${base}-${n}`;
+      used.add(a);
+      return [c.id, a] as const;
+    }));
+  }, [menu]);
+
   const scrollTo = useCallback((id: string) => {
     setActive(id);
-    document.getElementById(`c-${id}`)?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
-  }, []);
+    document.getElementById(anchors.get(id) ?? "")?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+  }, [anchors]);
 
   const openDish = useCallback((id: string) => {
     if (!dishes.has(id)) return;
@@ -153,7 +166,7 @@ function Menu({ menu, renderedOn }: { menu: PublicMenu; renderedOn: string }) {
 
           <CategoryNav
             className="mt-6"
-            items={menu.categories.map((c) => ({ id: c.id, label: tr(c, "name", locale) }))}
+            items={menu.categories.map((c) => ({ id: c.id, anchor: anchors.get(c.id) ?? "", label: tr(c, "name", locale) }))}
             active={active} onSelect={scrollTo} t={t}
             searching={searching} setSearching={setSearching} query={query} setQuery={setQuery}
           />
@@ -161,7 +174,7 @@ function Menu({ menu, renderedOn }: { menu: PublicMenu; renderedOn: string }) {
           <div className="flex flex-col gap-4 pt-2">
             {visibleCategories.length === 0 && <EmptyState icon="🔍" title={t.noResults(query)} description={t.noResultsHint} />}
             {visibleCategories.map((c) => (
-              <section key={c.id} id={`c-${c.id}`} data-section={c.id} aria-labelledby={`h-${c.id}`} className="scroll-mt-16 px-4 pt-4">
+              <section key={c.id} id={anchors.get(c.id)} data-section={c.id} aria-labelledby={`h-${c.id}`} className="scroll-mt-16 px-4 pt-4">
                 <h2 id={`h-${c.id}`} className="text-[22px] font-extrabold">{tr(c, "name", locale)}</h2>
                 {tr(c, "description", locale) && <p className="mt-1 text-sm text-ink-muted">{tr(c, "description", locale)}</p>}
                 <ul className="mt-1 divide-y divide-line">

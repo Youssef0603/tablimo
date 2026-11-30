@@ -11,18 +11,19 @@ import { atLeast, getRestaurantContext } from "@/server/services/restaurant-cont
 type Item = { href: string; label: string; hint: ReactNode; icon: ComponentType<SVGProps<SVGSVGElement> & { size?: number }>; min: "editor" | "manager" | "owner" };
 
 export default async function SettingsPage({ params }: { params: Promise<{ rid: string }> }) {
-  const { rid } = await params;
+  const { rid: ref } = await params;
+  const { restaurant: { id: rid }, dash } = await getRestaurantContext(ref);
   const [{ restaurant: r, role, user }, t] = await Promise.all([getRestaurantContext(rid), getT()]);
   const s = t.settings.hub;
   const plan = r.plan as { name: string } | null;
-  const base = `/dashboard/${rid}/reglages`;
+  const base = `${dash}/reglages`;
   const items: Item[] = [
     { href: `${base}/infos`, label: s.info.label, hint: s.info.hint, icon: IconInfo, min: "manager" },
     { href: `${base}/apparence`, label: s.appearance.label, hint: s.appearance.hint, icon: IconPalette, min: "manager" },
     { href: `${base}/horaires`, label: s.hours.label, hint: s.hours.hint, icon: IconClock, min: "manager" },
     { href: `${base}/lien`, label: s.link.label, hint: <bdi dir="ltr">{site.domain}/{r.slug}</bdi>, icon: IconLink, min: "manager" },
     { href: `${base}/etablissements`, label: s.branches.label, hint: s.branches.hint, icon: IconPin, min: "manager" },
-    { href: `/dashboard/${rid}/qr`, label: s.qr.label, hint: s.qr.hint, icon: IconQr, min: "editor" },
+    { href: `${dash}/qr`, label: s.qr.label, hint: s.qr.hint, icon: IconQr, min: "editor" },
     { href: `${base}/import`, label: s.import.label, hint: s.import.hint, icon: IconUpload, min: "editor" },
     { href: `${base}/formule`, label: s.plan.label, hint: plan?.name ?? "", icon: IconCrown, min: "manager" },
     { href: `${base}/compte`, label: s.account.label, hint: s.account.hint, icon: IconUsers, min: "editor" },

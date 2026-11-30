@@ -8,7 +8,8 @@ import { loadStats } from "@/server/services/stats";
 import { BarChart } from "./bar-chart";
 
 export default async function StatsPage({ params, searchParams }: { params: Promise<{ rid: string }>; searchParams: Promise<{ periode?: string }> }) {
-  const { rid } = await params;
+  const { rid: ref } = await params;
+  const { restaurant: { id: rid }, dash } = await getRestaurantContext(ref);
   const { periode } = await searchParams;
   const [{ supabase, restaurant: r }, t, locale] = await Promise.all([getRestaurantContext(rid), getT(), getUiLocale()]);
   const s = t.settings.stats;
@@ -29,7 +30,7 @@ export default async function StatsPage({ params, searchParams }: { params: Prom
           const allowed = options.includes(d);
           const cls = cn("flex min-h-10 flex-1 items-center justify-center rounded-sm text-sm font-semibold", range === d ? "bg-surface shadow-card" : "text-ink-muted", !allowed && "opacity-50");
           return allowed
-            ? <Link key={d} href={`/dashboard/${rid}/stats?periode=${d}`} aria-current={range === d ? "page" : undefined} className={cls}>{s.days(d)}</Link>
+            ? <Link key={d} href={`${dash}/stats?periode=${d}`} aria-current={range === d ? "page" : undefined} className={cls}>{s.days(d)}</Link>
             : <span key={d} className={cls} title={s.proTitle}>{s.proDays(d)}</span>;
         })}
       </nav>
