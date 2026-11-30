@@ -80,7 +80,7 @@ async function slugOf(supabase: Awaited<ReturnType<typeof createUserClient>>, ri
   return data?.slug ?? null;
 }
 
-export async function adminCreateRestaurant(input: { name: string; slug?: string; whatsapp?: string } & Contact): Promise<ActionResult<{ id: string; password?: string }>> {
+export async function adminCreateRestaurant(input: { name: string; slug?: string; whatsapp?: string } & Contact): Promise<ActionResult<{ id: string; slug: string; password?: string }>> {
   const a = await requireAdmin();
   if (!a) return fail(FORBIDDEN);
   const p = z.object({ name: z.string().trim().min(2, "Nom requis").max(80), slug: z.string().optional(), whatsapp: z.string().optional() }).and(contact).safeParse(input);
@@ -101,9 +101,9 @@ export async function adminCreateRestaurant(input: { name: string; slug?: string
     const { error: me } = await a.supabase.from("memberships").insert({ restaurant_id: r.id, user_id: u.id, role: "owner" });
     if (me) return fail(friendlyError(me));
     await a.supabase.rpc("log_admin_action", { p_restaurant: r.id, p_action: "restaurant.owner_assigned", p_details: { user_id: u.id } });
-    return ok({ id: r.id, password: u.password });
+    return ok({ id: r.id, slug: r.slug, password: u.password });
   }
-  return ok({ id: r.id });
+  return ok({ id: r.id, slug: r.slug });
 }
 
 export async function transferOwnership(rid: string, input: Contact): Promise<ActionResult<{ password?: string }>> {

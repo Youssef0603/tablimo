@@ -6,11 +6,13 @@ import { startSupportSession } from "@/server/actions/admin";
 import { Badge } from "../../ui";
 import { loadAdminRestaurant } from "./data";
 import { RestaurantTabs } from "./tabs";
+import { adminRestaurantPath } from "../../paths";
 
-export default async function AdminRestaurantLayout({ children, params }: { children: React.ReactNode; params: Promise<{ id: string }> }) {
-  const { id } = await params;
-  const { r, paid, live } = await loadAdminRestaurant(id);
-  const base = `/admin/restaurants/${id}`;
+export default async function AdminRestaurantLayout({ children, params }: { children: React.ReactNode; params: Promise<{ ref: string }> }) {
+  const { ref } = await params;
+  const { r, paid, live } = await loadAdminRestaurant(ref);
+  const id = r.id;
+  const base = adminRestaurantPath(r);
   return (
     // The admin works in French; the reused editors read their texts from this.
     <UiLocaleRoot locale="fr">

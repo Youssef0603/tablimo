@@ -8,7 +8,8 @@ import { site } from "@/config/site";
 import { normalizeCIPhone } from "@/lib/format";
 import { slugify } from "@/lib/slug";
 import { adminCheckSlug, adminCreateRestaurant } from "@/server/actions/admin";
-import { AccessShare } from "../[id]/access";
+import { AccessShare } from "../[ref]/access";
+import { adminRestaurantPath } from "../../paths";
 import { FormCard, FormSection } from "../../ui";
 
 type F = { name: string; slug: string; whatsapp: string; ownerName: string; phone: string; email: string };
@@ -18,7 +19,7 @@ export function NewRestaurantForm() {
   const [f, setF] = useState<F>({ name: "", slug: "", whatsapp: "", ownerName: "", phone: "", email: "" });
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
-  const [created, setCreated] = useState<{ id: string; password?: string } | null>(null);
+  const [created, setCreated] = useState<{ id: string; slug: string; password?: string } | null>(null);
   const [slugState, setSlugState] = useState<{ slug: string; available: boolean } | null>(null);
   const bind = (k: keyof F) => ({ value: f[k], onChange: (e: { target: { value: string } }) => setF({ ...f, [k]: e.target.value }) });
   const slug = slugify(f.slug || f.name);
@@ -40,12 +41,12 @@ export function NewRestaurantForm() {
     const res = await adminCreateRestaurant({ name: f.name, slug, whatsapp: f.whatsapp || f.phone, email: f.email || null, phone: f.phone || null, fullName: f.ownerName || null });
     setLoading(false);
     if (!res.ok) { setError(res.error); return; }
-    setCreated({ id: res.data.id, password: res.data.password });
+    setCreated(res.data);
   }
 
   if (created) {
     return (
-      <FormCard footer={<Link href={`/admin/restaurants/${created.id}/menu`} className="inline-flex h-10 items-center rounded-lg bg-ink px-4 text-sm font-semibold text-canvas hover:opacity-90">Remplir le menu</Link>}>
+      <FormCard footer={<Link href={adminRestaurantPath(created, "/menu")} className="inline-flex h-10 items-center rounded-lg bg-ink px-4 text-sm font-semibold text-canvas hover:opacity-90">Remplir le menu</Link>}>
         <FormSection title="Restaurant créé" hint="Il n'est pas encore en ligne : remplissez le menu, enregistrez le paiement puis mettez-le en ligne.">
           <p className="flex items-center gap-2 font-semibold"><span className="grid size-6 place-items-center rounded-full bg-success text-white"><IconCheck size={14} strokeWidth={3} /></span>{f.name}</p>
           <p className="mt-1 text-sm text-ink-muted" dir="ltr">{site.domain}/{slugState?.slug ?? slug}</p>
@@ -60,7 +61,7 @@ export function NewRestaurantForm() {
               <AccessShare restaurant={f.name} owner={{ email: f.email || null, phone: normalizeCIPhone(f.phone) }} password={created.password}
                 sendTo={normalizeCIPhone(f.phone) ?? normalizeCIPhone(f.whatsapp)} />
             </div>
-          ) : <Link href={`/admin/restaurants/${created.id}`} className="text-sm font-medium underline">Ouvrir la fiche</Link>}
+          ) : <Link href={adminRestaurantPath(created)} className="text-sm font-medium underline">Ouvrir la fiche</Link>}
         </FormSection>
       </FormCard>
     );

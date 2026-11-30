@@ -2,9 +2,10 @@ import { QrTools } from "@/app/dashboard/[rid]/qr/qr-tools";
 import { site } from "@/config/site";
 import { loadAdminRestaurant } from "../data";
 
-export default async function AdminQrPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
-  const { supabase, r } = await loadAdminRestaurant(id);
+export default async function AdminQrPage({ params }: { params: Promise<{ ref: string }> }) {
+  const { ref } = await params;
+  const { supabase, r } = await loadAdminRestaurant(ref);
+  const id = r.id;
   const { data: tables } = await supabase.from("table_codes").select("id, label, zone").eq("restaurant_id", id).order("created_at");
   const plan = r.plan as { features?: { table_qr?: boolean } } | null;
   return (

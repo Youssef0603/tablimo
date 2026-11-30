@@ -2,11 +2,12 @@ import Link from "next/link";
 import { cn } from "@/lib/cn";
 import { requireAdminPage } from "@/server/services/admin";
 import { auditLabel } from "../audit-labels";
+import { adminRestaurantPath } from "../paths";
 import { AdminHeader, table } from "../ui";
 
 export default async function AdminJournal() {
   const { supabase } = await requireAdminPage();
-  const { data } = await supabase.from("audit_log").select("id, action, created_at, restaurant_id, restaurant:restaurants(name)")
+  const { data } = await supabase.from("audit_log").select("id, action, created_at, restaurant_id, restaurant:restaurants(name, slug)")
     .neq("action", "support.page_view").order("created_at", { ascending: false }).limit(100);
   const rows = data ?? [];
   return (
@@ -22,7 +23,7 @@ export default async function AdminJournal() {
                   <tr key={l.id} className={table.tr}>
                     <td className={cn(table.td, "whitespace-nowrap text-ink-muted tabular-nums")}>{new Date(l.created_at).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" })}</td>
                     <td className={cn(table.td, "font-medium")}>{auditLabel(l.action)}</td>
-                    <td className={table.td}>{l.restaurant_id ? <Link className="hover:underline" href={`/admin/restaurants/${l.restaurant_id}`}>{(l.restaurant as { name: string } | null)?.name ?? "—"}</Link> : <span className="text-ink-muted">Plateforme</span>}</td>
+                    <td className={table.td}>{l.restaurant_id ? <Link className="hover:underline" href={adminRestaurantPath({ id: l.restaurant_id, slug: (l.restaurant as { slug: string } | null)?.slug ?? l.restaurant_id })}>{(l.restaurant as { name: string } | null)?.name ?? "—"}</Link> : <span className="text-ink-muted">Plateforme</span>}</td>
                   </tr>
                 ))}
               </tbody>

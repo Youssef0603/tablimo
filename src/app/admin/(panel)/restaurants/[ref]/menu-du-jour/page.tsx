@@ -2,11 +2,13 @@ import { zonedParts } from "@/lib/hours";
 import { loadEditableMenu } from "@/server/services/menu-admin";
 import { AdminSpecials } from "./admin-specials";
 import { loadAdminRestaurant } from "../data";
+import { adminRestaurantPath } from "../../../paths";
 
-export default async function AdminSpecialsPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ jour?: string }> }) {
-  const { id } = await params;
+export default async function AdminSpecialsPage({ params, searchParams }: { params: Promise<{ ref: string }>; searchParams: Promise<{ jour?: string }> }) {
+  const { ref } = await params;
   const { jour } = await searchParams;
-  const { supabase, r } = await loadAdminRestaurant(id);
+  const { supabase, r } = await loadAdminRestaurant(ref);
+  const id = r.id;
   const today = zonedParts(new Date(), r.timezone).isoDate;
   const tomorrow = zonedParts(new Date(Date.now() + 864e5), r.timezone).isoDate;
   const yesterday = zonedParts(new Date(Date.now() - 864e5), r.timezone).isoDate;
@@ -18,7 +20,7 @@ export default async function AdminSpecialsPage({ params, searchParams }: { para
   ]);
   const dayLabel = new Date(`${day}T00:00:00Z`).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
   return (
-    <AdminSpecials rid={id} base={`/admin/restaurants/${id}/menu-du-jour`} day={day} dayLabel={dayLabel} isTomorrow={day === tomorrow} yesterday={yesterday}
+    <AdminSpecials rid={id} base={adminRestaurantPath(r, "/menu-du-jour")} day={day} dayLabel={dayLabel} isTomorrow={day === tomorrow} yesterday={yesterday}
       canCopyYesterday={(yesterdayCount ?? 0) > 0 && day === today} specials={specials ?? []}
       dishes={menu.flatMap((c) => c.dishes.map((d) => ({ id: d.id, name: d.name_fr, nameAr: d.name_ar, price: d.price_fcfa ?? d.dish_variants[0]?.price_fcfa ?? null, description: d.description_fr, descriptionAr: d.description_ar })))} />
   );

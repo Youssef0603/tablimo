@@ -1,9 +1,10 @@
 import { loadAdminRestaurant } from "../data";
 import { AdminHours, AdminInfo, AdminSlug } from "./admin-info";
 
-export default async function AdminInfoPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
-  const { supabase, r } = await loadAdminRestaurant(id);
+export default async function AdminInfoPage({ params }: { params: Promise<{ ref: string }> }) {
+  const { ref } = await params;
+  const { supabase, r } = await loadAdminRestaurant(ref);
+  const id = r.id;
   const { data: hours } = await supabase.from("opening_hours").select("weekday, opens_at, closes_at").eq("restaurant_id", id).is("branch_id", null).order("weekday").order("opens_at");
   return (
     <div className="flex max-w-5xl flex-col gap-6">

@@ -4,14 +4,16 @@ import { notFound } from "next/navigation";
 import { requireAdminPage } from "@/server/services/admin";
 
 /** The restaurant an admin page is about, loaded once per request. */
-export const loadAdminRestaurant = cache(async (id: string) => {
-  if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
+export const loadAdminRestaurant = cache(async (ref: string) => {
+  // `ref` is the restaurant's menu link (readable URLs) or, for old links, its id.
+  const key = decodeURIComponent(ref).toLowerCase();
+  if (!/^[a-z0-9-]{1,64}$/.test(key)) notFound();
+  const byId = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(key);
   const { supabase } = await requireAdminPage();
-  const [{ data: r }, { data: subs }] = await Promise.all([
-    supabase.from("restaurants").select("*, plan:plans(id, name, limits, features)").eq("id", id).maybeSingle(),
-    supabase.from("subscriptions").select("*").eq("restaurant_id", id).order("created_at", { ascending: false }),
-  ]);
+  const { data: r } = await supabase.from("restaurants").select("*, plan:plans(id, name, limits, features)").eq(byId ? "id" : "slug", key).maybeSingle();
   if (!r) notFound();
+  const id = r.id;
+  const { data: subs } = await supabase.from("subscriptions").select("*").eq("restaurant_id", id).order("created_at", { ascending: false });
   // Same rule as the database: paid, with 3 days of grace.
   const graceLimit = new Date(Date.now() - 3 * 864e5).toISOString().slice(0, 10);
   const active = (subs ?? []).filter((s) => s.status === "active" && (!s.paid_until || s.paid_until >= graceLimit));

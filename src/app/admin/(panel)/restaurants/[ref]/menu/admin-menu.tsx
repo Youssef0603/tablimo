@@ -17,13 +17,12 @@ import type { EditableCategory, EditableDish } from "@/server/services/menu-admi
 type CatForm = { id: string | null; name_fr: string; name_en: string; name_ar: string; visible: boolean };
 const digits = (s: string) => s.replace(/\D/g, "");
 
-export function AdminMenu({ rid, menu }: { rid: string; menu: EditableCategory[] }) {
+export function AdminMenu({ rid, base, menu }: { rid: string; base: string; menu: EditableCategory[] }) {
   const { run, pending } = useAction();
   const [selected, setSelected] = useState<string>("all");
   const [query, setQuery] = useState("");
   const [cat, setCat] = useState<CatForm | null>(null);
   const [toDelete, setToDelete] = useState<{ kind: "dish" | "category"; id: string; name: string } | null>(null);
-  const base = `/admin/restaurants/${rid}/menu`;
   const total = menu.reduce((s, c) => s + c.dishes.length, 0);
 
   const q = normalizeSearch(query);

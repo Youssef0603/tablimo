@@ -6,9 +6,10 @@ import { loadAdminRestaurant, shortDate } from "../data";
 
 const METHOD: Record<string, string> = { wave: "Wave", orange_money: "Orange Money", mtn_momo: "MTN MoMo", moov_money: "Moov Money", cash: "Espèces", bank: "Virement", other: "Autre" };
 
-export default async function AdminBillingPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
-  const { supabase, subs, paid, paidUntil } = await loadAdminRestaurant(id);
+export default async function AdminBillingPage({ params }: { params: Promise<{ ref: string }> }) {
+  const { ref } = await params;
+  const { supabase, subs, paid, paidUntil, r } = await loadAdminRestaurant(ref);
+  const id = r.id;
   const { data: plans } = await supabase.from("plans").select("id, name, price_fcfa_monthly").eq("active", true).order("sort");
   const total = subs.reduce((s, x) => s + (x.amount_fcfa ?? 0), 0);
   return (

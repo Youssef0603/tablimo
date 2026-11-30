@@ -4,11 +4,13 @@ import { IconChevronLeft } from "@/components/icons";
 import { DishForm } from "@/app/dashboard/[rid]/menu/plat/[dishId]/dish-form";
 import { Panel } from "../../../../ui";
 import { loadAdminRestaurant } from "../../data";
+import { adminRestaurantPath } from "../../../../paths";
 
-export default async function AdminDishPage({ params, searchParams }: { params: Promise<{ id: string; dishId: string }>; searchParams: Promise<{ categorie?: string }> }) {
-  const { id, dishId } = await params;
+export default async function AdminDishPage({ params, searchParams }: { params: Promise<{ ref: string; dishId: string }>; searchParams: Promise<{ categorie?: string }> }) {
+  const { ref, dishId } = await params;
   const { categorie } = await searchParams;
-  const { supabase } = await loadAdminRestaurant(id);
+  const { supabase, r } = await loadAdminRestaurant(ref);
+  const id = r.id;
   const { data: categories } = await supabase.from("categories").select("id, name_fr").eq("restaurant_id", id).order("position");
   let dish = null;
   if (dishId !== "nouveau") {
@@ -17,7 +19,7 @@ export default async function AdminDishPage({ params, searchParams }: { params: 
     if (!data) notFound();
     dish = { ...data, dish_variants: [...data.dish_variants].sort((a, b) => a.position - b.position) };
   }
-  const menu = `/admin/restaurants/${id}/menu`;
+  const menu = adminRestaurantPath(r, "/menu");
   return (
     <div className="mx-auto max-w-3xl">
       <Link href={menu} className="mb-3 inline-flex items-center gap-1 text-sm font-medium text-ink-muted hover:text-ink"><IconChevronLeft size={16} /> Menu</Link>

@@ -4,6 +4,7 @@ import { IconPlus, IconSearch } from "@/components/icons";
 import { cn } from "@/lib/cn";
 import { formatCIPhone } from "@/lib/format";
 import { requireAdminPage } from "@/server/services/admin";
+import { adminRestaurantPath } from "./paths";
 import { RefreshButton } from "./refresh";
 import { AdminHeader, Badge, FilterChips, Pagination, iconButton, table } from "./ui";
 
@@ -95,7 +96,7 @@ export default async function AdminRestaurants({ searchParams }: { searchParams:
                   {shown.map((r) => (
                     <tr key={r.id} className={cn(table.tr, "relative")}>
                       <td className={table.td}>
-                        <Link href={`/admin/restaurants/${r.id}`} className="font-semibold after:absolute after:inset-0">{r.name}</Link>
+                        <Link href={adminRestaurantPath(r)} className="font-semibold after:absolute after:inset-0">{r.name}</Link>
                         <p className="text-[13px] text-ink-muted">/{r.slug}</p>
                       </td>
                       <td className={cn(table.td, "text-ink-muted")} dir="ltr">{r.owner_phone ? formatCIPhone(r.owner_phone) : r.owner_email ?? "À compléter"}</td>
@@ -111,7 +112,7 @@ export default async function AdminRestaurants({ searchParams }: { searchParams:
             <ul className="divide-y divide-line border-t border-line md:hidden">
               {shown.map((r) => (
                 <li key={r.id}>
-                  <Link href={`/admin/restaurants/${r.id}`} className="flex items-center justify-between gap-3 px-4 py-3.5 active:bg-surface-muted">
+                  <Link href={adminRestaurantPath(r)} className="flex items-center justify-between gap-3 px-4 py-3.5 active:bg-surface-muted">
                     <div className="min-w-0"><p className="truncate font-semibold">{r.name}</p><p className="text-[13px] text-ink-muted">{r.dishes} plats · payé jusqu&apos;au {fmtDate(r.paid_until)}</p></div>
                     {state(r)}
                   </Link>

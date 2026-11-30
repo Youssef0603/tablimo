@@ -1,4 +1,5 @@
 "use client";
+import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import { IconPlus, IconX } from "@/components/icons";
 import { useAction } from "@/components/dashboard/use-action";
@@ -66,6 +67,8 @@ export function AdminInfo({ rid, initial }: { rid: string; initial: Info }) {
 }
 
 export function AdminSlug({ rid, slug }: { rid: string; slug: string }) {
+  const router = useRouter();
+  const pathname = usePathname();
   const [value, setValue] = useState(slug);
   const [current, setCurrent] = useState(slug);
   const [error, setError] = useState<string | null>(null);
@@ -74,7 +77,10 @@ export function AdminSlug({ rid, slug }: { rid: string; slug: string }) {
   async function save() {
     setError(null);
     const res = await run(() => changeSlug(rid, value), { success: "Lien modifié" });
-    if (res.ok) { setCurrent(res.data.slug); setValue(res.data.slug); } else setError(res.error);
+    if (!res.ok) { setError(res.error); return; }
+    setCurrent(res.data.slug); setValue(res.data.slug);
+    // This page's address contains the link: follow it.
+    router.replace(pathname.replace(`/restaurants/${current}`, `/restaurants/${res.data.slug}`));
   }
   return (
     <FormCard footer={<SaveBar dirty={next !== current} pending={pending} error={error} onCancel={() => setValue(current)} onSave={save} />}>

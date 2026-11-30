@@ -6,13 +6,15 @@ import { Panel } from "../../ui";
 import { OwnerAccess } from "./access";
 import { loadAdminRestaurant, shortDate } from "./data";
 import { OnlineToggle } from "./online";
+import { adminRestaurantPath } from "../../paths";
 
 const nf = new Intl.NumberFormat("fr-FR");
 
-export default async function AdminRestaurantOverview({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
-  const { supabase, r, paid, paidUntil, live } = await loadAdminRestaurant(id);
-  const base = `/admin/restaurants/${id}`;
+export default async function AdminRestaurantOverview({ params }: { params: Promise<{ ref: string }> }) {
+  const { ref } = await params;
+  const { supabase, r, paid, paidUntil, live } = await loadAdminRestaurant(ref);
+  const id = r.id;
+  const base = adminRestaurantPath(r);
   const weekAgo = new Date(Date.now() - 6 * 864e5).toISOString().slice(0, 10);
   const [{ data: members }, { data: log }, { count: dishes }, { count: hours }, { data: counters }] = await Promise.all([
     supabase.from("memberships").select("user_id").eq("restaurant_id", id),
