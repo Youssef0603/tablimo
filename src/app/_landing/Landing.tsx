@@ -10,7 +10,7 @@ import { RequestForm } from "./RequestForm";
 
 const COPY = {
   fr: {
-    signIn: "Se connecter", badge: "🇨🇮 Fait pour Abidjan",
+    badge: "🇨🇮 Fait pour Abidjan",
     title: <>Le menu qui donne <span className="text-brand">faim</span>, en un scan.</>,
     lead: "Photos, prix en FCFA, menu du jour et commandes WhatsApp. Pour les maquis, restaurants, cafés et lounges. Sans application pour vos clients.",
     create: "Demander mon menu", example: "Voir un exemple",
@@ -43,7 +43,7 @@ const COPY = {
     menuLang: "",
   },
   ar: {
-    signIn: "تسجيل الدخول", badge: "🇨🇮 صُنع لأبيدجان",
+    badge: "🇨🇮 صُنع لأبيدجان",
     title: <>قائمة طعام <span className="text-brand">تفتح الشهية</span>، بمسحة واحدة.</>,
     lead: "صور، أسعار بالفرنك الإفريقي، طبق اليوم وطلبات عبر واتساب. للمطاعم والمقاهي والصالات. بدون تطبيق لزبائنك.",
     create: "اطلب قائمتي", example: "شاهد مثالاً",
@@ -114,7 +114,6 @@ export async function Landing({ locale, features = planFeatures }: { locale: UiL
           <span className="text-xl font-black tracking-tight">{site.name}<span className="text-brand">.</span></span>
           <div className="flex items-center gap-2">
             <Link href={c.otherLang.href} lang={locale === "ar" ? "fr" : "ar"} className="flex h-11 items-center rounded-full px-3 text-sm font-semibold">{c.otherLang.label}</Link>
-            <Link href={`/connexion?lang=${locale}`} className="flex h-11 items-center rounded-full bg-white/15 px-5 text-sm font-semibold backdrop-blur-md">{c.signIn}</Link>
           </div>
         </header>
 
