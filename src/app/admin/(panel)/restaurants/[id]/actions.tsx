@@ -1,6 +1,6 @@
 "use client";
 import { useState, type FormEvent } from "react";
-import { Button, Card, Input, Toggle, fieldClass } from "@/components/ui";
+import { Button, Input, Toggle, fieldClass } from "@/components/ui";
 import { useAction } from "@/components/dashboard/use-action";
 import { recordPayment, setRestaurantPlan, setRestaurantStatus, transferOwnership } from "@/server/actions/admin";
 
@@ -25,8 +25,8 @@ export function AdminRestaurantActions({ rid, status, planId, plans }: { rid: st
 
   return (
     <>
-      <Card className="flex flex-col gap-3 p-4">
-        <h2 className="font-bold">Enregistrer un paiement</h2>
+      <section className="flex flex-col gap-3 rounded-xl border border-line bg-surface p-5">
+        <h2 className="font-semibold">Enregistrer un paiement</h2>
         <form onSubmit={submitPayment} className="grid grid-cols-2 gap-3">
           <div className="col-span-2 flex flex-col gap-1.5">
             <label htmlFor="pay-plan" className="text-sm font-semibold">Formule</label>
@@ -45,10 +45,10 @@ export function AdminRestaurantActions({ rid, status, planId, plans }: { rid: st
           <Input label="Référence" value={pay.reference} onChange={(e) => setPay({ ...pay, reference: e.target.value })} />
           <Button type="submit" className="col-span-2" loading={pending}>Enregistrer le paiement</Button>
         </form>
-      </Card>
+      </section>
 
-      <Card className="flex flex-col gap-3 p-4">
-        <h2 className="font-bold">Formule et statut</h2>
+      <section className="flex flex-col gap-3 rounded-xl border border-line bg-surface p-5">
+        <h2 className="font-semibold">Formule et statut</h2>
         <div className="flex flex-col gap-1.5">
           <label htmlFor="plan" className="text-sm font-semibold">Changer la formule (sans paiement)</label>
           <select id="plan" className={fieldClass} defaultValue={planId} onChange={(e) => run(() => setRestaurantPlan(rid, e.target.value), { success: "Formule changée" })}>
@@ -58,10 +58,10 @@ export function AdminRestaurantActions({ rid, status, planId, plans }: { rid: st
         <Toggle label="Restaurant actif" description={status === "suspended" ? "Suspendu : le menu public est hors ligne" : "Le menu public est accessible"}
           checked={status !== "suspended"} disabled={pending}
           onChange={(v) => run(() => setRestaurantStatus(rid, v ? "active" : "suspended"), { success: v ? "Réactivé" : "Suspendu" })} />
-      </Card>
+      </section>
 
-      <Card className="flex flex-col gap-3 p-4">
-        <h2 className="font-bold">Transférer la propriété</h2>
+      <section className="flex flex-col gap-3 rounded-xl border border-line bg-surface p-5">
+        <h2 className="font-semibold">Changer de propriétaire</h2>
         <form onSubmit={submitOwner} className="flex flex-col gap-3">
           <Input label="E-mail du nouveau propriétaire" type="email" value={owner.email} onChange={(e) => setOwner({ ...owner, email: e.target.value })} />
           <Input label="ou téléphone" type="tel" value={owner.phone} onChange={(e) => setOwner({ ...owner, phone: e.target.value })} placeholder="07 07 12 34 56" />
@@ -69,7 +69,7 @@ export function AdminRestaurantActions({ rid, status, planId, plans }: { rid: st
           <Button type="submit" variant="secondary" loading={pending} disabled={!owner.email && !owner.phone}>Transférer</Button>
         </form>
         {newPassword && <p className="rounded-md bg-success-soft p-3 text-[15px]">Nouveau compte créé. Mot de passe temporaire : <strong className="font-mono">{newPassword}</strong></p>}
-      </Card>
+      </section>
     </>
   );
 }

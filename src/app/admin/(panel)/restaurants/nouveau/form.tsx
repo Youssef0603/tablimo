@@ -25,7 +25,7 @@ export function NewRestaurantForm() {
   }
   if (created) {
     return (
-      <div className="flex max-w-md flex-col gap-4 rounded-card bg-surface p-5 shadow-card">
+      <div className="flex flex-col gap-4">
         <p className="text-lg font-bold">Restaurant créé ✓</p>
         <p className="text-[15px] text-ink-muted">Donnez ces identifiants au propriétaire. Il pourra changer son mot de passe dans « Mon compte ».</p>
         <dl className="rounded-md bg-surface-muted p-4 text-[15px]">
@@ -39,17 +39,17 @@ export function NewRestaurantForm() {
     );
   }
   return (
-    <form onSubmit={submit} className="flex max-w-md flex-col gap-4" noValidate>
+    <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
       <Input label="Nom du restaurant" {...bind("name")} />
       <Input label="Lien" {...bind("slug")} placeholder={slugify(f.name) || "chez-tantie-awa"} hint="Laisser vide pour le générer depuis le nom." />
       <Input label="WhatsApp du restaurant" type="tel" {...bind("whatsapp")} placeholder="07 07 12 34 56" />
-      <fieldset className="flex flex-col gap-3 rounded-card border border-line p-4">
-        <legend className="px-1 text-sm font-semibold">Propriétaire (facultatif)</legend>
+      <fieldset className="flex flex-col gap-3 rounded-lg border border-line p-4">
+        <legend className="px-1 text-sm font-semibold">Propriétaire</legend>
         <Input label="E-mail" type="email" {...bind("email")} />
         <Input label="ou téléphone" type="tel" {...bind("phone")} placeholder="07 07 12 34 56" />
       </fieldset>
       {error && <p role="alert" className="rounded-md bg-danger-soft p-3 text-sm font-semibold text-danger">{error}</p>}
-      <Button type="submit" size="lg" loading={loading}>Créer le restaurant</Button>
+      <Button type="submit" loading={loading}>Créer le restaurant</Button>
     </form>
   );
 }

@@ -17,7 +17,7 @@ test("admin: create on behalf, record payment, support mode (audited), suspend",
   await expect(page.getByText("Chez Tantie Awa")).toBeVisible();
   await page.screenshot({ path: "test-results/screens/admin-list.png", fullPage: true });
 
-  await page.getByRole("link", { name: "Créer" }).click();
+  await page.getByRole("link", { name: "Nouveau restaurant" }).first().click();
   await page.getByLabel("Nom du restaurant").fill(`Garbadrome ${stamp}`);
   await page.getByLabel("E-mail").fill(`owner-${stamp}@test.tablimo.dev`);
   await page.getByRole("button", { name: "Créer le restaurant" }).click();
@@ -35,7 +35,7 @@ test("admin: create on behalf, record payment, support mode (audited), suspend",
   await page.screenshot({ path: "test-results/screens/admin-restaurant.png", fullPage: true });
 
   // Support mode
-  await page.getByRole("button", { name: /Ouvrir le tableau de bord/ }).click();
+  await page.getByRole("button", { name: /Plats et prix/ }).click();
   await expect(page.getByText(/Mode support/)).toBeVisible();
   await page.goto("/admin/journal");
   await expect(page.getByText("support.impersonate").first()).toBeVisible();
