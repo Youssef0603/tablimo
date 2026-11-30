@@ -16,7 +16,7 @@ Monthly cost: Cloudflare Workers Paid **$5** + Supabase **$0 (Free) → $25 (Pro
    ```bash
    pnpm supabase login
    pnpm supabase link --project-ref <project-ref>
-   pnpm supabase db push            # applies supabase/migrations/* (plans, RLS, cron jobs…)
+   pnpm supabase db push --remote   # applies supabase/migrations/* online (without --remote it targets the LOCAL database)
    ```
 2. Dashboard → **Authentication**:
    - **Allow new users to sign up: OFF** (only the admin creates owners).
