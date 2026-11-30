@@ -20,12 +20,14 @@ function download(bytes: Uint8Array | Blob, name: string, type: string) {
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
 
-export function QrTools({ rid, restaurant, menuUrl, displayUrl, tables, tableQrEnabled, canManageTables }: {
+export function QrTools({ rid, restaurant, menuUrl, displayUrl, tables, tableQrEnabled, canManageTables, desktop }: {
   rid: string;
   restaurant: { name: string; slug: string; accent: string; logo: string | null; whatsapp: boolean; published: boolean };
   menuUrl: string; displayUrl: string;
   tables: { id: string; label: string; zone: string | null }[];
   tableQrEnabled: boolean; canManageTables: boolean;
+  /** Admin panel layout (same actions). */
+  desktop?: boolean;
 }) {
   const t = useT();
   const s = t.settings.qr;
@@ -70,6 +72,67 @@ export function QrTools({ rid, restaurant, menuUrl, displayUrl, tables, tableQrE
       : newTables.split(/[,\s]+/).filter(Boolean);
     const res = await run(() => createTableCodes(rid, labels), { success: s.added });
     if (res.ok) setNewTables("");
+  }
+
+  if (desktop) {
+    const card = "overflow-hidden rounded-xl border border-line bg-surface";
+    const section = "grid gap-6 px-5 py-6 md:grid-cols-[240px_minmax(0,1fr)] md:gap-10 md:px-6";
+    const fmt = (id: Format, label: string) => (
+      <button type="button" role="radio" aria-checked={format === id} onClick={() => setFormat(id)}
+        className={format === id ? "h-8 rounded-md bg-surface px-3.5 text-sm font-medium shadow-sm" : "h-8 rounded-md px-3.5 text-sm font-medium text-ink-muted hover:text-ink"}>{label}</button>
+    );
+    return (
+      <div className="flex max-w-5xl flex-col gap-6">
+        {!restaurant.published && <p className="rounded-lg border border-warning/20 bg-warning-soft px-4 py-3 text-sm font-medium text-warning">{s.notPublished}</p>}
+        <div className={card}>
+          <section className={section}>
+            <div>
+              <div role="img" aria-label={s.imgLabel(displayUrl)} className="aspect-square w-full max-w-[220px] rounded-lg border border-line bg-white p-3 [&_svg]:size-full" dangerouslySetInnerHTML={{ __html: svg }} />
+              <p className="mt-2 text-sm font-medium" dir="ltr">{displayUrl}</p>
+            </div>
+            <div className="flex flex-col gap-5">
+              <div>
+                <p className="mb-2 text-sm font-semibold">{s.format}</p>
+                <div role="radiogroup" aria-label={s.format} className="inline-flex rounded-lg border border-line bg-surface-muted p-0.5">{fmt("a6", s.a6)}{fmt("a5", s.a5)}</div>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <Button size="sm" loading={busy} onClick={() => makePdf([null], `qr-${restaurant.slug}`)}>{s.downloadPdf}</Button>
+                <Button size="sm" variant="secondary" onClick={downloadPng}>{s.downloadPng}</Button>
+              </div>
+              <p className="text-sm text-ink-muted">{s.tip}</p>
+            </div>
+          </section>
+        </div>
+        <div className={card}>
+          <section className={section} aria-labelledby="tables-title">
+            <div><h2 id="tables-title" className="text-sm font-semibold">{s.tablesTitle}</h2><p className="mt-1 text-sm text-ink-muted">{s.tablesHint}</p></div>
+            {!tableQrEnabled ? <p className="text-sm text-ink-muted">{s.proOnly}</p> : (
+              <div className="flex flex-col gap-4">
+                {canManageTables && (
+                  <form onSubmit={addTables} className="flex max-w-lg items-end gap-2">
+                    <div className="flex-1"><Input label={s.addTables} placeholder={s.addTablesPlaceholder} value={newTables} onChange={(e) => setNewTables(e.target.value)} /></div>
+                    <Button type="submit" size="sm" loading={pending} disabled={!newTables.trim()}>{t.add}</Button>
+                  </form>
+                )}
+                {tables.length === 0 ? <p className="text-sm text-ink-muted">Aucune table pour l&apos;instant.</p> : (
+                  <>
+                    <ul className="flex flex-wrap gap-2">
+                      {tables.map((tb) => (
+                        <li key={tb.id} className="inline-flex h-8 items-center gap-1 rounded-lg border border-line ps-3 text-sm font-medium">
+                          {tb.label}
+                          {canManageTables && <button type="button" aria-label={s.deleteTable(tb.label)} onClick={() => run(() => deleteTableCode(rid, tb.id), { success: s.deleted })} className="grid size-7 place-items-center rounded-md text-ink-muted hover:text-danger"><IconX size={14} /></button>}
+                        </li>
+                      ))}
+                    </ul>
+                    <div><Button size="sm" variant="secondary" loading={busy} onClick={() => makePdf(tables.map((tb) => tb.label), `qr-tables-${restaurant.slug}`)}>{s.downloadTables(tables.length)}</Button></div>
+                  </>
+                )}
+              </div>
+            )}
+          </section>
+        </div>
+      </div>
+    );
   }
 
   return (

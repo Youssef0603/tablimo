@@ -1,11 +1,12 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { Button, Input, Toggle } from "@/components/ui";
 import { useAction } from "@/components/dashboard/use-action";
 import { formatFCFA } from "@/lib/format";
 import { slugify } from "@/lib/slug";
 import { savePlan } from "@/server/actions/admin";
+import { FormSection as Section } from "../ui";
 
 type Plan = { id: string; name: string; price_fcfa_monthly: number; active: boolean; sort: number; limits: Record<string, number>; features: Record<string, boolean> };
 
@@ -23,16 +24,6 @@ const FEATURES: { key: string; label: string; hint: string }[] = [
   { key: "remove_branding", label: "Sans mention « Menu créé avec Tablimo »", hint: "Masque le lien Tablimo en bas du menu." },
 ];
 const num = (s: string) => Number(s.replace(/\D/g, "") || 0);
-
-/** One section of the settings page: title and help on the left, controls on the right. */
-function Section({ title, hint, children }: { title: string; hint: string; children: ReactNode }) {
-  return (
-    <section className="grid gap-4 px-5 py-6 md:grid-cols-[220px_minmax(0,1fr)] md:gap-10 md:px-6">
-      <div><h2 className="text-sm font-semibold">{title}</h2><p className="mt-1 text-sm text-ink-muted">{hint}</p></div>
-      <div>{children}</div>
-    </section>
-  );
-}
 
 export function PlanEditor({ plan, isNew, isDefault }: { plan: Plan; isNew?: boolean; isDefault?: boolean }) {
   const router = useRouter();

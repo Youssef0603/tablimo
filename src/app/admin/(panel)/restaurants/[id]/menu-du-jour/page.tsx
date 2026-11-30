@@ -1,7 +1,6 @@
-import { SpecialsEditor } from "@/app/dashboard/[rid]/menu-du-jour/specials-editor";
 import { zonedParts } from "@/lib/hours";
 import { loadEditableMenu } from "@/server/services/menu-admin";
-import { Panel } from "../../../ui";
+import { AdminSpecials } from "./admin-specials";
 import { loadAdminRestaurant } from "../data";
 
 export default async function AdminSpecialsPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ jour?: string }> }) {
@@ -17,11 +16,10 @@ export default async function AdminSpecialsPage({ params, searchParams }: { para
     loadEditableMenu(supabase, id),
     supabase.from("daily_specials").select("*", { count: "exact", head: true }).eq("restaurant_id", id).eq("valid_on", yesterday),
   ]);
+  const dayLabel = new Date(`${day}T00:00:00Z`).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
   return (
-    <Panel title="Menu du jour" description="Affiché en grand en haut du menu, seulement le jour choisi." className="max-w-2xl">
-      <SpecialsEditor rid={id} basePath={`/admin/restaurants/${id}/menu-du-jour`} day={day} isTomorrow={day === tomorrow} yesterday={yesterday}
-        canCopyYesterday={(yesterdayCount ?? 0) > 0 && day === today} specials={specials ?? []}
-        dishes={menu.flatMap((c) => c.dishes.map((d) => ({ id: d.id, name: d.name_fr, nameAr: d.name_ar, price: d.price_fcfa ?? d.dish_variants[0]?.price_fcfa ?? null, description: d.description_fr, descriptionAr: d.description_ar })))} />
-    </Panel>
+    <AdminSpecials rid={id} base={`/admin/restaurants/${id}/menu-du-jour`} day={day} dayLabel={dayLabel} isTomorrow={day === tomorrow} yesterday={yesterday}
+      canCopyYesterday={(yesterdayCount ?? 0) > 0 && day === today} specials={specials ?? []}
+      dishes={menu.flatMap((c) => c.dishes.map((d) => ({ id: d.id, name: d.name_fr, nameAr: d.name_ar, price: d.price_fcfa ?? d.dish_variants[0]?.price_fcfa ?? null, description: d.description_fr, descriptionAr: d.description_ar })))} />
   );
 }

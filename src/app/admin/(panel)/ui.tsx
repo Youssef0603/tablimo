@@ -68,6 +68,24 @@ export function FilterChips({ items, label }: { items: { href: string; label: st
   );
 }
 
+/** Settings-style form: one card, sections with help on the left and fields on the right. */
+export function FormCard({ children, footer }: { children: ReactNode; footer?: ReactNode }) {
+  return (
+    <div className="overflow-hidden rounded-xl border border-line bg-surface">
+      <div className="divide-y divide-line">{children}</div>
+      {footer && <div className="flex flex-wrap items-center justify-end gap-3 border-t border-line bg-surface-muted/50 px-5 py-3 md:px-6">{footer}</div>}
+    </div>
+  );
+}
+export function FormSection({ title, hint, children }: { title: string; hint?: ReactNode; children: ReactNode }) {
+  return (
+    <section className="grid gap-4 px-5 py-6 md:grid-cols-[240px_minmax(0,1fr)] md:gap-10 md:px-6">
+      <div><h2 className="text-sm font-semibold">{title}</h2>{hint && <p className="mt-1 text-sm text-ink-muted">{hint}</p>}</div>
+      <div className="min-w-0">{children}</div>
+    </section>
+  );
+}
+
 /** Table card pieces. */
 export const table = {
   card: "overflow-hidden rounded-xl border border-line bg-surface",

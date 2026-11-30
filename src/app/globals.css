@@ -190,3 +190,6 @@ h1, h2, h3 { letter-spacing: -0.02em; }
 .admin-ui form [data-block] { width: auto; align-self: flex-start; }
 .admin-ui label:has([role="switch"]) { min-height: 2.5rem; }
 .admin-ui label:has([role="switch"]) .text-base { font-size: 0.875rem; }
+
+/* Table headers align like their column (start by default; text-end etc. still apply). */
+:where(.admin-ui th) { text-align: start; }

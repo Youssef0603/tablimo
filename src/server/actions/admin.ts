@@ -18,10 +18,11 @@ async function requireAdmin() {
 }
 const FORBIDDEN = "Réservé aux administrateurs.";
 
-type Contact = { email?: string | null; phone?: string | null };
+type Contact = { email?: string | null; phone?: string | null; fullName?: string | null };
 const contact = z.object({
   email: z.email("E-mail invalide").or(z.literal("")).nullable().optional(),
   phone: z.string().nullable().optional(),
+  fullName: z.string().trim().max(80).nullable().optional(),
 });
 
 /** Readable temporary password to give to the owner (they can change it in "Mon compte"). */
@@ -35,7 +36,7 @@ function tempPassword(): string {
  * Find a user by e-mail or Ivorian phone, or create one with a temporary password
  * (no SMS / e-mail needed: the admin hands the password over). Service role, admin only.
  */
-async function findOrCreateUser({ email, phone }: Contact): Promise<{ id: string; password?: string } | { error: string }> {
+async function findOrCreateUser({ email, phone, fullName }: Contact): Promise<{ id: string; password?: string } | { error: string }> {
   const svc = createServiceClient();
   const e164 = phone ? normalizeCIPhone(phone) : null;
   if (phone && !e164) return { error: "Numéro invalide : 10 chiffres, ex. 07 07 12 34 56." };
@@ -48,10 +49,19 @@ async function findOrCreateUser({ email, phone }: Contact): Promise<{ id: string
     email: email ? email.toLowerCase() : phoneAuthEmail(e164!),
     password,
     email_confirm: true,
-    user_metadata: e164 ? { phone: e164 } : {},
+    user_metadata: { ...(e164 ? { phone: e164 } : {}), ...(fullName ? { full_name: fullName } : {}) },
   });
   if (error || !data.user) return { error: "Impossible de créer le compte du propriétaire." };
   return { id: data.user.id, password };
+}
+
+/** Admin: is this menu link free? */
+export async function adminCheckSlug(slug: string): Promise<{ slug: string; available: boolean }> {
+  const s = slugify(slug);
+  const a = await requireAdmin();
+  if (!a || !s) return { slug: s, available: false };
+  const { data } = await a.supabase.rpc("is_slug_available", { p_slug: s });
+  return { slug: s, available: Boolean(data) };
 }
 
 /** Admin: set a new temporary password for a user (forgotten password, via WhatsApp support). */
