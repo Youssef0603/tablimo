@@ -144,7 +144,7 @@ function Menu({ menu, renderedOn }: { menu: PublicMenu; renderedOn: string }) {
   const canOrder = Boolean(r.whatsapp);
 
   return (
-    <div className="mx-auto max-w-2xl" dir={locale === "ar" ? "rtl" : "ltr"} lang={locale}>
+    <div className="mx-auto max-w-2xl lg:max-w-6xl lg:px-6 lg:pt-6" dir={locale === "ar" ? "rtl" : "ltr"} lang={locale}>
       {!online && (
         <p role="status" className="sticky top-0 z-40 flex items-center justify-center gap-2 bg-ink px-4 py-2 text-sm text-canvas">
           <IconWifiOff size={16} /> {t.offline}
@@ -174,12 +174,12 @@ function Menu({ menu, renderedOn }: { menu: PublicMenu; renderedOn: string }) {
           <div className="flex flex-col gap-4 pt-2">
             {visibleCategories.length === 0 && <EmptyState icon="🔍" title={t.noResults(query)} description={t.noResultsHint} />}
             {visibleCategories.map((c) => (
-              <section key={c.id} id={anchors.get(c.id)} data-section={c.id} aria-labelledby={`h-${c.id}`} className="scroll-mt-16 px-4 pt-4">
+              <section key={c.id} id={anchors.get(c.id)} data-section={c.id} aria-labelledby={`h-${c.id}`} className="scroll-mt-16 px-4 pt-4 lg:px-0 lg:pt-8">
                 <h2 id={`h-${c.id}`} className="text-[22px] font-extrabold">{tr(c, "name", locale)}</h2>
                 {tr(c, "description", locale) && <p className="mt-1 text-sm text-ink-muted">{tr(c, "description", locale)}</p>}
-                <ul className="mt-1 divide-y divide-line">
+                <ul className="mt-1 divide-y divide-line lg:mt-3 lg:grid lg:grid-cols-2 lg:gap-x-10 lg:divide-y-0">
                   {c.dishes.map((d) => (
-                    <li key={d.id}>
+                    <li key={d.id} className="lg:border-b lg:border-line">
                       <DishRow dish={d} locale={locale} t={t} qty={qtyOf(d.id)} canOrder={canOrder} onOpen={() => openDish(d.id)} onQuickAdd={() => quickAdd(d)} />
                     </li>
                   ))}

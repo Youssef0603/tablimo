@@ -32,9 +32,9 @@ export function Hero({
   const r = menu.restaurant;
   const subtitle = [r.cuisine, r.city].filter(Boolean).join(" · ");
   return (
-    <header className="relative h-[300px] overflow-hidden bg-accent sm:h-[360px]">
+    <header className="relative h-[300px] overflow-hidden bg-accent sm:h-[360px] lg:h-[440px] lg:rounded-[28px]">
       {r.cover_path ? (
-        <Img path={r.cover_path} sizes="(min-width: 672px) 672px, 100vw" max={800} eager alt="" className="absolute inset-0 size-full" />
+        <Img path={r.cover_path} sizes="(min-width: 1024px) 1152px, (min-width: 672px) 672px, 100vw" max={1200} eager alt="" className="absolute inset-0 size-full" />
       ) : (
         <div aria-hidden className="absolute inset-0" style={{ background: "radial-gradient(120% 90% at 85% 10%, color-mix(in srgb, var(--accent) 60%, white) 0%, var(--accent) 45%, color-mix(in srgb, var(--accent) 50%, black) 100%)" }} />
       )}
@@ -57,8 +57,8 @@ export function Hero({
         </button>
       </div>
 
-      <div className="absolute inset-x-0 bottom-0 flex items-end gap-3.5 p-4 pb-6 text-white">
-        <div className="size-16 shrink-0 overflow-hidden rounded-2xl bg-white shadow-raised ring-2 ring-white/90">
+      <div className="absolute inset-x-0 bottom-0 flex items-end gap-3.5 p-4 pb-6 text-white lg:gap-5 lg:p-8">
+        <div className="size-16 shrink-0 overflow-hidden rounded-2xl bg-white shadow-raised ring-2 ring-white/90 lg:size-24 lg:rounded-3xl">
           {r.logo_path ? (
             <Img path={r.logo_path} sizes="64px" max={400} eager alt={`Logo ${r.name}`} className="size-full" />
           ) : (
@@ -66,8 +66,8 @@ export function Hero({
           )}
         </div>
         <div className="min-w-0">
-          <h1 className="text-[28px] leading-tight font-extrabold text-balance drop-shadow-sm">{r.name}</h1>
-          {subtitle && <p className="truncate text-sm font-medium text-white/85">{subtitle}</p>}
+          <h1 className="text-[28px] leading-tight font-extrabold text-balance drop-shadow-sm lg:text-5xl">{r.name}</h1>
+          {subtitle && <p className="truncate text-sm font-medium text-white/85 lg:mt-1 lg:text-base">{subtitle}</p>}
         </div>
       </div>
     </header>
@@ -82,9 +82,9 @@ export function InfoBar({ menu, t, locale, now, onHours, onCall, onMaps }: {
   const mapsHref = r.maps_url ?? (r.address ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${r.address}, ${r.city}`)}` : null);
   const chip = "inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-surface-muted px-3.5 text-sm font-semibold";
   return (
-    <section aria-label={r.name} className="relative -mt-4 rounded-t-sheet bg-canvas px-4 pt-5">
+    <section aria-label={r.name} className="relative -mt-4 rounded-t-sheet bg-canvas px-4 pt-5 lg:mt-0 lg:rounded-none lg:px-0 lg:pt-6">
       {tagline && <p className="mb-3 text-[15px] text-ink-muted">{tagline}</p>}
-      <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4">
+      <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 lg:mx-0 lg:px-0">
         <StatusPill menu={menu} now={now} t={t} onClick={onHours} />
         {r.phone && <a href={`tel:${r.phone}`} onClick={onCall} className={chip}><IconPhone size={16} /> {t.call}</a>}
         {mapsHref && <a href={mapsHref} target="_blank" rel="noopener noreferrer" onClick={onMaps} className={chip}><IconPin size={16} /> {t.directions}</a>}

@@ -34,7 +34,7 @@ export function CategoryNav({
   return (
     <nav aria-label={t.categories} className={cn("sticky top-0 z-20 bg-canvas/90 backdrop-blur-xl", className)}>
       {searching ? (
-        <div className="flex items-center gap-2 px-4 py-2.5">
+        <div className="flex items-center gap-2 px-4 py-2.5 lg:px-0">
           <label className="flex h-11 flex-1 items-center gap-2 rounded-full bg-surface-muted px-4">
             <IconSearch size={18} className="shrink-0 text-ink-muted" />
             <span className="sr-only">{t.search}</span>

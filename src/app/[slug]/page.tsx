@@ -59,7 +59,7 @@ export default async function RestaurantMenuPage({ params }: Props) {
   const pageBackground = theme.background || theme.mode === "dark" ? { color: theme.background ?? "#0c0c0e", mode: theme.mode } : null;
   // The cover photo is the largest element: start downloading it with the HTML, not after hydration.
   if (r.cover_path) {
-    preload(imageUrl(r.cover_path, 800), { as: "image", fetchPriority: "high", imageSrcSet: imageSrcSet(r.cover_path, [400, 800]), imageSizes: "(min-width: 672px) 672px, 100vw" });
+    preload(imageUrl(r.cover_path, 800), { as: "image", fetchPriority: "high", imageSrcSet: imageSrcSet(r.cover_path, [400, 800, 1200]), imageSizes: "(min-width: 1024px) 1152px, (min-width: 672px) 672px, 100vw" });
   }
   const jsonLd = {
     "@context": "https://schema.org",
