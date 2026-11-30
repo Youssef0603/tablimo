@@ -35,7 +35,8 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="fr" className={`${inter.variable} ${arabic.variable}`}>
-      <body className="min-h-dvh antialiased">
+      {/* Extensions (e.g. ColorZilla) add attributes to <body> before React loads; ignore those only. */}
+      <body className="min-h-dvh antialiased" suppressHydrationWarning>
         {children}
         <ClientMonitoring />
       </body>
