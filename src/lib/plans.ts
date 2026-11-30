@@ -10,7 +10,6 @@ export function planFeatures(p: PlanInfo, s: PlanFeatureText = settings.fr.plan.
   return [
     s.dishes(l.max_dishes ?? null),
     s.stats(l.stats_history_days ?? 30),
-    l.max_members && l.max_members > 1 ? s.team(l.max_members) : "",
     l.max_branches && l.max_branches > 1 ? s.branches(l.max_branches) : "",
     f.table_qr ? s.tableQr : s.printQr,
     f.menu_import_help ? s.importHelp : "",

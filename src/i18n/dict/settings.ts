@@ -127,7 +127,6 @@ const fr = {
     features: {
       dishes: (n: number | null) => `${n ?? "∞"} plats avec photos`,
       stats: (days: number) => `Statistiques sur ${days >= 365 ? "1 an" : `${days} jours`}`,
-      team: (n: number) => `Équipe : ${n} personnes`,
       branches: (n: number) => `${n} établissements`,
       tableQr: "QR code par table + stats par table",
       printQr: "QR code à imprimer",
@@ -361,7 +360,6 @@ const ar: typeof fr = {
     features: {
       dishes: (n) => (n == null ? "أطباق غير محدودة مع الصور" : `${arCount(n, "طبق واحد", "طبقان", "أطباق", "طبقاً")} مع الصور`),
       stats: (days) => `إحصائيات لمدة ${days >= 365 ? "سنة" : arDays(days)}`,
-      team: (n) => `الفريق: ${arCount(n, "شخص واحد", "شخصان", "أشخاص", "شخصاً")}`,
       branches: (n) => arCount(n, "فرع واحد", "فرعان", "فروع", "فرعاً"),
       tableQr: "رمز QR لكل طاولة + إحصائيات لكل طاولة",
       printQr: "رمز QR للطباعة",
