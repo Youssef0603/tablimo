@@ -9,7 +9,7 @@ type Icon = ComponentType<SVGProps<SVGSVGElement> & { size?: number }>;
 const ITEMS: { href: string; label: string; icon: Icon; match: (p: string) => boolean }[] = [
   { href: "/admin", label: "Restaurants", icon: IconList, match: (p) => p === "/admin" || (p.startsWith("/admin/restaurants/") && !p.endsWith("/nouveau")) },
   { href: "/admin/restaurants/nouveau", label: "Nouveau restaurant", icon: IconPlus, match: (p) => p.endsWith("/nouveau") },
-  { href: "/admin/formules", label: "Formule", icon: IconSettings, match: (p) => p.startsWith("/admin/formules") },
+  { href: "/admin/formules", label: "Formules", icon: IconSettings, match: (p) => p.startsWith("/admin/formules") },
   { href: "/admin/journal", label: "Journal", icon: IconClock, match: (p) => p.startsWith("/admin/journal") },
 ];
 

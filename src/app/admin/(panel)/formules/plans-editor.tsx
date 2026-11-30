@@ -1,8 +1,10 @@
 "use client";
+import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { Button, Input, Toggle } from "@/components/ui";
 import { useAction } from "@/components/dashboard/use-action";
 import { formatFCFA } from "@/lib/format";
+import { slugify } from "@/lib/slug";
 import { savePlan } from "@/server/actions/admin";
 
 type Plan = { id: string; name: string; price_fcfa_monthly: number; active: boolean; sort: number; limits: Record<string, number>; features: Record<string, boolean> };
@@ -32,15 +34,20 @@ function Section({ title, hint, children }: { title: string; hint: string; child
   );
 }
 
-export function PlanEditor({ plan }: { plan: Plan }) {
+export function PlanEditor({ plan, isNew, isDefault }: { plan: Plan; isNew?: boolean; isDefault?: boolean }) {
+  const router = useRouter();
   const [p, setP] = useState(plan);
   const [saved, setSaved] = useState(plan);
   const { run, pending } = useAction();
   const dirty = JSON.stringify(p) !== JSON.stringify(saved);
 
   async function save() {
-    const res = await run(() => savePlan(p), { success: "Formule enregistrée" });
-    if (res.ok) setSaved(p);
+    // A new plan gets its technical id from its name ("Premium" -> "premium").
+    const data = isNew ? { ...p, id: slugify(p.name).slice(0, 32) || "formule" } : p;
+    const res = await run(() => savePlan(data, { create: isNew }), { success: isNew ? "Formule créée" : "Formule enregistrée" });
+    if (!res.ok) return;
+    if (isNew) router.push("/admin/formules");
+    else setSaved(p);
   }
 
   return (
@@ -63,6 +70,11 @@ export function PlanEditor({ plan }: { plan: Plan }) {
           </div>
         </Section>
 
+        <Section title="Disponibilité" hint={isDefault ? "Formule par défaut des nouveaux restaurants." : "Une formule désactivée n'est plus proposée, mais les restaurants qui l'ont la gardent."}>
+          <Toggle label="Proposée aux restaurants" description="Affichée sur le site et au moment d'enregistrer un paiement." checked={p.active} disabled={isDefault}
+            onChange={(v) => setP({ ...p, active: v })} />
+        </Section>
+
         <Section title="Inclus" hint="Les fonctionnalités dont profitent les restaurants.">
           <div className="-my-2 divide-y divide-line">
             {FEATURES.map((f) => (
@@ -75,8 +87,10 @@ export function PlanEditor({ plan }: { plan: Plan }) {
 
       <div className="flex flex-wrap items-center justify-end gap-3 border-t border-line bg-surface-muted/50 px-5 py-3 md:px-6">
         {dirty && <span className="me-auto text-sm text-ink-muted">Modifications non enregistrées</span>}
-        <Button variant="secondary" size="sm" disabled={!dirty || pending} onClick={() => setP(saved)}>Annuler</Button>
-        <Button size="sm" loading={pending} disabled={!dirty || !p.name.trim() || p.price_fcfa_monthly <= 0} onClick={save}>Enregistrer</Button>
+        {isNew
+          ? <Button variant="secondary" size="sm" onClick={() => router.push("/admin/formules")}>Annuler</Button>
+          : <Button variant="secondary" size="sm" disabled={!dirty || pending} onClick={() => setP(saved)}>Annuler</Button>}
+        <Button size="sm" loading={pending} disabled={(!isNew && !dirty) || !p.name.trim() || p.price_fcfa_monthly <= 0} onClick={save}>{isNew ? "Créer la formule" : "Enregistrer"}</Button>
       </div>
     </div>
   );

@@ -202,12 +202,16 @@ const planSchema = z.object({
   features: z.record(z.string(), z.boolean()),
 });
 
-export async function savePlan(input: z.input<typeof planSchema>): Promise<ActionResult> {
+/** Update an existing plan, or create a new one (`create`: insert only, never overwrites a plan). */
+export async function savePlan(input: z.input<typeof planSchema>, opts: { create?: boolean } = {}): Promise<ActionResult> {
   const a = await requireAdmin();
   if (!a) return fail(FORBIDDEN);
   const p = planSchema.safeParse(input);
   if (!p.success) return fail(p.error.issues[0]!.message);
-  const { error } = await a.supabase.from("plans").upsert(p.data);
+  if (p.data.price_fcfa_monthly <= 0) return fail("Le prix doit être supérieur à 0.");
+  const { error } = opts.create
+    ? await a.supabase.from("plans").insert(p.data)
+    : await a.supabase.from("plans").update(p.data).eq("id", p.data.id);
   if (error) return fail(friendlyError(error));
   await a.supabase.rpc("log_admin_action", { p_restaurant: null as unknown as string, p_action: "plan.saved", p_details: p.data });
   revalidateTag("plans");
