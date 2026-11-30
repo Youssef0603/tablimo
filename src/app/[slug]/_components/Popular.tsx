@@ -6,15 +6,16 @@ import { AddButton } from "./AddButton";
 import { Img } from "./Img";
 import { PriceLabel } from "./Price";
 
-/** Horizontal carousel of photo cards (popular dishes). */
-export function Popular({ dishes, locale, t, qtyOf, canOrder, onOpen, onQuickAdd }: {
-  dishes: PublicDish[]; locale: Locale; t: MenuStrings; qtyOf: (id: string) => number; canOrder: boolean;
+/** Horizontal row of photo cards with a "+" (menu of the day, popular dishes). */
+export function DishCarousel({ id, title, dishes, minCount = 1, locale, t, qtyOf, canOrder, onOpen, onQuickAdd }: {
+  id: string; title: string; dishes: PublicDish[]; minCount?: number;
+  locale: Locale; t: MenuStrings; qtyOf: (id: string) => number; canOrder: boolean;
   onOpen: (id: string) => void; onQuickAdd: (d: PublicDish) => void;
 }) {
-  if (dishes.length < 2) return null;
+  if (dishes.length < minCount) return null;
   return (
-    <section aria-labelledby="popular-title" className="pt-6">
-      <h2 id="popular-title" className="px-4 text-xl font-extrabold lg:px-0 lg:text-2xl">{t.popular}</h2>
+    <section aria-labelledby={`${id}-title`} className="pt-6">
+      <h2 id={`${id}-title`} className="px-4 text-xl font-extrabold lg:px-0 lg:text-2xl">{title}</h2>
       <ul className="no-scrollbar mt-3 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-4 px-4 pb-1 lg:gap-4 lg:px-0">
         {dishes.map((d) => {
           const name = tr(d, "name", locale);

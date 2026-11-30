@@ -15,9 +15,8 @@ import { DishSheet } from "./DishSheet";
 import { Hero, InfoBar } from "./Hero";
 import { useLocale, useNow, useOnline, useSelection, useTableLabel, useTracker } from "./hooks";
 import { HoursSheet, MenuFooter } from "./MenuFooter";
-import { Popular } from "./Popular";
+import { DishCarousel } from "./Popular";
 import { resolveLines, SelectionBar, SelectionSheet } from "./Selection";
-import { Specials } from "./Specials";
 
 export function MenuView({ menu, renderedOn }: { menu: PublicMenu; renderedOn: string }) {
   const r = menu.restaurant;
@@ -69,7 +68,15 @@ function Menu({ menu, renderedOn }: { menu: PublicMenu; renderedOn: string }) {
 
   const today = now ? zonedParts(now, r.timezone) : null;
   const todayIso = today?.isoDate ?? renderedOn;
-  const specials = menu.specials.filter((s) => s.valid_on === todayIso);
+  const specials = useMemo(() => menu.specials.filter((s) => s.valid_on === todayIso), [menu.specials, todayIso]);
+  // Each dish of the day behaves like a dish (sheet, "+", WhatsApp order) at its menu-of-the-day price.
+  const specialDishes = useMemo<PublicDish[]>(() => specials.map((sp) => ({
+    id: `jour-${sp.id}`,
+    name_fr: sp.title_fr, name_en: sp.title_en, name_ar: sp.title_ar ?? null,
+    description_fr: sp.description_fr, description_en: sp.description_en, description_ar: sp.description_ar ?? null,
+    price_fcfa: sp.price_fcfa, image_path: sp.image_path ?? r.cover_path, tags: [], available: true, variants: [],
+  })), [specials, r.cover_path]);
+  const allDishes = useMemo(() => new Map([...dishes, ...specialDishes.map((d) => [d.id, d] as const)]), [dishes, specialDishes]);
 
   const q = normalizeSearch(query);
   const visibleCategories = useMemo(() => {
@@ -115,10 +122,12 @@ function Menu({ menu, renderedOn }: { menu: PublicMenu; renderedOn: string }) {
   }, [anchors]);
 
   const openDish = useCallback((id: string) => {
-    if (!dishes.has(id)) return;
+    if (!allDishes.has(id)) return;
     setOpenDishId(id);
-    track("dish_view", id);
-  }, [dishes, track]);
+    // Dishes of the day are counted on the dish they come from (if any).
+    const real = id.startsWith("jour-") ? specials.find((sp) => `jour-${sp.id}` === id)?.dish_id : id;
+    if (real) track("dish_view", real);
+  }, [allDishes, specials, track]);
 
   /** "+" on a card: add straight away when there is nothing to choose, otherwise open the dish. */
   const quickAdd = useCallback((d: PublicDish) => {
@@ -137,7 +146,7 @@ function Menu({ menu, renderedOn }: { menu: PublicMenu; renderedOn: string }) {
     } catch {}
   }, [locale, r, t.linkCopied, toast, track]);
 
-  const lines = resolveLines(selection.items, dishes, locale);
+  const lines = resolveLines(selection.items, allDishes, locale);
   const count = lines.reduce((s, l) => s + l.item.qty, 0);
   const total = lines.reduce((s, l) => s + (l.unit ?? 0) * l.item.qty, 0);
   const qtyOf = useCallback((id: string) => selection.items.filter((i) => i.dishId === id).reduce((s, i) => s + i.qty, 0), [selection.items]);
@@ -159,8 +168,8 @@ function Menu({ menu, renderedOn }: { menu: PublicMenu; renderedOn: string }) {
         <>
           {!q && !searching && (
             <>
-              <Specials specials={specials} fallbackImage={r.cover_path} locale={locale} t={t} onOpenDish={openDish} />
-              <Popular dishes={popular} locale={locale} t={t} qtyOf={qtyOf} canOrder={canOrder} onOpen={openDish} onQuickAdd={quickAdd} />
+              <DishCarousel id="specials" title={t.specials} dishes={specialDishes} locale={locale} t={t} qtyOf={qtyOf} canOrder={canOrder} onOpen={openDish} onQuickAdd={quickAdd} />
+              <DishCarousel id="popular" title={t.popular} dishes={popular} minCount={2} locale={locale} t={t} qtyOf={qtyOf} canOrder={canOrder} onOpen={openDish} onQuickAdd={quickAdd} />
             </>
           )}
 
@@ -193,7 +202,7 @@ function Menu({ menu, renderedOn }: { menu: PublicMenu; renderedOn: string }) {
       <MenuFooter menu={menu} t={t} />
 
       <DishSheet
-        dish={openDishId ? dishes.get(openDishId) ?? null : null}
+        dish={openDishId ? allDishes.get(openDishId) ?? null : null}
         locale={locale} t={t} canOrder={canOrder}
         onClose={() => setOpenDishId(null)}
         onAdd={(d, v, qty) => { selection.add(d.id, v, qty); setOpenDishId(null); toast(`${tr(d, "name", locale)} · ${t.added.toLowerCase()}`); }}
