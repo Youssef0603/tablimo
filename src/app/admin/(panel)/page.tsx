@@ -15,9 +15,7 @@ const PER_PAGE = 20;
 type Row = { status: string; published: boolean; subscription_active: boolean; paid_until: string | null };
 function state(r: Row, t: Dict["admin"]["state"]) {
   if (r.status === "suspended") return <Badge tone="red">{t.suspended}</Badge>;
-  if (r.published && r.subscription_active) return <Badge tone="green">{t.online}</Badge>;
-  if (!r.subscription_active) return <Badge tone="amber">{t.unpaid}</Badge>;
-  return <Badge tone="grey">{t.offline}</Badge>;
+  return <span className="inline-flex flex-wrap gap-1.5">{r.published ? <Badge tone="green">{t.online}</Badge> : <Badge tone="grey">{t.offline}</Badge>}{!r.subscription_active && <Badge tone="amber">{t.unpaid}</Badge>}</span>;
 }
 
 export default async function AdminRestaurants({ searchParams }: { searchParams: Promise<{ q?: string; f?: string; page?: string }> }) {
@@ -60,7 +58,7 @@ export default async function AdminRestaurants({ searchParams }: { searchParams:
   return (
     <>
       <AdminHeader eyebrow={t.nav.manage} title={t.nav.restaurants} subtitle={t.list.subtitle}
-        kpi={{ value: nf.format(everyone.filter((r) => r.published && r.subscription_active && r.status !== "suspended").length), label: t.list.kpi }} />
+        kpi={{ value: nf.format(everyone.filter((r) => r.published && r.status !== "suspended").length), label: t.list.kpi }} />
 
       <p className="mb-2.5 text-sm font-semibold">{t.list.status}</p>
       <div className="mb-5">

@@ -31,7 +31,7 @@ export default async function DashboardHome({ params }: { params: Promise<{ rid:
     loadSubscription(supabase, rid),
     supabase.from("plans").select("price_fcfa_monthly").eq("active", true).order("price_fcfa_monthly").limit(1).maybeSingle(),
   ]);
-  const live = r.published && subState.active;
+  const live = r.published && r.status === "active";
   const sum = (metric: string, day?: string) => (counters ?? []).filter((c) => c.metric === metric && (!day || c.day === day)).reduce((s, c) => s + c.count, 0);
 
   const checklist = [
@@ -73,7 +73,7 @@ export default async function DashboardHome({ params }: { params: Promise<{ rid:
             <div>
               <p className="flex items-center gap-1.5 text-sm font-semibold">
                 <span className={live ? "size-2 rounded-full bg-[#4ade80]" : "size-2 rounded-full bg-white/60"} aria-hidden />
-                {live ? h.online : !subState.active ? h.offline : h.draft}
+                {live ? h.online : h.draft}
               </p>
               <p className="text-lg font-extrabold">{live ? h.liveTitle : h.notLiveTitle}</p>
             </div>

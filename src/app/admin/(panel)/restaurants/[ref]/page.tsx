@@ -44,7 +44,7 @@ export default async function AdminRestaurantOverview({ params }: { params: Prom
     { done: live, label: to.steps.publish, href: null },
   ];
   const done = steps.filter((s) => s.done).length;
-  const reason = live ? to.reasons.live : r.status !== "active" ? to.reasons.suspended : !paid ? to.reasons.unpaid : to.reasons.off;
+  const reason = live ? (paid ? to.reasons.live : to.reasons.liveUnpaid) : r.status !== "active" ? to.reasons.suspended : to.reasons.off;
 
   return (
     <div className="flex flex-col gap-6">

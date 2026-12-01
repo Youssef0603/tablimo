@@ -28,7 +28,8 @@ export default async function AdminRestaurantLayout({ children, params }: { chil
               <div className="min-w-0">
                 <h1 className="flex flex-wrap items-center gap-2.5 text-xl font-semibold tracking-tight">
                   <span className="truncate">{r.name}</span>
-                  {r.status === "suspended" ? <Badge tone="red">{t.state.suspended}</Badge> : live ? <Badge tone="green">{t.state.online}</Badge> : !paid ? <Badge tone="amber">{t.state.unpaid}</Badge> : <Badge tone="grey">{t.state.offline}</Badge>}
+                  {r.status === "suspended" ? <Badge tone="red">{t.state.suspended}</Badge> : live ? <Badge tone="green">{t.state.online}</Badge> : <Badge tone="grey">{t.state.offline}</Badge>}
+                  {!paid && <Badge tone="amber">{t.state.unpaid}</Badge>}
                 </h1>
                 <p className="text-sm text-ink-muted"><span dir="ltr">{site.domain}/{r.slug}</span></p>
               </div>

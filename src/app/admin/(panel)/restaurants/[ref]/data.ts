@@ -19,7 +19,8 @@ export const loadAdminRestaurant = cache(async (ref: string) => {
   const active = (subs ?? []).filter((s) => s.status === "active" && (!s.paid_until || s.paid_until >= graceLimit));
   const paid = active.length > 0;
   const paidUntil = active.map((s) => s.paid_until).filter((d): d is string => Boolean(d)).sort().at(-1) ?? null;
-  const live = r.published && paid && r.status === "active";
+  // Online = switch on and not suspended (payment is tracked but does not hide the menu).
+  const live = r.published && r.status === "active";
   return { supabase, r, subs: subs ?? [], paid, paidUntil, live };
 });
 

@@ -141,32 +141,32 @@ describe("admin functions", () => {
     expect(data!.some((x) => x.id === r.restaurant.id)).toBe(true);
   });
 
-  it("expired subscriptions (after the grace period) take the menu offline, and are audited", async () => {
+  it("expired subscriptions are marked expired and audited, but the menu stays online (the switch decides)", async () => {
     const svc = service();
     await svc.from("subscriptions").delete().eq("restaurant_id", r.restaurant.id).throwOnError();
     const iso = (d: number) => new Date(Date.now() + d * 864e5).toISOString().slice(0, 10);
-    await svc.from("subscriptions").insert({ restaurant_id: r.restaurant.id, plan_id: "tablimo", status: "active", paid_until: iso(-2) }).throwOnError();
-    // Within the 3-day grace period: still online.
-    expect((await anon().rpc("get_public_menu", { p_slug: r.slug })).data).not.toBeNull();
-    await svc.from("subscriptions").update({ paid_until: iso(-4) }).eq("restaurant_id", r.restaurant.id).throwOnError();
-    expect((await anon().rpc("get_public_menu", { p_slug: r.slug })).data).toBeNull();
+    await svc.from("subscriptions").insert({ restaurant_id: r.restaurant.id, plan_id: "tablimo", status: "active", paid_until: iso(-4) }).throwOnError();
     const { data: n } = await svc.rpc("expire_subscriptions");
     expect(n).toBeGreaterThanOrEqual(1);
     const { data: log } = await svc.from("audit_log").select("action").eq("restaurant_id", r.restaurant.id).eq("action", "subscription.expired");
     expect(log!.length).toBeGreaterThan(0);
-    // Paying again brings it back.
+    expect((await anon().rpc("get_public_menu", { p_slug: r.slug })).data).not.toBeNull();
+    // Paying again records a new active subscription.
     await svc.from("subscriptions").insert({ restaurant_id: r.restaurant.id, plan_id: "tablimo", status: "active", paid_until: iso(30) }).throwOnError();
     expect((await anon().rpc("get_public_menu", { p_slug: r.slug })).data).not.toBeNull();
   });
 
-  it("an unpaid restaurant is never public, even when published", async () => {
+  it("only the platform's switch puts a menu online, paid or not; a suspended restaurant is never public", async () => {
     const draft = await makeRestaurant(owner, "Impaye", false);
     const blocked = await owner.from("restaurants").update({ published: true }).eq("id", draft.restaurant.id);
     expect(blocked.error?.code).toBe("42501"); // only the platform puts menus online
-    await service().from("restaurants").update({ published: true }).eq("id", draft.restaurant.id).throwOnError();
     expect((await anon().rpc("get_public_menu", { p_slug: draft.slug })).data).toBeNull();
+    await service().from("restaurants").update({ published: true }).eq("id", draft.restaurant.id).throwOnError();
+    expect((await anon().rpc("get_public_menu", { p_slug: draft.slug })).data).not.toBeNull();
     const { data } = await owner.rpc("subscription_state", { rid: draft.restaurant.id });
     expect((data as { active: boolean }).active).toBe(false);
+    await service().from("restaurants").update({ status: "suspended" }).eq("id", draft.restaurant.id).throwOnError();
+    expect((await anon().rpc("get_public_menu", { p_slug: draft.slug })).data).toBeNull();
   });
 
   it("there is no free plan (enforced by the database)", async () => {
