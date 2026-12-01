@@ -41,7 +41,7 @@ export default async function AdminRestaurantOverview({ params }: { params: Prom
     { done: Boolean(r.whatsapp), label: to.steps.whatsapp, href: `${base}/infos` },
     { done: (hours ?? 0) > 0, label: to.steps.hours, href: `${base}/infos` },
     { done: paid, label: to.steps.payment, href: `${base}/abonnement` },
-    { done: r.published, label: to.steps.publish, href: null },
+    { done: live, label: to.steps.publish, href: null },
   ];
   const done = steps.filter((s) => s.done).length;
   const reason = live ? to.reasons.live : r.status !== "active" ? to.reasons.suspended : !paid ? to.reasons.unpaid : to.reasons.off;
