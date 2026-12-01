@@ -12,7 +12,7 @@
     { "binding": "NEXT_INC_CACHE_R2_BUCKET", "bucket_name": "tablimo-next-cache" }
   ],
   "d1_databases": [
-    { "binding": "NEXT_TAG_CACHE_D1", "database_name": "tablimo-tag-cache", "database_id": "REPLACE_WITH_D1_ID" }
+    { "binding": "NEXT_TAG_CACHE_D1", "database_name": "tablimo-tag-cache", "database_id": "81b4fa85-e8e0-4c10-8d0e-7f03ba7d6404" }
   ],
   "durable_objects": {
     "bindings": [{ "name": "NEXT_CACHE_DO_QUEUE", "class_name": "DOQueueHandler" }]
