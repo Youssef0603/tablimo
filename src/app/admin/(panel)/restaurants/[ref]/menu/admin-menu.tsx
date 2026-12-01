@@ -4,7 +4,7 @@ import { useMemo, useState, type FormEvent } from "react";
 import { IconCamera, IconCopy, IconPlus, IconSearch, IconSettings, IconX } from "@/components/icons";
 import { Button, EmptyState, Input, Sheet, Toggle, fieldClass } from "@/components/ui";
 import { useAction } from "@/components/dashboard/use-action";
-import { useT } from "@/i18n/client";
+import { useT, useUiLocale } from "@/i18n/client";
 import { cn } from "@/lib/cn";
 import { formatFCFA } from "@/lib/format";
 import { imageUrl } from "@/lib/images";
@@ -124,6 +124,7 @@ function DishLine({ rid, d, href, run, onDuplicate, onDelete }: {
 }) {
   const ta = useT().admin;
   const t = ta.menu;
+  const locale = useUiLocale();
   const [price, setPriceText] = useState(d.price_fcfa != null ? String(d.price_fcfa) : "");
   const [available, setAvailable] = useState(d.available);
   const single = d.dish_variants.length === 0;
@@ -141,7 +142,7 @@ function DishLine({ rid, d, href, run, onDuplicate, onDelete }: {
       <Link href={href} className="min-w-0">
         <p className={cn("truncate font-medium hover:underline", !d.visible && "text-ink-muted line-through")}>{d.name_fr}</p>
         <p className="truncate text-sm text-ink-muted">{d.description_fr || <span className="text-warning">{t.noDescription}</span>}</p>
-        {d.tags.length > 0 && <p className="mt-0.5 truncate text-xs text-ink-subtle">{d.tags.map((tag) => tagLabel(tag, "fr")?.label ?? tag).join(" · ")}</p>}
+        {d.tags.length > 0 && <p className="mt-0.5 truncate text-xs text-ink-subtle">{d.tags.map((tag) => tagLabel(tag, locale)?.label ?? tag).join(" · ")}</p>}
       </Link>
       <div className="col-start-2 md:col-start-auto">
         {single ? (

@@ -78,14 +78,14 @@ export function DishForm({ rid, dish, categories, defaultCategory, translations,
         if (dish) await run(() => setDishImage(rid, dish.id, path), { success: path ? td.photoSaved : td.photoRemoved, refresh: false });
       }} />
 
-      <Input label={td.name} value={f.name_fr} onChange={(e) => set("name_fr", e.target.value)} placeholder={td.namePlaceholder} maxLength={80} required />
+      <Input label={translations ? td.nameMain : td.name} value={f.name_fr} onChange={(e) => set("name_fr", e.target.value)} placeholder={td.namePlaceholder} maxLength={80} required />
 
       {variants.length === 0 && (
         <Input label={td.price} inputMode="numeric" suffix="FCFA" value={f.price} onChange={(e) => set("price", e.target.value.replace(/[^\d ]/g, ""))} placeholder="3 500" />
       )}
 
       <fieldset className="flex flex-col gap-2">
-        <legend className="mb-1.5 text-sm font-semibold">{td.variants} <span className="font-normal text-ink-muted">{td.variantsHint}</span></legend>
+        <legend className="mb-1.5 text-sm font-semibold">{translations ? td.variantsMain : td.variants} <span className="font-normal text-ink-muted">{td.variantsHint}</span></legend>
         {variants.map((v, i) => (
           <div key={v.key} className="flex items-end gap-2">
             <div className="flex-1"><Input label={td.variant(i + 1)} hideLabel value={v.name_fr} placeholder={td.variantPlaceholder} onChange={(e) => setVariants((xs) => xs.map((x) => (x.key === v.key ? { ...x, name_fr: e.target.value } : x)))} /></div>
@@ -99,7 +99,7 @@ export function DishForm({ rid, dish, categories, defaultCategory, translations,
         </Button>
       </fieldset>
 
-      <Textarea label={td.description} value={f.description_fr} onChange={(e) => set("description_fr", e.target.value)} placeholder={td.descriptionPlaceholder} maxLength={400} />
+      <Textarea label={translations ? td.descriptionMain : td.description} value={f.description_fr} onChange={(e) => set("description_fr", e.target.value)} placeholder={td.descriptionPlaceholder} maxLength={400} />
 
       <div className="flex flex-col gap-1.5">
         <label htmlFor="dish-cat" className="text-sm font-semibold">{td.category}</label>
@@ -116,7 +116,7 @@ export function DishForm({ rid, dish, categories, defaultCategory, translations,
             return (
               <button key={tag} type="button" aria-pressed={on} onClick={() => set("tags", on ? f.tags.filter((x) => x !== tag) : [...f.tags, tag])}
                 className={cn("min-h-11 rounded-full px-3.5 text-sm font-semibold transition-colors", on ? "bg-ink text-canvas" : "bg-surface text-ink-muted shadow-card")}>
-                <span aria-hidden>{DISH_TAGS[tag].icon}</span> {DISH_TAGS[tag][locale === "ar" ? "ar" : "fr"]}
+                <span aria-hidden>{DISH_TAGS[tag].icon}</span> {DISH_TAGS[tag][locale]}
               </button>
             );
           })}
