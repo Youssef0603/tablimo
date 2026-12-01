@@ -22,7 +22,8 @@
     "photos:prepare": "tsx scripts/seed-photos.mts prepare",
     "db:photos": "tsx scripts/seed-photos.mts",
     "admin:create": "tsx scripts/create-admin.mts",
-    "menu:import": "tsx scripts/import-menu.mts"
+    "menu:import": "tsx scripts/import-menu.mts",
+    "images:set": "tsx scripts/set-restaurant-images.mts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
