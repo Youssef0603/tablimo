@@ -1,0 +1,255 @@
+# Agha Restaurant CI — menu imported from the restaurant's previous digital menu (2026-12-01).
+# Import: pnpm menu:import supabase/imports/agha-restaurant-ci.txt
+#
+# @key value                                  restaurant fields
+# #Category FR | Category EN                  new category
+# Name FR | Name EN | price | variants | description FR | description EN
+#   variants: "FR ~ EN ~ price ^ FR ~ EN ~ price" (price column empty when variants are used)
+@name Agha Restaurant CI
+@slug agha-restaurant-ci
+@cuisine Libanais
+@accent #283A8F
+
+#BURGERS|BURGERS
+Cheese Burger|Cheese Burger||Simple ~ Simple ~ 4500 ^ Plat ~ Meal ~ 5500|Version plat : cornichons, salade de chou et ketchup dans le burger, accompagné de frites.|Meal version: pickles, coleslaw and ketchup in the burger, served with fries.
+Cheese Burger avec Œufs|Cheese Burger with Eggs||Simple ~ Simple ~ 5500 ^ Plat ~ Meal ~ 6500|Version plat : cornichons, salade de chou et ketchup dans le burger, accompagné de frites.|Meal version: pickles, coleslaw and ketchup in the burger, served with fries.
+Chicken Burger|Chicken Burger||Simple ~ Simple ~ 4000 ^ Plat ~ Meal ~ 5000|Version plat : cornichons, salade de chou et ketchup dans le burger, accompagné de frites.|Meal version: pickles, coleslaw and ketchup in the burger, served with fries.
+Chicken Cheese Burger|Chicken Cheese Burger||Simple ~ Simple ~ 4500 ^ Plat ~ Meal ~ 5000|Version plat : cornichons, salade de chou et ketchup dans le burger, accompagné de frites.|Meal version: pickles, coleslaw and ketchup in the burger, served with fries.
+Double Burger|Double Burger||Simple ~ Simple ~ 5500 ^ Plat ~ Meal ~ 6500|Version plat : cornichons, salade de chou et ketchup dans le burger, accompagné de frites.|Meal version: pickles, coleslaw and ketchup in the burger, served with fries.
+Double Chicken Burger|Double Chicken Burger||Simple ~ Simple ~ 5500 ^ Plat ~ Meal ~ 6500|Version plat : cornichons, salade de chou et ketchup dans le burger, accompagné de frites.|Meal version: pickles, coleslaw and ketchup in the burger, served with fries.
+Double Extra Burger|Double Extra Burger||Simple ~ Simple ~ 5500 ^ Plat ~ Meal ~ 7000|Version plat : cornichons, salade de chou et ketchup dans le burger, accompagné de frites.|Meal version: pickles, coleslaw and ketchup in the burger, served with fries.
+Hamburger|Hamburger||Simple ~ Simple ~ 4000 ^ Plat ~ Meal ~ 5000|Version plat : cornichons, salade de chou et ketchup dans le burger, accompagné de frites.|Meal version: pickles, coleslaw and ketchup in the burger, served with fries.
+Hamburger avec Œufs|Hamburger with Eggs||Simple ~ Simple ~ 5000 ^ Plat ~ Meal ~ 6000|Version plat : cornichons, salade de chou et ketchup dans le burger, accompagné de frites.|Meal version: pickles, coleslaw and ketchup in the burger, served with fries.
+Zinger|Zinger||Simple ~ Simple ~ 6000 ^ Plat ~ Meal ~ 7000|Version plat : cornichons, salade de chou et ketchup dans le burger, accompagné de frites.|Meal version: pickles, coleslaw and ketchup in the burger, served with fries.
+
+#FALAFEL|FALAFEL
+Boîte de Sauce Tahiné|Tahini Sauce Box||Petite ~ Small ~ 1000 ^ Grande ~ Large ~ 2000|Petite ou grande.|Small or large.
+Falafel à la Pièce|Falafel by the Piece||1/2 douzaine ~ 1/2 dozen ~ 3000 ^ 1 douzaine ~ 1 dozen ~ 6000|Demi-douzaine ou douzaine.|Half a dozen or a dozen.
+Sandwich Falafel|Falafel Sandwich||Normal ~ Regular ~ 2000 ^ Extra ~ Extra ~ 2500|Falafel, biwaz mix, sauce tahiné, tomates, radis. Option extra (1 falafel en plus).|Falafel, biwaz mix, tahini sauce, tomatoes, radishes. Extra option (1 extra falafel).
+
+#PIZZAS|PIZZAS
+Pizza 4 Fromages|Four Cheese Pizza||Petite ~ Small ~ 3500 ^ Moyenne ~ Medium ~ 6500 ^ Grande ~ Large ~ 9000|Sauce tomate, roquefort, fromage de chèvre, mozzarella et fondel.|Tomato sauce, Roquefort, goat cheese, mozzarella and fondel.
+Pizza Margherita|Pizza Margherita||Petite ~ Small ~ 3000 ^ Moyenne ~ Medium ~ 5000 ^ Grande ~ Large ~ 8000|Sauce tomate, mozzarella.|Tomato sauce, mozzarella.
+Pizza Pepperoni|Pepperoni Pizza||Petite ~ Small ~ 3500 ^ Moyenne ~ Medium ~ 6500 ^ Grande ~ Large ~ 9000|Sauce tomate, pepperoni, mozzarella.|Tomato sauce, pepperoni, mozzarella.
+Pizza Reine|Pizza Reine||Petite ~ Small ~ 3500 ^ Moyenne ~ Medium ~ 6500 ^ Grande ~ Large ~ 9000|Fromage, champignons, olives.|Cheese, mushrooms, olives.
+Pizza Végétarienne|Vegetarian Pizza||Petite ~ Small ~ 3500 ^ Moyenne ~ Medium ~ 6500 ^ Grande ~ Large ~ 9000|Sauce tomate, poivrons, champignons, maïs, olives, mozzarella.|Tomato sauce, peppers, mushrooms, corn, olives, mozzarella.
+
+#MANAKISH|MANAKISH
+Fatayer Épinards Grand|Large Spinach Fatayer|1500||Fatayer aux épinards, grande taille (à la pièce).|Spinach fatayer, large size (per piece).
+Mankouché Cocktail Thym et Fromage|Cocktail Mankouche Thyme & Cheese||Régulière ~ Regular ~ 2500 ^ Fine ~ Thin ~ 3000|Pâte régulière ou fine.|Regular or thin dough.
+Mankouché Fromage|Cheese Mankouche||Régulière ~ Regular ~ 2500 ^ Fine ~ Thin ~ 3000|Pâte régulière ou fine.|Regular or thin dough.
+Mankouché Fromage Double|Double Cheese Mankouche||Régulière ~ Regular ~ 3500 ^ Fine ~ Thin ~ 4000|Pâte régulière ou fine.|Regular or thin dough.
+Mankouché Fromage et Dinde|Cheese & Turkey Mankouche||Régulière ~ Regular ~ 3000 ^ Fine ~ Thin ~ 3500|Pâte régulière ou fine.|Regular or thin dough.
+Mankouché Fromage et Mortadelle|Cheese & Mortadella Mankouche||Régulière ~ Regular ~ 2500 ^ Fine ~ Thin ~ 3000|Pâte régulière ou fine.|Regular or thin dough.
+Mankouché Fromage et Soujouk|Cheese & Soujouk Mankouche||Régulière ~ Regular ~ 3000 ^ Fine ~ Thin ~ 3500|Pâte régulière ou fine.|Regular or thin dough.
+Mankouché Kafta|Kafta Mankouche||Régulière ~ Regular ~ 2500 ^ Fine ~ Thin ~ 3000|Pâte régulière ou fine.|Regular or thin dough.
+Mankouché Kafta et Fromage|Kafta & Cheese Mankouche||Régulière ~ Regular ~ 3000 ^ Fine ~ Thin ~ 3500|Pâte régulière ou fine.|Regular or thin dough.
+Mankouché Keshek|Keshek Mankouche||Régulière ~ Regular ~ 2000 ^ Fine ~ Thin ~ 2500|Pâte régulière ou fine.|Regular or thin dough.
+Mankouché Labneh|Labneh Mankouche||Régulière ~ Regular ~ 1500 ^ Fine ~ Thin ~ 2000|Pâte régulière ou fine.|Regular or thin dough.
+Mankouché Moitié Fromage Moitié Thym|Half Cheese, Half Thyme Mankouche|2500||Pâte régulière.|Regular dough.
+Mankouché Oignons et Tomates|Onion & Tomato Mankouche||Régulière ~ Regular ~ 1500 ^ Fine ~ Thin ~ 2000|Pâte régulière ou fine.|Regular or thin dough.
+Mankouché Oignons et Tomates avec Fromage|Onion, Tomato & Cheese Mankouche||Régulière ~ Regular ~ 2500 ^ Fine ~ Thin ~ 3000|Pâte régulière ou fine.|Regular or thin dough.
+Mankouché Soujouk|Soujouk Mankouche||Régulière ~ Regular ~ 3000 ^ Fine ~ Thin ~ 3500|Pâte régulière ou fine.|Regular or thin dough.
+Mankouché Thym|Thyme Mankouche||Régulière ~ Regular ~ 1000 ^ Fine ~ Thin ~ 1500|Pâte régulière ou fine.|Regular or thin dough.
+Mankouché Thym et Labneh|Thyme & Labneh Mankouche||Régulière ~ Regular ~ 1500 ^ Fine ~ Thin ~ 2000|Pâte régulière ou fine.|Regular or thin dough.
+Mankouché Viande|Meat Mankouche|2500||Pâte fine.|Thin dough.
+Mankouché Viande et Fromage|Meat & Cheese Mankouche||Régulière ~ Regular ~ 2500 ^ Fine ~ Thin ~ 3000|Pâte régulière ou fine.|Regular or thin dough.
+
+#BOISSONS CHAUDES|HOT DRINKS
+Café Latte|Café Latte|2000|||
+Café Macchiato|Café Macchiato|2000|||
+Cappuccino|Cappuccino|2000|||
+Chocolat Chaud|Hot Chocolate|2000|||
+Espresso|Espresso|1500|||
+Espresso Double|Double Espresso|2500|||
+Lait|Milk|1000|||
+Thé|Tea|1000|||
+Thé Aromatisé|Flavoured Tea|1500|||
+Thé au Lait|Milk Tea|1500|||
+
+#VIANDE CRUE|RAW MEAT
+Frakeh|Frakeh|7000|||
+Kebbeh Nayeh|Kebbeh Nayeh|7000|||
+Malsa|Malsa|7000|||
+
+#SHAWARMA|SHAWARMA
+Assiette Shawarma Markouk|Markouk Shawarma Plate||Viande ~ Meat ~ 6500 ^ Poulet ~ Chicken ~ 6500||
+Baguette Shawarma|Shawarma Baguette||Viande ~ Meat ~ 4500 ^ Poulet ~ Chicken ~ 4500 ^ Mixte ~ Mixed ~ 4500||
+Markouk Shawarma|Markouk Shawarma||Viande ~ Meat ~ 4500 ^ Poulet ~ Chicken ~ 4500||
+Pain Soirée Shawarma|Party Bread Shawarma||1/2 douzaine ~ 1/2 dozen ~ 5000 ^ 1 douzaine ~ 1 dozen ~ 10000|Viande, poulet ou mixte.|Meat, chicken or mixed.
+Plat Shawarma|Shawarma Plate||Viande ~ Meat ~ 7000 ^ Poulet ~ Chicken ~ 7000 ^ Mixte ~ Mixed ~ 7500||
+Sandwich Shawarma|Shawarma Sandwich||Viande ~ Meat ~ 2500 ^ Poulet ~ Chicken ~ 2500 ^ Mixte ~ Mixed ~ 2500||
+
+#BOISSONS FROIDES|COLD DRINKS
+Coca-Cola Zéro|Coca-Cola Zero|1000|||
+Eau|Water||Petite ~ Small ~ 1000 ^ Grande ~ Large ~ 1500|Petite ou grande.|Small or large.
+Energy Drink|Energy Drink|1500|||
+Fanta|Fanta|1000|||
+Iced Tea|Iced Tea|1500|||
+Laban Agha|Laban Agha|1500|||
+Perrier|Perrier|1500|||
+
+#COCKTAILS DE FRUITS|FRUIT COCKTAILS
+Aloha|Aloha|5000||Bananes, fruits mix, jus de fraise, achta, amandes, miel, glace.|Bananas, mixed fruit, strawberry juice, ashta, almonds, honey, ice cream.
+Apollo|Apollo|5000||Achta, amandes, miel, jus d'avocat, fruits mix, jus de fraise, crème chantilly.|Ashta, almonds, honey, avocado juice, mixed fruit, strawberry juice, whipped cream.
+Cocktail Avocat et Fruits Exotiques|Avocado & Exotic Fruit Cocktail|5000||Jus d'avocat, jus de fraise et de mangue, achta, amandes, miel.|Avocado juice, strawberry and mango juice, ashta, almonds, honey.
+Cocktail de Fruits|Fruit Cocktail|5000||Jus de goyave, jus de mangue, jus de fraise, fruits mix.|Guava juice, mango juice, strawberry juice, mixed fruit.
+Elizabeth|Elizabeth|5000||Achta, amandes, miel, avocat, jus de mangue, fruits, crème chantilly.|Ashta, almonds, honey, avocado, mango juice, fruit, whipped cream.
+Exotica|Exotica|5500||Avocat, fruits mixtes, jus mixtes, achta, miel.|Avocado, mixed fruit, mixed juices, ashta, honey.
+Hitler|Hitler|5000||Morceaux d'ananas, jus de mangue, jus de fraise, amandes, glace.|Pineapple pieces, mango juice, strawberry juice, almonds, ice cream.
+Kazanova Avocat|Kazanova Avocado|5000||Jus d'avocat, pépites de chocolat, mousse au chocolat.|Avocado juice, chocolate chips, chocolate mousse.
+Mandela|Mandela|5000||Bananes, crème chantilly, pépites de chocolat, glace chocolat.|Bananas, whipped cream, chocolate chips, chocolate ice cream.
+Miami|Miami|5000||Glace chocolat, lait, fruits mix, jus de fraise, crème chantilly.|Chocolate ice cream, milk, mixed fruit, strawberry juice, whipped cream.
+Napoléon|Napoleon|5000||Jus cocktail, achta, amandes, miel, jus de mangue.|Cocktail juice, ashta, almonds, honey, mango juice.
+Norega|Norega|5500||Achta, amandes, miel, fruits mix, jus de mangue, crème chantilly.|Ashta, almonds, honey, mixed fruit, mango juice, whipped cream.
+Panama|Panama|5500||Glace fraise, lait, fruits mix, jus de mangue, crème chantilly.|Strawberry ice cream, milk, mixed fruit, mango juice, whipped cream.
+Tahiti|Tahiti|5500||Bananes, morceaux d'ananas, jus de fraise, amandes, glace fraise, lait.|Bananas, pineapple pieces, strawberry juice, almonds, strawberry ice cream, milk.
+Vermosa|Vermosa|5000||Jus cocktail, bananes, achta, amandes, miel.|Cocktail juice, bananas, ashta, almonds, honey.
+Zololo|Zololo|5000||Jus de fraise, fruits mix, glace.|Strawberry juice, mixed fruit, ice cream.
+
+#DESSERTS|DESSERTS
+Achta (Plat)|Ashta (Plate)|8000||Achta, miel et amandes.|Ashta, honey and almonds.
+Banana Split|Banana Split|5500||3 boules de glace, bananes fraîches, crème chantilly.|3 scoops of ice cream, fresh bananas, whipped cream.
+Chocolat Mou|Soft Chocolate|4000||Glace chocolat, fruits secs, pépites de chocolat, crème chantilly.|Chocolate ice cream, dried fruit, chocolate chips, whipped cream.
+Custard|Custard|1500|||
+Gâteaux Fait Maison|Homemade Cakes|3500|||
+Mouhalabieh|Mouhalabieh|1500|||
+Riz au Lait|Rice Pudding|1500|||
+Salade de Fruits Frais|Fresh Fruit Salad|5500||Ananas, kiwi, mangue, banane, pomme, fruit de la passion, achta, miel.|Pineapple, kiwi, mango, banana, apple, passion fruit, ashta, honey.
+Tiramisu|Tiramisu|2000||Un dessert savoureux à l'italienne.|A delicious Italian-style dessert.
+
+#ENTRÉES – MEZZEH|STARTERS – MEZZEH
+Ailes de Poulet à la Provençale|Chicken Wings Provençale|6000|||
+Batata Harra|Batata Harra (Spicy Potatoes)|4000|||
+Feuilles de Vigne Farcies aux Légumes|Vegetable Stuffed Vine Leaves|5000||12 pièces.|12 pieces.
+Frites|French Fries||Petite ~ Small ~ 1500 ^ Grande ~ Large ~ 3000|Petite ou grande portion.|Small or large portion.
+Hummus|Hummus|4000||Accompagné d'un plat de légumes frais.|Served with a side of fresh vegetables.
+Hummus avec Shawarma|Hummus with Shawarma|6000|||
+Hummus à la Viande de Bœuf|Hummus with Beef|6000||Accompagné d'un plat de légumes frais.|Served with a side of fresh vegetables.
+Kebbeh à la Viande|Meat Kebbeh|3500|||
+Labneh|Labneh|3000||Servi avec pain chaud et légumes.|Served with warm bread and vegetables.
+Moutabbal|Moutabbal|4000||Accompagné d'un plat de légumes frais.|Served with a side of fresh vegetables.
+Rouleaux de Fromage|Cheese Rolls|3500||6 pièces.|6 pieces.
+Sambousek à la Viande|Meat Sambousek|3500||6 pièces.|6 pieces.
+
+#ENTRÉES – SALADES|STARTERS – SALADS
+Fattouch|Fattoush|5000|||
+Rocca|Rocket Salad|5000|||
+Rocca et Thym|Rocket & Thyme Salad|5000|||
+Salade Grecque|Greek Salad|5000|||
+Salade Orientale|Oriental Salad|5000|||
+Salade de Chou|Coleslaw|2000|||
+Salade de Crabe|Crab Salad|7500|||
+Salade de Crabe et de Crevettes|Crab & Shrimp Salad|7500|||
+Tabbouleh|Tabbouleh|5000|||
+
+#GLACES|ICE CREAM
+Crème Glacée|Ice Cream|2000|||
+Glace Achta|Ashta Ice Cream||1/2 kilo ~ 1/2 kilo ~ 6000 ^ 1 kilo ~ 1 kilo ~ 12000||
+Glace Pistache|Pistachio Ice Cream||1/2 kilo ~ 1/2 kilo ~ 6000 ^ 1 kilo ~ 1 kilo ~ 12000||
+
+#GRILLADES|GRILLED MEATS
+Ailes de Poulet (Plat)|Chicken Wings (Plate)|6000|||
+Arayess Kafta|Arayess Kafta|7500|||
+Grillades Variées|Mixed Grill||1/2 kilo ~ 1/2 kilo ~ 12500 ^ 1 kilo ~ 1 kilo ~ 25000||
+Habra Grillée|Grilled Habra||Sandwich ~ Sandwich ~ 3000 ^ Plat ~ Plate ~ 5000||
+Kabab Aubergines|Eggplant Kabab||Sandwich ~ Sandwich ~ 4000 ^ Plat ~ Plate ~ 7500 ^ 1/2 kilo ~ 1/2 kilo ~ 12500 ^ 1 kilo ~ 1 kilo ~ 25000||
+Kabab Champignons|Mushroom Kabab||Sandwich ~ Sandwich ~ 4000 ^ Plat ~ Plate ~ 7500 ^ 1/2 kilo ~ 1/2 kilo ~ 12500 ^ 1 kilo ~ 1 kilo ~ 25000||
+Kabab Halaby|Kabab Halaby (Aleppo)||Sandwich ~ Sandwich ~ 3500 ^ Plat ~ Plate ~ 7500 ^ 1/2 kilo ~ 1/2 kilo ~ 12500 ^ 1 kilo ~ 1 kilo ~ 25000||
+Kabab Istanbouly|Kabab Istanbouly||Sandwich ~ Sandwich ~ 4000 ^ Plat ~ Plate ~ 7500 ^ 1/2 kilo ~ 1/2 kilo ~ 12500 ^ 1 kilo ~ 1 kilo ~ 25000||
+Kabab Kheshkhash|Kabab Kheshkhash||Sandwich ~ Sandwich ~ 3500 ^ Plat ~ Plate ~ 7500 ^ 1/2 kilo ~ 1/2 kilo ~ 12500 ^ 1 kilo ~ 1 kilo ~ 25000||
+Kabab Orfali|Kabab Orfali||Sandwich ~ Sandwich ~ 4000 ^ Plat ~ Plate ~ 7500 ^ 1/2 kilo ~ 1/2 kilo ~ 12500 ^ 1 kilo ~ 1 kilo ~ 25000||
+Kabab Poulet|Chicken Kabab||Sandwich ~ Sandwich ~ 3500 ^ Plat ~ Plate ~ 7500 ^ 1/2 kilo ~ 1/2 kilo ~ 12500 ^ 1 kilo ~ 1 kilo ~ 25000||
+Makanek Grillé|Grilled Makanek||Sandwich ~ Sandwich ~ 3000 ^ Plat ~ Plate ~ 6000||
+Plat de Côtelettes|Lamb Chops Plate|8000|||
+Shish Taouk|Shish Taouk||Sandwich ~ Sandwich ~ 3500 ^ Plat ~ Plate ~ 7500 ^ 1/2 kilo ~ 1/2 kilo ~ 12500 ^ 1 kilo ~ 1 kilo ~ 25000|Sandwich, plat, demi-kilo ou kilo.|Sandwich, plate, half kilo or kilo.
+Soujouk Grillé|Grilled Soujouk||Sandwich ~ Sandwich ~ 3500 ^ Plat ~ Plate ~ 6000||
+Spécialité Agha (Plat)|Agha Speciality (Plate)|9000|||
+Viande Grillée|Grilled Meat||Sandwich ~ Sandwich ~ 3500 ^ Plat ~ Plate ~ 7500 ^ 1/2 kilo ~ 1/2 kilo ~ 12500 ^ 1 kilo ~ 1 kilo ~ 25000||
+
+#JUS|JUICES
+Carotte et Orange|Carrot & Orange|3500|||
+Fraise et Banane|Strawberry & Banana|3500|||
+Jallab|Jallab|2000|||
+Jus Cocktail|Cocktail Juice|4000|||
+Jus d'Ananas|Pineapple Juice|3500|||
+Jus d'Avocat|Avocado Juice|3500|||
+Jus d'Orange|Orange Juice|3500|||
+Jus de Carotte|Carrot Juice|3500|||
+Jus de Fraise|Strawberry Juice|3500|||
+Jus de Mangue|Mango Juice|3500|||
+Jus de Melon|Melon Juice|3500|||
+Jus de Pamplemousse|Grapefruit Juice|3500|||
+Jus de Pomme|Apple Juice|3500|||
+Lait et Banane|Milk & Banana|3500|||
+Limonade|Lemonade|3000|||
+
+#MILKSHAKES|MILKSHAKES
+Milkshake|Milkshake||Chocolat ~ Chocolate ~ 4000 ^ Fraise ~ Strawberry ~ 4000 ^ Mangue ~ Mango ~ 4000|Glace et noisettes, parfum chocolat (pépites), fraise (jus et sauce fraise) ou mangue (jus et sauce mangue).|Ice cream and hazelnuts; chocolate (chips), strawberry (juice and strawberry sauce) or mango (juice and mango sauce).
+
+#MINIS (PAIN SOIRÉE)|MINIS (PARTY BREAD)
+Fatayer Épinards|Spinach Fatayer||1/2 douzaine ~ 1/2 dozen ~ 2000 ^ 1 douzaine ~ 1 dozen ~ 4000||
+Mini Fromage (moyen)|Mini Cheese (medium)||1/2 douzaine ~ 1/2 dozen ~ 3000 ^ 1 douzaine ~ 1 dozen ~ 6000||
+Mini Lahm Bi Ajine (moyen)|Mini Lahm Bi Ajine (medium)||1/2 douzaine ~ 1/2 dozen ~ 3000 ^ 1 douzaine ~ 1 dozen ~ 6000|Pâte à la viande.|Meat pie.
+Mini Pizzas|Mini Pizzas||1/2 douzaine ~ 1/2 dozen ~ 3000 ^ 1 douzaine ~ 1 dozen ~ 6000||
+Mini Zaatar (moyen)|Mini Zaatar (medium)||1/2 douzaine ~ 1/2 dozen ~ 2000 ^ 1 douzaine ~ 1 dozen ~ 3500||
+Sfiha|Sfiha||1/2 douzaine ~ 1/2 dozen ~ 2000 ^ 1 douzaine ~ 1 dozen ~ 4000||
+
+#PLAT DU JOUR|DISH OF THE DAY
+Agha Steak Diet|Agha Steak Diet|8000|||
+Couscous à la Viande|Meat Couscous|6000|||
+Filet de Poisson Grillé avec Riz Jaune|Grilled Fish Fillet with Yellow Rice|6000|||
+Kabab aux Cerises|Cherry Kabab|6000|||
+Mloukhieh|Mloukhieh|6000|||
+Ouzi Poulet|Chicken Ouzi|6000|||
+Ouzi Viande|Meat Ouzi|6000|||
+Poulet à la Provençale|Chicken Provençale|6000|||
+
+#PLATS|MAIN DISHES
+Crispy Poulet 6 Pièces|Crispy Chicken (6 pieces)||Nature ~ Plain ~ 7500 ^ Pimenté ~ Spicy ~ 7500|Nature ou pimenté.|Plain or spicy.
+Escalope de Poulet|Chicken Escalope|7000|||
+Fajita (Plat)|Fajita (Plate)|8000||Servi avec frites et sauce.|Served with fries and sauce.
+Nuggets Kids Meal|Nuggets Kids Meal|3500||Servi avec frites et jus Darci.|Served with fries and a Darci juice.
+Philadelphia (Plat)|Philadelphia (Plate)|8000||Servi avec frites.|Served with fries.
+Poulet Braisé|Braised Chicken||Demi ~ Half ~ 6000 ^ Entier ~ Whole ~ 11000|Demi ou entier.|Half or whole.
+Poulet Broasted 4 Pièces|Broasted Chicken (4 pieces)|7500|||
+
+#SNACKS – AUTRES|SNACKS – OTHER
+Mortadelle Bœuf ou Poulet|Beef or Chicken Mortadella||Bœuf ~ Beef ~ 3000 ^ Poulet ~ Chicken ~ 3000|Mortadelle, laitue, cornichons, mayonnaise, mozzarella.|Mortadella, lettuce, pickles, mayonnaise, mozzarella.
+Sandwich Batata Harra|Batata Harra Sandwich|3000||Pommes de terre au chili, tomates, cornichons, citron, sel.|Spicy potatoes, tomatoes, pickles, lemon, salt.
+Sandwich de Feuilles de Vigne Farcies|Stuffed Vine Leaves Sandwich|3000||Feuilles de vigne farcies aux légumes, citron, sel.|Vegetable stuffed vine leaves, lemon, salt.
+Sandwich de Frites|French Fries Sandwich|3000||Frites, salade, mayonnaise, ketchup.|French fries, salad, mayonnaise, ketchup.
+Sandwich de Labneh|Labneh Sandwich||Petit ~ Small ~ 2000 ^ Grand ~ Large ~ 3000|Labneh, olives, concombre, tomate, feuilles de menthe.|Labneh, olives, cucumber, tomato, mint leaves.
+
+#SNACKS – BŒUF|SNACKS – BEEF
+Cervelle|Brain|3500||Cervelle, tomates, cornichons, crème d'ail, feuilles de menthe.|Brain, tomatoes, pickles, garlic cream, mint leaves.
+Hot Dog|Hot Dog||Petit ~ Small ~ 2000 ^ Grand ~ Large ~ 3500|Petit : sauce cocktail, cornichons, maïs, laitue. Grand : ketchup, moutarde, chips et cheddar.|Small: cocktail sauce, pickles, corn, lettuce. Large: ketchup, mustard, crisps and cheddar.
+Langue|Tongue|3500||Langue, tomates, cornichons, crème d'ail.|Tongue, tomatoes, pickles, garlic cream.
+Makanek|Makanek|3500||Makanek, tomates, cornichons.|Makanek, tomatoes, pickles.
+Philadelphia|Philadelphia|5000||Viande, oignons, poivrons, champignons frais, mayonnaise, mozzarella.|Meat, onions, peppers, fresh mushrooms, mayonnaise, mozzarella.
+Rosto|Rosto||Petit ~ Small ~ 2000 ^ Grand ~ Large ~ 4000|Rôti, tomates, cornichons, mayonnaise, feuilles de menthe.|Roast beef, tomatoes, pickles, mayonnaise, mint leaves.
+Soujouk|Soujouk|3500||Soujouk, tomates, cornichons.|Soujouk, tomatoes, pickles.
+Steak Pimenté|Spicy Steak|4000||Steak, mayonnaise, cornichons, laitue.|Steak, mayonnaise, pickles, lettuce.
+
+#SNACKS – FRUITS DE MER|SNACKS – SEAFOOD
+Crabe|Crab||Petit ~ Small ~ 2500 ^ Grand ~ Large ~ 5500|Crabe, tartare, cornichons, laitue, citron.|Crab, tartare sauce, pickles, lettuce, lemon.
+Crevettes|Shrimp||Petit ~ Small ~ 2000 ^ Grand ~ Large ~ 5000|Crevettes, sauce cocktail, cornichons, laitue, tartare.|Shrimp, cocktail sauce, pickles, lettuce, tartare sauce.
+Crevettes et Crabe|Shrimp & Crab|5500||Crevettes, crabe, tartare, cornichons, laitue, citron.|Shrimp, crab, tartare sauce, pickles, lettuce, lemon.
+Crevettes et Poulet|Shrimp & Chicken|4500||Crevettes, blanc de poulet, cornichons, laitue, mayonnaise, tartare.|Shrimp, chicken breast, pickles, lettuce, mayonnaise, tartare sauce.
+Filet de Poisson|Fish Fillet||Petit ~ Small ~ 2000 ^ Grand ~ Large ~ 4500|Filet de poisson, cornichons, laitue, tartare.|Fish fillet, pickles, lettuce, tartare sauce.
+Poisson Pané|Breaded Fish|5000||Poisson pané, cornichons, laitue, tartare.|Breaded fish, pickles, lettuce, tartare sauce.
+Poisson Pimenté|Spicy Fish|5000||Filet de poisson, cornichons, laitue, sauce de poisson pimentée.|Fish fillet, pickles, lettuce, spicy fish sauce.
+
+#SNACKS – POULET|SNACKS – CHICKEN
+Chicken Sub|Chicken Sub|4000||Blanc de poulet, mozzarella, maïs, cornichons, crème d'ail, laitue.|Chicken breast, mozzarella, corn, pickles, garlic cream, lettuce.
+Crispy|Crispy|4000||Blanc de poulet, ketchup, salade de chou.|Chicken breast, ketchup, coleslaw.
+Escalope de Poulet (Sandwich)|Chicken Escalope (Sandwich)|4000||Blanc de poulet, frites, ketchup, salade de chou.|Chicken breast, fries, ketchup, coleslaw.
+Fajita|Fajita|5000||Blanc de poulet, poivrons, oignons, mozzarella, sauce avocat.|Chicken breast, peppers, onions, mozzarella, avocado sauce.
+Foie de Poulet|Chicken Liver|3500||Foie de poulet, cornichons, crème d'ail, tomates, feuilles de menthe.|Chicken liver, pickles, garlic cream, tomatoes, mint leaves.
+Francisco|Francisco|4000||Blanc de poulet, mozzarella, cornichons, laitue, mayonnaise.|Chicken breast, mozzarella, pickles, lettuce, mayonnaise.
+Mexican|Mexican|4000||Blanc de poulet, cornichons, laitue, mayonnaise, mozzarella.|Chicken breast, pickles, lettuce, mayonnaise, mozzarella.
+Poulet Classique|Classic Chicken||Petit ~ Small ~ 2000 ^ Grand ~ Large ~ 3500|Poulet, cornichons, crème d'ail.|Chicken, pickles, garlic cream.
+Poulet et Avocat|Chicken & Avocado|3500||Blanc de poulet, sauce avocat, laitue, maïs, cornichons.|Chicken breast, avocado sauce, lettuce, corn, pickles.
+Poulet à la Chinoise|Chinese-Style Chicken|3500||Poulet à la chinoise, avec chips.|Chinese-style chicken, with crisps.
+Taouk Snack|Taouk Snack|3500||Servi avec pâte à l'ail, cornichons et frites.|Served with garlic paste, pickles and fries.
+Twister|Twister|4000|||

@@ -21,7 +21,8 @@
     "cf:deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
     "photos:prepare": "tsx scripts/seed-photos.mts prepare",
     "db:photos": "tsx scripts/seed-photos.mts",
-    "admin:create": "tsx scripts/create-admin.mts"
+    "admin:create": "tsx scripts/create-admin.mts",
+    "menu:import": "tsx scripts/import-menu.mts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
