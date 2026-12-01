@@ -56,8 +56,8 @@ const COPY = {
       { title: "Statistiques", text: "Vues du menu, plats les plus consultés, commandes." },
     ] as Feature[],
     look: {
-      eyebrow: "À votre image", title: ["Votre restaurant.", "Vos couleurs."] as [string, string],
-      text: "Logo, photo de couverture, couleur principale et fond : chaque menu ressemble à son restaurant. Nous le préparons pour vous.",
+      eyebrow: "Exemples", title: ["Votre restaurant.", "Vos couleurs."] as [string, string],
+      text: "Logo, photo de couverture, couleur principale et fond : chaque menu ressemble à son restaurant. Ouvrez un exemple pour l'essayer comme vos clients.",
       demos: ["Maquis · Marcory", "Libanais · Zone 4", "Café · Plateau"], view: "Voir le menu",
     },
     stepsEyebrow: "Comment ça marche", stepsTitle: ["Trois étapes.", "Aucun effort pour vous."] as [string, string],
@@ -118,8 +118,8 @@ const COPY = {
       { title: "Statistics", text: "Menu views, most viewed dishes, orders." },
     ],
     look: {
-      eyebrow: "Your brand", title: ["Your restaurant.", "Your colours."],
-      text: "Logo, cover photo, main colour and background: every menu looks like its restaurant. We set it up for you.",
+      eyebrow: "Examples", title: ["Your restaurant.", "Your colours."],
+      text: "Logo, cover photo, main colour and background: every menu looks like its restaurant. Open an example to try it like your customers would.",
       demos: ["Maquis · Marcory", "Lebanese · Zone 4", "Café · Plateau"], view: "View menu",
     },
     stepsEyebrow: "How it works", stepsTitle: ["Three steps.", "No effort for you."],
@@ -180,8 +180,8 @@ const COPY = {
       { title: "إحصاءات", text: "مشاهدات القائمة، الأطباق الأكثر مشاهدة، الطلبات." },
     ],
     look: {
-      eyebrow: "على صورتك", title: ["مطعمك.", "ألوانك."],
-      text: "الشعار وصورة الغلاف واللون الرئيسي والخلفية: كل قائمة تشبه مطعمها. نحن نجهّزها لك.",
+      eyebrow: "أمثلة", title: ["مطعمك.", "ألوانك."],
+      text: "الشعار وصورة الغلاف واللون الرئيسي والخلفية: كل قائمة تشبه مطعمها. افتح مثالاً وجرّبه كما يفعل زبائنك.",
       demos: ["ماكي · ماركوري", "لبناني · زون 4", "مقهى · بلاتو"], view: "عرض القائمة",
     },
     stepsEyebrow: "كيف تعمل الخدمة", stepsTitle: ["ثلاث خطوات.", "بلا أي جهد منك."],
@@ -462,18 +462,18 @@ export async function Landing({ locale, features = planFeatures }: { locale: UiL
             <p className={`max-w-md text-[17px] leading-relaxed ${MUTED}`}>{c.look.text}</p>
             <a href="#demande" className="flex h-12 w-fit items-center gap-2 rounded-full bg-[#f2b25c] px-6 text-[15px] font-semibold hover:bg-[#eaa544]">{c.create} <span aria-hidden className="rtl:rotate-180">→</span></a>
           </div>
-          <ul className="flex items-center justify-center gap-3 sm:gap-5" dir="ltr">
+          <ul className="flex items-start justify-center gap-3 sm:gap-5" dir="ltr">
             {DEMOS.map((d, i) => (
-              <li key={d.slug} className={i === 1 ? "z-10 w-[34%] max-w-[200px]" : `w-[30%] max-w-[180px] ${i === 0 ? "-rotate-6 translate-y-4" : "rotate-6 translate-y-4"}`}>
-                <Link href={`/${d.slug}${c.menuLang}`} aria-label={`${d.name} · ${c.look.demos[i]}`} className="block transition-transform hover:-translate-y-1">
-                  <Phone className="aspect-[9/19]">
-                    <Image src={`/landing/${d.slug}.webp`} alt="" fill sizes="200px" className="object-cover" />
-                    <div className="absolute inset-0 flex flex-col items-center justify-end gap-2 bg-gradient-to-t from-black/85 via-black/35 to-black/10 p-3 pb-6 text-center text-white">
-                      <p className="font-serif text-[15px] leading-tight font-bold sm:text-2xl">{d.name}</p>
-                      <p className="hidden text-[11px] tracking-wide text-white/80 uppercase sm:block">{c.look.demos[i]}</p>
-                      <span className="mt-1 rounded-full px-2.5 py-1 text-[10px] font-semibold whitespace-nowrap sm:mt-2 sm:px-3 sm:py-1.5 sm:text-xs" style={{ background: d.accent }}>{c.look.view}</span>
-                    </div>
+              <li key={d.slug} className={i === 1 ? "z-10 w-[34%] max-w-[210px]" : "w-[31%] max-w-[190px] pt-8"}>
+                <Link href={`/${d.slug}${c.menuLang}`} className="group block">
+                  <Phone className="transition-transform duration-300 group-hover:-translate-y-1.5">
+                    <Image src={`/landing/menus/${d.slug}-${locale}.webp`} alt={`${d.name} · ${c.look.demos[i]}`} width={720} height={1560} sizes="210px" className="h-auto w-full" />
                   </Phone>
+                  <span className="mt-3 block text-center" dir={ar ? "rtl" : "ltr"}>
+                    <span className="block text-sm font-semibold">{d.name}</span>
+                    <span className={`block text-xs ${MUTED}`}>{c.look.demos[i]}</span>
+                    <span className="mt-1.5 inline-flex items-center gap-1 text-xs font-semibold group-hover:underline" style={{ color: d.accent }}>{c.look.view} <span aria-hidden className="rtl:rotate-180">→</span></span>
+                  </span>
                 </Link>
               </li>
             ))}

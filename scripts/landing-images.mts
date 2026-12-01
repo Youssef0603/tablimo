@@ -7,10 +7,21 @@ const base = process.env.BASE_URL ?? "http://localhost:3000";
 const browser = await chromium.launch();
 const ctx = await browser.newContext({ viewport: { width: 360, height: 780 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
 const page = await ctx.newPage();
+// Hide the Next.js dev-tools button when run against `pnpm dev`.
+const shot = async () => { await page.addStyleTag({ content: "nextjs-portal{display:none!important}" }); return page.screenshot(); };
 for (const [lang, file] of [["fr", "menu-preview.webp"], ["ar", "menu-preview-ar.webp"]] as const) {
   await page.goto(`${base}/chez-tantie-awa?lang=${lang}`, { waitUntil: "networkidle" });
   await page.waitForTimeout(800);
-  await sharp(await page.screenshot()).webp({ quality: 78 }).toFile(`public/landing/${file}`);
+  await sharp(await shot()).webp({ quality: 78 }).toFile(`public/landing/${file}`);
+}
+// The three demo menus, as customers see them, for the landing's "Examples" phones.
+mkdirSync("public/landing/menus", { recursive: true });
+for (const slug of ["chez-tantie-awa", "le-cedre", "cafe-du-plateau"]) {
+  for (const lang of ["fr", "en", "ar"] as const) {
+    await page.goto(`${base}/${slug}?lang=${lang}`, { waitUntil: "networkidle" });
+    await page.waitForTimeout(800);
+    await sharp(await shot()).webp({ quality: 74 }).toFile(`public/landing/menus/${slug}-${lang}.webp`);
+  }
 }
 await browser.close();
 

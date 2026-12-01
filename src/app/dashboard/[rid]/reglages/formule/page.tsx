@@ -26,7 +26,7 @@ export default async function PlanPage({ params }: { params: Promise<{ rid: stri
             <p className="font-bold text-success">{s.active((plans ?? []).find((p) => p.id === r.plan_id)?.name ?? "")}</p>
             <p className="text-sm">
               {sub.in_grace
-                ? s.grace(date(sub.paid_until!), sub.grace_days - Math.abs(sub.daysLeft ?? 0))
+                ? s.grace(date(sub.paid_until!))
                 : sub.paid_until ? s.paidUntil(date(sub.paid_until)) : s.noExpiry}
             </p>
           </>

@@ -109,11 +109,11 @@ const fr = {
   plan: {
     title: "Abonnement",
     active: (name: string) => `Abonnement actif · ${name}`,
-    grace: (date: string, days: number) => `Expiré le ${date} — votre menu reste en ligne encore ${days} jour(s). Renouvelez maintenant.`,
+    grace: (date: string) => `Votre abonnement a expiré le ${date}. Renouvelez-le pour continuer.`,
     paidUntil: (date: string) => `Payé jusqu'au ${date}.`,
     noExpiry: "Sans date d'expiration.",
-    offline: "Votre menu n'est pas en ligne",
-    offlineHint: "Choisissez une formule et payez par Wave ou Orange Money : votre menu est activé dès réception.",
+    offline: "Aucun abonnement en cours",
+    offlineHint: "Choisissez une durée et payez par Wave ou Orange Money. Nous enregistrons votre paiement dès réception.",
     plans: "Formules",
     perMonth: " /mois",
     orYearly: (price: string) => `ou ${price} /an`,
@@ -124,7 +124,7 @@ const fr = {
     // {placeholders} are filled with formatted (bold) values.
     step1: "Envoyez {amount} par {wave} au {waveNumber} ou par {om} au {omNumber}.",
     step2: "Indiquez la référence {ref}.",
-    step3: "Prévenez-nous sur WhatsApp : votre abonnement est activé dans la journée.",
+    step3: "Prévenez-nous sur WhatsApp : votre paiement est enregistré dans la journée.",
     paid: "J'ai payé — prévenir Tablimo",
     message: (m: { amount: string; plan: string; months: string; duration: string; restaurant: string; url: string; ref: string }) =>
       `Bonjour Tablimo, je viens de payer ${m.amount} pour la formule ${m.plan} (${m.months} mois) — ${m.restaurant} (${m.url}). Référence : ${m.ref}`,
@@ -321,12 +321,11 @@ const en: typeof fr = {
   plan: {
     title: "Subscription",
     active: (name) => `Active subscription · ${name}`,
-    grace: (date, days) =>
-      `Expired on ${date} — your menu stays online for ${enCount(days, "more day", "more days")}. Renew now.`,
+    grace: (date) => `Your subscription expired on ${date}. Renew it to continue.`,
     paidUntil: (date) => `Paid until ${date}.`,
     noExpiry: "No expiry date.",
-    offline: "Your menu is not online",
-    offlineHint: "Choose a plan and pay with Wave or Orange Money: your menu goes live as soon as we receive it.",
+    offline: "No active subscription",
+    offlineHint: "Choose a duration and pay with Wave or Orange Money. We record your payment as soon as we receive it.",
     plans: "Plans",
     perMonth: " /month",
     orYearly: (price) => `or ${price} /year`,
@@ -336,7 +335,7 @@ const en: typeof fr = {
     toPay: "Amount due",
     step1: "Send {amount} with {wave} to {waveNumber} or with {om} to {omNumber}.",
     step2: "Add the reference {ref}.",
-    step3: "Let us know on WhatsApp: your subscription is activated the same day.",
+    step3: "Let us know on WhatsApp: your payment is recorded the same day.",
     paid: "I've paid — notify Tablimo",
     message: (m) =>
       `Hello Tablimo, I've just paid ${m.amount} for the ${m.plan} plan (${m.duration}) — ${m.restaurant} (${m.url}). Reference: ${m.ref}`,
@@ -530,11 +529,11 @@ const ar: typeof fr = {
   plan: {
     title: "الاشتراك",
     active: (name) => `الاشتراك مفعّل · ${name}`,
-    grace: (date, days) => `انتهى في ${date} — تبقى قائمتك منشورة لمدة ${arDays(days)} أخرى. جدّد الآن.`,
+    grace: (date) => `انتهى اشتراكك في ${date}. جدّده للمتابعة.`,
     paidUntil: (date) => `مدفوع حتى ${date}.`,
     noExpiry: "بدون تاريخ انتهاء.",
-    offline: "قائمتك غير منشورة",
-    offlineHint: "اختر باقة وادفع عبر Wave أو Orange Money: تُفعَّل قائمتك فور استلام الدفع.",
+    offline: "لا يوجد اشتراك ساري",
+    offlineHint: "اختر المدة وادفع عبر Wave أو Orange Money. نسجّل دفعتك فور استلامها.",
     plans: "الباقات",
     perMonth: " /شهر",
     orYearly: (price) => `أو ${price} /سنة`,
@@ -544,7 +543,7 @@ const ar: typeof fr = {
     toPay: "المبلغ المطلوب",
     step1: "أرسل {amount} عبر {wave} إلى الرقم {waveNumber} أو عبر {om} إلى الرقم {omNumber}.",
     step2: "اكتب المرجع {ref}.",
-    step3: "أخبرنا على واتساب: يُفعَّل اشتراكك في اليوم نفسه.",
+    step3: "أخبرنا على واتساب: تُسجَّل دفعتك في اليوم نفسه.",
     paid: "دفعت — أخبر Tablimo",
     message: (m) =>
       `مرحباً Tablimo، دفعت للتو ${m.amount} مقابل باقة ${m.plan} (${m.duration}) — ${m.restaurant} (${m.url}). المرجع: ${m.ref}`,
