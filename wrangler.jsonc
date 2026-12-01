@@ -7,6 +7,10 @@
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
   "observability": { "enabled": true },
+  "routes": [
+    { "pattern": "tablimo.com", "custom_domain": true },
+    { "pattern": "www.tablimo.com", "custom_domain": true }
+  ],
   "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "tablimo" }],
   "r2_buckets": [
     { "binding": "NEXT_INC_CACHE_R2_BUCKET", "bucket_name": "tablimo-next-cache" }
