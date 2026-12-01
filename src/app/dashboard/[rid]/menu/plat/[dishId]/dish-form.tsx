@@ -73,7 +73,7 @@ export function DishForm({ rid, dish, categories, defaultCategory, translations,
 
   return (
     <form onSubmit={submit} className="flex flex-col gap-5 pb-8" noValidate>
-      <PhotoPicker restaurantId={rid} kind="dish" value={image} label={td.photo} onChange={async (path) => {
+      <PhotoPicker restaurantId={rid} kind="dish" value={image} label={td.photo} variant={desktop ? "panel" : "compact"} className={desktop ? "max-w-[280px]" : undefined} onChange={async (path) => {
         setImage(path);
         if (dish) await run(() => setDishImage(rid, dish.id, path), { success: path ? td.photoSaved : td.photoRemoved, refresh: false });
       }} />

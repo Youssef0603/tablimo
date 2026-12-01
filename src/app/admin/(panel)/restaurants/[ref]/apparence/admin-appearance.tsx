@@ -44,16 +44,16 @@ export function AdminAppearance({ rid, name, logo, cover, accent, theme, backgro
         <Button size="sm" loading={pending} disabled={!dirty} onClick={save}>{ta.save}</Button>
       </>}>
         <FormSection title={t.photos} hint={t.photosHint}>
-          <div className="grid gap-6 lg:grid-cols-2">
-            <PhotoPicker restaurantId={rid} kind="logo" value={photos.logo} aspect={1} round label={t.logo} onChange={savePhoto("logo")} />
-            <PhotoPicker restaurantId={rid} kind="cover" value={photos.cover} aspect={16 / 9} label={t.cover} onChange={savePhoto("cover")} />
+          <div className="grid items-start gap-5 sm:grid-cols-[176px_minmax(0,1fr)]">
+            <PhotoPicker variant="panel" restaurantId={rid} kind="logo" value={photos.logo} aspect={1} round label={t.logo} onChange={savePhoto("logo")} />
+            <PhotoPicker variant="panel" restaurantId={rid} kind="cover" value={photos.cover} aspect={16 / 9} label={t.cover} onChange={savePhoto("cover")} className="max-w-md" />
           </div>
         </FormSection>
         <FormSection title={t.accent} hint={t.accentHint}>
           <ColorPicker label={t.color} value={v.accent} presets={ACCENTS} onChange={(c) => setV({ ...v, accent: c ?? v.accent })} />
         </FormSection>
         <FormSection title={t.bg} hint={t.bgHint}>
-          <div className="flex flex-col gap-4">
+          <div className="flex flex-col items-start gap-4">
             <ColorPicker label={t.bgLabel} value={v.bg} presets={BACKGROUNDS} allowNone noneLabel={t.standard} onChange={(c) => setV({ ...v, bg: c })} />
             {!v.bg && <Segmented label={t.style} value={v.theme} onChange={(th) => setV({ ...v, theme: th })} options={[{ id: "light", label: t.light }, { id: "dark", label: t.dark }]} />}
           </div>
