@@ -44,9 +44,9 @@ export default async function DashboardHome({ params }: { params: Promise<{ rid:
   ];
   const setupDone = checklist.every((c) => c.done);
   const base = `${dash}`;
-  const fmtDate = (iso: string) => locale === "ar"
-    ? new Date(`${iso}T00:00:00Z`).toLocaleDateString("ar-u-nu-latn", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })
-    : frDate(iso);
+  const fmtDate = (iso: string) => locale === "fr"
+    ? frDate(iso)
+    : new Date(`${iso}T00:00:00Z`).toLocaleDateString(locale === "ar" ? "ar-u-nu-latn" : "en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
   const firstName = profile?.full_name?.split(" ")[0];
   const hour = Number(new Intl.DateTimeFormat("en-GB", { hour: "numeric", hourCycle: "h23", timeZone: r.timezone }).format(new Date()));
 

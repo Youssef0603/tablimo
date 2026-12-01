@@ -5,14 +5,14 @@ import { getRestaurantContext } from "@/server/services/restaurant-context";
 import { frDate, loadSubscription } from "@/server/services/subscription";
 import { SubscribePanel } from "./subscribe";
 
-const arDate = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("ar-u-nu-latn", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+const localDate = (iso: string, tag: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString(tag, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 
 export default async function PlanPage({ params }: { params: Promise<{ rid: string }> }) {
   const { rid: ref } = await params;
   const { restaurant: { id: rid }, dash } = await getRestaurantContext(ref);
   const [{ supabase, restaurant: r }, t, locale] = await Promise.all([getRestaurantContext(rid), getT(), getUiLocale()]);
   const s = t.settings.plan;
-  const date = locale === "ar" ? arDate : frDate;
+  const date = (iso: string) => (locale === "fr" ? frDate(iso) : localDate(iso, locale === "ar" ? "ar-u-nu-latn" : "en-GB"));
   const [{ data: plans }, sub] = await Promise.all([
     supabase.from("plans").select("id, name, price_fcfa_monthly, price_fcfa_yearly, limits, features").eq("active", true).order("sort"),
     loadSubscription(supabase, rid),
