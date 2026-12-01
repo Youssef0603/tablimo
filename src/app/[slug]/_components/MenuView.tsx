@@ -18,6 +18,8 @@ import { HoursSheet, MenuFooter } from "./MenuFooter";
 import { DishCarousel } from "./Popular";
 import { resolveLines, SelectionBar, SelectionSheet } from "./Selection";
 
+const LANGUAGES: Locale[] = ["fr", "en", "ar"];
+
 export function MenuView({ menu, renderedOn, preview = false }: { menu: PublicMenu; renderedOn: string; preview?: boolean }) {
   const r = menu.restaurant;
   const { mode, vars } = menuTheme(r.accent_color, r.menu_theme === "dark" ? "dark" : "light", r.menu_bg);
@@ -34,11 +36,9 @@ export function MenuView({ menu, renderedOn, preview = false }: { menu: PublicMe
 function Menu({ menu, renderedOn, preview }: { menu: PublicMenu; renderedOn: string; preview: boolean }) {
   const r = menu.restaurant;
   const { toast } = useToast();
-  // A language is offered only if the restaurant translated (part of) its menu into it.
-  const languages = useMemo<Locale[]>(() => {
-    const has = (k: "en" | "ar") => menu.categories.some((c) => c[`name_${k}`] || c.dishes.some((d) => d[`name_${k}`]));
-    return ["fr", ...(has("en") ? ["en" as const] : []), ...(has("ar") ? ["ar" as const] : [])];
-  }, [menu]);
+  // French, English and Arabic are always offered: the interface is translated, and a dish
+  // without a translation shows its French name and description.
+  const languages = LANGUAGES;
   const [locale, setLocale] = useLocale(r.default_locale, languages);
   const t = menuStrings[locale];
   const now = useNow();
@@ -153,7 +153,7 @@ function Menu({ menu, renderedOn, preview }: { menu: PublicMenu; renderedOn: str
   const canOrder = Boolean(r.whatsapp);
 
   return (
-    <div dir={locale === "ar" ? "rtl" : "ltr"} lang={locale}>
+    <div dir={locale === "ar" ? "rtl" : "ltr"} lang={locale} data-menu-root>
       <div className="mx-auto max-w-2xl lg:max-w-6xl lg:px-6 lg:pt-6">
       {!online && (
         <p role="status" className="sticky top-0 z-40 flex items-center justify-center gap-2 bg-ink px-4 py-2 text-sm text-canvas">

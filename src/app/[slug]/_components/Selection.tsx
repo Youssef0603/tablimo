@@ -30,7 +30,7 @@ export function SelectionBar({ count, total, t, onOpen }: { count: number; total
         className="flex h-14 w-full animate-toast-in items-center gap-3 rounded-full bg-accent pe-5 ps-2 text-on-accent shadow-raised active:scale-[0.99]">
         <span key={count} className="grid size-10 animate-pop place-items-center rounded-full bg-black/20 text-sm font-bold tabular-nums">{count}</span>
         <span className="flex-1 text-start text-base font-bold">{t.viewSelection}</span>
-        <span className="text-base font-bold tabular-nums">{formatFCFA(total)}</span>
+        <span className="text-base font-bold tabular-nums"><bdi dir="ltr">{formatFCFA(total)}</bdi></span>
       </button>
     </div>
   );
@@ -55,7 +55,7 @@ export function SelectionSheet({
         <div className="flex flex-col gap-3">
           <div className="flex items-baseline justify-between">
             <span className="text-base text-ink-muted">{t.total}</span>
-            <span className="text-2xl font-extrabold tabular-nums">{formatFCFA(total)}</span>
+            <span className="text-2xl font-extrabold tabular-nums"><bdi dir="ltr">{formatFCFA(total)}</bdi></span>
           </div>
           <a href={whatsappUrl(whatsapp, message)} target="_blank" rel="noopener noreferrer" onClick={onSend}
             className="flex h-14 items-center justify-center gap-2 rounded-full bg-whatsapp px-5 text-base font-bold text-white active:scale-[0.98]">
@@ -77,7 +77,7 @@ export function SelectionSheet({
               <div className="min-w-0 flex-1">
                 <p className="truncate font-semibold">{tr(l.dish, "name", locale)}</p>
                 {l.variantName && <p className="text-sm text-ink-muted">{l.variantName}</p>}
-                {l.unit != null && <p className="text-sm font-semibold tabular-nums">{formatFCFA(l.unit * l.item.qty)}</p>}
+                {l.unit != null && <p className="text-sm font-semibold tabular-nums"><bdi dir="ltr">{formatFCFA(l.unit * l.item.qty)}</bdi></p>}
               </div>
               <Stepper size="sm" value={l.item.qty} min={0} onChange={(v) => setQty(l.item.key, v)} t={t} label={tr(l.dish, "name", locale)} />
             </li>

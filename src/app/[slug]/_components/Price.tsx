@@ -17,7 +17,7 @@ export function PriceLabel({ dish, t, className }: { dish: Pick<PublicDish, "pri
   return (
     <span className={className}>
       {from && <span className="font-normal text-ink-muted">{t.from} </span>}
-      {formatFCFA(amount)}
+      <bdi dir="ltr">{formatFCFA(amount)}</bdi>
     </span>
   );
 }

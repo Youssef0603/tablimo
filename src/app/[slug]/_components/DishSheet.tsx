@@ -65,7 +65,7 @@ function Body({ dish, locale, t, canOrder, onAdd }: { dish: PublicDish; locale: 
                   </span>
                   <span className="text-[15px] font-medium">{tr(v, "name", locale)}</span>
                 </span>
-                <span className="text-[15px] font-semibold tabular-nums">{formatFCFA(v.price_fcfa)}</span>
+                <span className="text-[15px] font-semibold tabular-nums"><bdi dir="ltr">{formatFCFA(v.price_fcfa)}</bdi></span>
               </label>
             ))}
           </div>
@@ -77,7 +77,7 @@ function Body({ dish, locale, t, canOrder, onAdd }: { dish: PublicDish; locale: 
           <Stepper value={qty} onChange={(v) => setQty(Math.max(1, v))} t={t} label={tr(dish, "name", locale)} />
           <button type="button" onClick={() => onAdd(dish, variant, qty)}
             className="flex h-12 min-w-0 flex-1 items-center justify-center rounded-full bg-accent px-4 text-base font-bold whitespace-nowrap text-on-accent active:scale-[0.98]">
-            {unit != null ? t.addPrice(formatFCFA(unit * qty)) : t.add}
+            {unit != null ? t.addPrice(`\u2066${formatFCFA(unit * qty)}\u2069`) : t.add}
           </button>
         </div>
       )}

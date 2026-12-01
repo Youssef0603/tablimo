@@ -229,3 +229,10 @@ h1, h2, h3 { letter-spacing: -0.02em; }
 
 /* Table headers align like their column (start by default; text-end etc. still apply). */
 :where(.admin-ui th) { text-align: start; }
+
+/* Arabic menu: a dish not yet translated shows its French text. Each line keeps its own
+   direction (full stop at the end, not the start) while staying aligned to the right. */
+[data-menu-root][dir="rtl"] :is(h1, h2, h3, p) {
+  unicode-bidi: plaintext;
+  text-align: right;
+}
