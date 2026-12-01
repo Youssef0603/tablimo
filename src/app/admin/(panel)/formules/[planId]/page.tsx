@@ -18,7 +18,7 @@ export default async function AdminPlan({ params }: { params: Promise<{ planId: 
   if (!plan && !isNew) notFound();
   const { count } = await supabase.from("plans").select("*", { count: "exact", head: true });
   const base = {
-    id: plan?.id ?? "", name: plan?.name ?? "", price_fcfa_monthly: plan?.price_fcfa_monthly ?? 0, active: plan?.active ?? true,
+    id: plan?.id ?? "", name: plan?.name ?? "", price_fcfa_monthly: plan?.price_fcfa_monthly ?? 0, price_fcfa_yearly: plan?.price_fcfa_yearly ?? null, active: plan?.active ?? true,
     sort: plan?.sort ?? 0, limits: (plan?.limits ?? {}) as Record<string, number>, features: (plan?.features ?? {}) as Record<string, boolean>,
   };
   const initial = isNew ? { ...base, id: "", name: "", price_fcfa_monthly: 0, active: true, sort: count ?? 0 } : base;

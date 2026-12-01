@@ -13,7 +13,7 @@ export default async function AdminBillingPage({ params }: { params: Promise<{ r
   const t = (await getT()).admin;
   const tb = t.billing;
   const date = (d: string) => shortDate(d, t.intl);
-  const { data: plans } = await supabase.from("plans").select("id, name, price_fcfa_monthly").eq("active", true).order("sort");
+  const { data: plans } = await supabase.from("plans").select("id, name, price_fcfa_monthly, price_fcfa_yearly").eq("active", true).order("sort");
   const total = subs.reduce((s, x) => s + (x.amount_fcfa ?? 0), 0);
   return (
     <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">

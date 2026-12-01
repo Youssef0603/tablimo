@@ -5,7 +5,7 @@ import type { ComponentType, ReactNode, SVGProps } from "react";
 import { IconCamera, IconChart, IconCheck, IconClock, IconQr, IconSearch, IconTag, IconWhatsApp } from "@/components/icons";
 import { site, type UiLocale } from "@/config/site";
 import { formatFCFA } from "@/lib/format";
-import { planFeatures, type PlanInfo } from "@/lib/plans";
+import { freeMonths, planFeatures, type PlanInfo } from "@/lib/plans";
 import { createAnonClient } from "@/server/db/clients";
 import { RequestForm } from "./RequestForm";
 import { Logo } from "@/components/brand/Logo";
@@ -21,7 +21,7 @@ const COPY = {
     lead: "Photos, prix en FCFA, menu du jour et commandes WhatsApp. Pour les maquis, restaurants, cafés et lounges d'Abidjan. Sans application pour vos clients.",
     create: "Demander mon menu", example: "Voir un exemple",
     trust: ["QR code sur la table", "Sans application", "Modifiable en 5 s", "Rapide même en 3G"],
-    small: (price: string | null, single: boolean) => `Nous créons votre menu · ${price ? `${single ? "" : "Dès "}${price}/mois · ` : ""}Paiement Wave ou Orange Money`,
+    small: (price: string | null, single: boolean, year?: string | null) => `Nous créons votre menu · ${price ? `${single ? "" : "Dès "}${price}/mois${year ? ` ou ${year}/an` : ""} · ` : ""}Paiement Wave ou Orange Money`,
     strip: ["Scannez. Choisissez. Commandez.", "Un QR code, un menu qui donne faim."],
     previewAlt: "Aperçu d'un menu Tablimo sur téléphone",
     float: { order: "Nouvelle commande", orderSub: "2 plats · via WhatsApp", special: "Menu du jour", specialSub: "Formule poisson braisé" },
@@ -67,8 +67,9 @@ const COPY = {
       { title: "Votre menu est prêt", text: "Nous le créons. Vous posez vos QR codes sur les tables." },
     ] as Feature[],
     pricingEyebrow: "Tarif", pricingTitle: "Un seul prix, tout compris",
-    pricingLead: "Sans engagement : payez au mois, par Wave ou Orange Money.",
+    pricingLead: "Sans engagement : payez au mois ou à l'année, par Wave ou Orange Money.",
     perMonth: "par mois",
+    yearly: (price: string, free: number) => `ou ${price} par an${free ? ` · ${free} mois offerts` : ""}`,
     ctaEyebrow: "Parlons-en", ctaTitle: "Parlons de votre menu.",
     ctaText: "Laissez-nous votre nom et celui de votre restaurant. Nous fixons un appel ou un rendez-vous, puis nous créons votre menu.",
     request: { name: "Votre nom", restaurant: "Nom de votre restaurant", send: "Envoyer sur WhatsApp", hint: "WhatsApp s'ouvre avec votre message prêt : appuyez sur Envoyer.", error: "Indiquez votre nom et celui de votre restaurant." },
@@ -82,7 +83,7 @@ const COPY = {
     lead: "Photos, prices in FCFA, menu of the day and WhatsApp orders. For maquis, restaurants, cafés and lounges in Abidjan. No app for your customers.",
     create: "Request my menu", example: "See an example",
     trust: ["QR code on the table", "No app needed", "Updated in 5 s", "Fast even on 3G"],
-    small: (price: string | null, single: boolean) => `We build your menu · ${price ? `${single ? "" : "From "}${price}/month · ` : ""}Pay with Wave or Orange Money`,
+    small: (price: string | null, single: boolean, year?: string | null) => `We build your menu · ${price ? `${single ? "" : "From "}${price}/month${year ? ` or ${year}/year` : ""} · ` : ""}Pay with Wave or Orange Money`,
     strip: ["Scan. Choose. Order.", "One QR code, a menu that makes people hungry."],
     previewAlt: "Preview of a Tablimo menu on a phone",
     float: { order: "New order", orderSub: "2 dishes · via WhatsApp", special: "Dish of the day", specialSub: "Grilled fish set menu" },
@@ -128,8 +129,9 @@ const COPY = {
       { title: "Your menu is ready", text: "We build it. You put your QR codes on the tables." },
     ],
     pricingEyebrow: "Pricing", pricingTitle: "One price, everything included",
-    pricingLead: "No commitment: pay monthly with Wave or Orange Money.",
+    pricingLead: "No commitment: pay monthly or yearly with Wave or Orange Money.",
     perMonth: "per month",
+    yearly: (price: string, free: number) => `or ${price} per year${free ? ` · ${free} months free` : ""}`,
     ctaEyebrow: "Let's talk", ctaTitle: "Let's talk about your menu.",
     ctaText: "Leave us your name and your restaurant's name. We'll set up a call or a meeting, then build your menu.",
     request: { name: "Your name", restaurant: "Restaurant name", send: "Send on WhatsApp", hint: "WhatsApp opens with your message ready: just press Send.", error: "Please enter your name and your restaurant's name." },
@@ -143,7 +145,7 @@ const COPY = {
     lead: "صور، أسعار بالفرنك الإفريقي، طبق اليوم وطلبات عبر واتساب. للمطاعم والمقاهي والصالات في أبيدجان. بدون تطبيق لزبائنك.",
     create: "اطلب قائمتي", example: "شاهد مثالاً",
     trust: ["رمز QR على الطاولة", "بدون تطبيق", "تعديل في 5 ثوانٍ", "سريعة حتى على 3G"],
-    small: (price: string | null, single: boolean) => `ننشئ قائمتك لك · ${price ? `${single ? "" : "ابتداءً من "}${price} شهرياً · ` : ""}الدفع عبر Wave أو Orange Money`,
+    small: (price: string | null, single: boolean, year?: string | null) => `ننشئ قائمتك لك · ${price ? `${single ? "" : "ابتداءً من "}${price} شهرياً${year ? ` أو ${year} سنوياً` : ""} · ` : ""}الدفع عبر Wave أو Orange Money`,
     strip: ["امسح. اختر. اطلب.", "رمز QR واحد، وقائمة تفتح الشهية."],
     previewAlt: "معاينة قائمة Tablimo على الهاتف",
     float: { order: "طلب جديد", orderSub: "طبقان · عبر واتساب", special: "طبق اليوم", specialSub: "وجبة السمك المشوي" },
@@ -189,8 +191,9 @@ const COPY = {
       { title: "قائمتك جاهزة", text: "ننشئها لك، وتضع رموز QR على الطاولات." },
     ],
     pricingEyebrow: "السعر", pricingTitle: "سعر واحد، كل شيء مشمول",
-    pricingLead: "بدون التزام: ادفع شهرياً عبر Wave أو Orange Money.",
+    pricingLead: "بدون التزام: ادفع شهرياً أو سنوياً عبر Wave أو Orange Money.",
     perMonth: "شهرياً",
+    yearly: (price: string, free: number) => `أو ${price} سنوياً${free === 2 ? " · شهران مجاناً" : free ? ` · ${free} أشهر مجاناً` : ""}`,
     ctaEyebrow: "لنتحدث", ctaTitle: "لنتحدث عن قائمتك.",
     ctaText: "اترك لنا اسمك واسم مطعمك. نحدد معك مكالمة أو موعداً، ثم ننشئ قائمتك.",
     request: { name: "اسمك", restaurant: "اسم مطعمك", send: "إرسال عبر واتساب", hint: "يفتح واتساب ورسالتك جاهزة: اضغط على إرسال.", error: "أدخل اسمك واسم مطعمك." },
@@ -218,8 +221,8 @@ const WIDE = "mx-auto w-full max-w-6xl px-5 md:px-8";
 const H2 = "text-[32px] leading-[1.08] font-semibold tracking-[-0.03em] text-balance md:text-[44px]";
 
 export const getPlans = unstable_cache(async (): Promise<PlanInfo[]> => {
-  const { data } = await createAnonClient().from("plans").select("id, name, price_fcfa_monthly, limits, features").eq("active", true).order("sort");
-  return (data ?? []).map((p) => ({ id: p.id, name: p.name, price: p.price_fcfa_monthly, limits: p.limits as Record<string, number>, features: p.features as Record<string, boolean> }));
+  const { data } = await createAnonClient().from("plans").select("id, name, price_fcfa_monthly, price_fcfa_yearly, limits, features").eq("active", true).order("sort");
+  return (data ?? []).map((p) => ({ id: p.id, name: p.name, price: p.price_fcfa_monthly, yearly: p.price_fcfa_yearly, limits: p.limits as Record<string, number>, features: p.features as Record<string, boolean> }));
 }, ["landing-plans"], { revalidate: 3600, tags: ["plans"] });
 
 function Eyebrow({ children }: { children: ReactNode }) {
@@ -329,7 +332,7 @@ export async function Landing({ locale, features = planFeatures }: { locale: UiL
                 return <li key={tItem} className="flex items-center gap-2"><I size={18} className="shrink-0 text-[#1b1a17]" />{tItem}</li>;
               })}
             </ul>
-            <p className={`text-[13px] ${MUTED}`}>{c.small(from, plans.length === 1)}</p>
+            <p className={`text-[13px] ${MUTED}`}>{c.small(from, plans.length === 1, plans.length === 1 && plans[0]!.yearly ? formatFCFA(plans[0]!.yearly) : null)}</p>
           </div>
 
           <div className="relative">
@@ -512,6 +515,7 @@ export async function Landing({ locale, features = planFeatures }: { locale: UiL
                   <p className="font-semibold text-[#b64625]">{p.name}</p>
                   <p className="mt-2 text-5xl font-bold tracking-tight tabular-nums">{fcfa(p.price)}</p>
                   <p className={`mt-1 ${MUTED}`}>{c.perMonth}</p>
+                  {p.yearly && <p className="mt-3 w-fit rounded-full bg-[#e2f2e7] px-3 py-1 text-sm font-semibold text-[#1f7a45]">{c.yearly(formatFCFA(p.yearly), freeMonths(p))}</p>}
                   <a href="#demande" className="mt-6 flex h-12 w-fit items-center rounded-full bg-[#1b1a17] px-6 text-[15px] font-semibold text-white hover:bg-black">{c.create}</a>
                 </div>
                 <Checks items={features(p)} className="grid gap-x-6 gap-y-3 sm:grid-cols-2" />

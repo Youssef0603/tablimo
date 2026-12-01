@@ -5,11 +5,12 @@ import { Button, Input, Toggle } from "@/components/ui";
 import { useAction } from "@/components/dashboard/use-action";
 import { useT } from "@/i18n/client";
 import { formatFCFA } from "@/lib/format";
+import { freeMonths } from "@/lib/plans";
 import { slugify } from "@/lib/slug";
 import { savePlan } from "@/server/actions/admin";
 import { FormSection as Section } from "../ui";
 
-type Plan = { id: string; name: string; price_fcfa_monthly: number; active: boolean; sort: number; limits: Record<string, number>; features: Record<string, boolean> };
+type Plan = { id: string; name: string; price_fcfa_monthly: number; price_fcfa_yearly: number | null; active: boolean; sort: number; limits: Record<string, number>; features: Record<string, boolean> };
 
 const num = (s: string) => Number(s.replace(/\D/g, "") || 0);
 
@@ -35,10 +36,13 @@ export function PlanEditor({ plan, isNew, isDefault }: { plan: Plan; isNew?: boo
     <div className="overflow-hidden rounded-xl border border-line bg-surface">
       <div className="divide-y divide-line">
         <Section title={tp.price.title} hint={tp.price.hint}>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-4 sm:grid-cols-3">
             <Input label={tp.price.name} value={p.name} onChange={(e) => setP({ ...p, name: e.target.value })} maxLength={40} />
             <Input label={tp.price.perMonth} inputMode="numeric" suffix="FCFA" value={p.price_fcfa_monthly ? String(p.price_fcfa_monthly) : ""}
               onChange={(e) => setP({ ...p, price_fcfa_monthly: num(e.target.value) })} hint={p.price_fcfa_monthly ? tp.price.monthly(formatFCFA(p.price_fcfa_monthly)) : tp.price.required} />
+            <Input label={tp.price.perYear} inputMode="numeric" suffix="FCFA" value={p.price_fcfa_yearly ? String(p.price_fcfa_yearly) : ""}
+              onChange={(e) => setP({ ...p, price_fcfa_yearly: num(e.target.value) || null })}
+              hint={p.price_fcfa_yearly && p.price_fcfa_monthly ? tp.price.saving(freeMonths({ price: p.price_fcfa_monthly, yearly: p.price_fcfa_yearly })) : tp.price.yearlyHint} />
           </div>
         </Section>
 

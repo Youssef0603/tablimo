@@ -3,9 +3,10 @@ import { useState, type FormEvent } from "react";
 import { Button, Input, Toggle, fieldClass } from "@/components/ui";
 import { useAction } from "@/components/dashboard/use-action";
 import { useT } from "@/i18n/client";
+import { periodPrice } from "@/lib/plans";
 import { recordPayment, setRestaurantPlan, setRestaurantStatus, transferOwnership } from "@/server/actions/admin";
 
-type Plan = { id: string; name: string; price_fcfa_monthly: number };
+type Plan = { id: string; name: string; price_fcfa_monthly: number; price_fcfa_yearly?: number | null };
 const METHODS = ["wave", "orange_money", "mtn_momo", "moov_money", "cash", "bank", "other"] as const;
 
 export function PaymentForm({ rid, plans }: { rid: string; plans: Plan[] }) {
@@ -14,7 +15,10 @@ export function PaymentForm({ rid, plans }: { rid: string; plans: Plan[] }) {
   const t = ta.billing;
   const first = plans.find((p) => p.price_fcfa_monthly > 0);
   const [pay, setPay] = useState({ plan_id: first?.id ?? "", months: "1", method: "wave", reference: "", amount: String(first?.price_fcfa_monthly ?? "") });
-  const priceOf = (id: string) => plans.find((x) => x.id === id)?.price_fcfa_monthly ?? 0;
+  const amountFor = (id: string, months: number) => {
+    const p = plans.find((x) => x.id === id);
+    return p ? periodPrice({ price: p.price_fcfa_monthly, yearly: p.price_fcfa_yearly }, months) : 0;
+  };
   async function submit(e: FormEvent) {
     e.preventDefault();
     const res = await run(() => recordPayment(rid, { plan_id: pay.plan_id, months: Number(pay.months), payment_method: pay.method, payment_reference: pay.reference, amount_fcfa: Number(pay.amount.replace(/\D/g, "") || 0) }), { success: t.recorded });
@@ -25,15 +29,15 @@ export function PaymentForm({ rid, plans }: { rid: string; plans: Plan[] }) {
       {plans.length > 1 && (
         <div className="col-span-2 flex flex-col gap-1.5">
           <label htmlFor="pay-plan" className="text-sm font-semibold">{t.plan}</label>
-          <select id="pay-plan" className={fieldClass} value={pay.plan_id} onChange={(e) => setPay({ ...pay, plan_id: e.target.value, amount: String(priceOf(e.target.value) * Number(pay.months)) })}>
+          <select id="pay-plan" className={fieldClass} value={pay.plan_id} onChange={(e) => setPay({ ...pay, plan_id: e.target.value, amount: String(amountFor(e.target.value, Number(pay.months))) })}>
             {plans.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
           </select>
         </div>
       )}
       <div className="flex flex-col gap-1.5">
         <label htmlFor="pay-months" className="text-sm font-semibold">{t.duration}</label>
-        <select id="pay-months" className={fieldClass} value={pay.months} onChange={(e) => setPay({ ...pay, months: e.target.value, amount: String(priceOf(pay.plan_id) * Number(e.target.value)) })}>
-          {[1, 2, 3, 6, 12].map((m) => <option key={m} value={m}>{t.months(m)}</option>)}
+        <select id="pay-months" className={fieldClass} value={pay.months} onChange={(e) => setPay({ ...pay, months: e.target.value, amount: String(amountFor(pay.plan_id, Number(e.target.value))) })}>
+          {[1, 2, 3, 6, 12].map((m) => <option key={m} value={m}>{m === 12 ? t.oneYear : t.months(m)}</option>)}
         </select>
       </div>
       <Input label={t.amount} inputMode="numeric" suffix="FCFA" value={pay.amount} onChange={(e) => setPay({ ...pay, amount: e.target.value })} />

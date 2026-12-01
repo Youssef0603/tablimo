@@ -1,6 +1,16 @@
 import settings from "@/i18n/dict/settings";
 
-export interface PlanInfo { id: string; name: string; price: number; limits: Record<string, number>; features: Record<string, boolean> }
+export interface PlanInfo { id: string; name: string; price: number; yearly?: number | null; limits: Record<string, number>; features: Record<string, boolean> }
+
+/** Price of a paid period: 12 months use the yearly price when the plan has one. */
+export function periodPrice(p: { price: number; yearly?: number | null }, months: number): number {
+  return months === 12 && p.yearly ? p.yearly : p.price * months;
+}
+/** Months offered by the yearly price (e.g. 100 000 vs 12 × 10 000 → 2). 0 when there is no yearly offer. */
+export function freeMonths(p: { price: number; yearly?: number | null }): number {
+  if (!p.yearly || p.price <= 0) return 0;
+  return Math.max(0, Math.round((p.price * 12 - p.yearly) / p.price));
+}
 
 export type PlanFeatureText = typeof settings.fr.plan.features;
 

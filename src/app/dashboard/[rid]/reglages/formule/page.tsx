@@ -14,7 +14,7 @@ export default async function PlanPage({ params }: { params: Promise<{ rid: stri
   const s = t.settings.plan;
   const date = locale === "ar" ? arDate : frDate;
   const [{ data: plans }, sub] = await Promise.all([
-    supabase.from("plans").select("id, name, price_fcfa_monthly, limits, features").eq("active", true).order("sort"),
+    supabase.from("plans").select("id, name, price_fcfa_monthly, price_fcfa_yearly, limits, features").eq("active", true).order("sort"),
     loadSubscription(supabase, rid),
   ]);
   return (
@@ -40,7 +40,7 @@ export default async function PlanPage({ params }: { params: Promise<{ rid: stri
       <SubscribePanel
         restaurant={{ name: r.name, slug: r.slug, planId: r.plan_id }}
         menuUrl={`${site.domain}/${r.slug}`}
-        plans={(plans ?? []).map((p) => ({ id: p.id, name: p.name, price: p.price_fcfa_monthly, limits: p.limits as Record<string, number>, features: p.features as Record<string, boolean> }))}
+        plans={(plans ?? []).map((p) => ({ id: p.id, name: p.name, price: p.price_fcfa_monthly, yearly: p.price_fcfa_yearly, limits: p.limits as Record<string, number>, features: p.features as Record<string, boolean> }))}
       />
     </>
   );

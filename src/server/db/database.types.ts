@@ -281,14 +281,14 @@ isOneToOne: false
                   ]
                 },"plans": {
                   Row: {
-                    "active": boolean,"created_at": string,"features": NonNullable<Json>,"id": string,"is_default": boolean,"limits": NonNullable<Json>,"name": string,"price_fcfa_monthly": number,"sort": number
+                    "active": boolean,"created_at": string,"features": NonNullable<Json>,"id": string,"is_default": boolean,"limits": NonNullable<Json>,"name": string,"price_fcfa_monthly": number,"price_fcfa_yearly": number | null,"sort": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "active"?: boolean,"created_at"?: string,"features"?: NonNullable<Json>,"id": string,"is_default"?: boolean,"limits"?: NonNullable<Json>,"name": string,"price_fcfa_monthly"?: number,"sort"?: number
+                    "active"?: boolean,"created_at"?: string,"features"?: NonNullable<Json>,"id": string,"is_default"?: boolean,"limits"?: NonNullable<Json>,"name": string,"price_fcfa_monthly"?: number,"price_fcfa_yearly"?: number | null,"sort"?: number
                   }
                   Update: {
-                    "active"?: boolean,"created_at"?: string,"features"?: NonNullable<Json>,"id"?: string,"is_default"?: boolean,"limits"?: NonNullable<Json>,"name"?: string,"price_fcfa_monthly"?: number,"sort"?: number
+                    "active"?: boolean,"created_at"?: string,"features"?: NonNullable<Json>,"id"?: string,"is_default"?: boolean,"limits"?: NonNullable<Json>,"name"?: string,"price_fcfa_monthly"?: number,"price_fcfa_yearly"?: number | null,"sort"?: number
                   }
                   Relationships: [
                     

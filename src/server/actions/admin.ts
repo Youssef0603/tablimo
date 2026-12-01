@@ -207,6 +207,7 @@ const planSchema = z.object({
   id: z.string().regex(/^[a-z0-9_-]{2,32}$/, "Identifiant : lettres minuscules, chiffres, tirets"),
   name: z.string().trim().min(1).max(40),
   price_fcfa_monthly: z.number().int().min(0),
+  price_fcfa_yearly: z.number().int().min(1).nullable().optional(),
   active: z.boolean(),
   sort: z.number().int(),
   limits: z.record(z.string(), z.number().int().min(0)),
