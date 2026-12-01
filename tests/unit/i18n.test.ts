@@ -51,7 +51,7 @@ describe("dictionaries", () => {
     expect(keys(dicts.ar).sort()).toEqual(keys(dicts.fr).sort());
     expect(keys(dicts.en).sort()).toEqual(keys(dicts.fr).sort());
   });
-  // Placeholders of English input fields (keys ending in "En…") may stay Latin.
+  // Placeholders of English input fields (keys ending in "En…"), payment brand names and the Intl locale tag may stay Latin.
   it("Arabic strings are actually Arabic", () => {
     const leaves: [string, unknown][] = [];
     const walk = (o: unknown, p: string) => {
@@ -60,7 +60,7 @@ describe("dictionaries", () => {
       else if (o && typeof o === "object") for (const [k, v] of Object.entries(o)) walk(v, `${p}.${k}`);
     };
     walk(dicts.ar, "ar");
-    const notArabic = leaves.filter(([p, v]) => typeof v === "string" && !/[؀-ۿ]/.test(v) && !/^ar\.lang\.(fr|en|ar)$/.test(p) && !/En(Placeholder)?$|PlaceholderEn$/.test(p) && !/^[\d\s.,:·/+✓FCFA%-]*$/.test(v));
+    const notArabic = leaves.filter(([p, v]) => typeof v === "string" && !/[؀-ۿ]/.test(v) && !/^ar\.lang\.(fr|en|ar)$/.test(p) && !/^ar\.admin\.(intl|billing\.methods\.(wave|orange_money|mtn_momo|moov_money))$/.test(p) && !/En(Placeholder)?$|PlaceholderEn$/.test(p) && !/^[\d\s.,:·/+✓FCFA%-]*$/.test(v));
     expect(notArabic.map(([p]) => p)).toEqual([]);
   });
 });
