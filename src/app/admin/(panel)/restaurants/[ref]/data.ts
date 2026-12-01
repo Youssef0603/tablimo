@@ -23,4 +23,4 @@ export const loadAdminRestaurant = cache(async (ref: string) => {
   return { supabase, r, subs: subs ?? [], paid, paidUntil, live };
 });
 
-export const shortDate = (d: string) => new Date(d.length === 10 ? `${d}T00:00:00Z` : d).toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+export const shortDate = (d: string, intl = "fr-FR") => new Date(d.length === 10 ? `${d}T00:00:00Z` : d).toLocaleDateString(intl, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });

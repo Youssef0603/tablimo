@@ -1,4 +1,5 @@
 "use client";
+import { useT } from "@/i18n/client";
 import { cn } from "@/lib/cn";
 
 /** Compact desktop switch. */
@@ -27,6 +28,7 @@ export function Segmented<T extends string>({ value, onChange, options, label }:
 export function ColorPicker({ value, onChange, presets, label, allowNone, noneLabel }: {
   value: string | null; onChange: (v: string | null) => void; presets: string[]; label: string; allowNone?: boolean; noneLabel?: string;
 }) {
+  const t = useT().admin.look;
   return (
     <div className="flex flex-wrap items-center gap-2">
       {allowNone && (
@@ -38,8 +40,8 @@ export function ColorPicker({ value, onChange, presets, label, allowNone, noneLa
           className={cn("size-8 rounded-full border border-black/10", value === c && "ring-2 ring-ink ring-offset-2 ring-offset-surface")} style={{ background: c }} />
       ))}
       <label className="ms-1 inline-flex h-8 cursor-pointer items-center gap-2 rounded-lg border border-line px-2 text-sm hover:border-line-strong">
-        <input type="color" value={value ?? "#FFFFFF"} onChange={(e) => onChange(e.target.value.toUpperCase())} className="size-5 cursor-pointer rounded border-0 bg-transparent p-0" aria-label={`${label} : autre couleur`} />
-        <span className="font-mono text-xs text-ink-muted">{value ?? "Autre"}</span>
+        <input type="color" value={value ?? "#FFFFFF"} onChange={(e) => onChange(e.target.value.toUpperCase())} className="size-5 cursor-pointer rounded border-0 bg-transparent p-0" aria-label={t.otherColor(label)} />
+        <span className="font-mono text-xs text-ink-muted">{value ?? t.other}</span>
       </label>
     </div>
   );

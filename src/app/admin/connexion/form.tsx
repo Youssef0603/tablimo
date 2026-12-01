@@ -4,11 +4,11 @@ import { useEffect, useState, type FormEvent } from "react";
 import { Button, Input } from "@/components/ui";
 import { adminLoginEmail } from "@/lib/auth-identity";
 import { supabaseBrowser } from "@/lib/supabase/browser";
-
-const WRONG = "Nom d'utilisateur ou mot de passe incorrect.";
+import { useT } from "@/i18n/client";
 
 export function AdminLoginForm() {
   const router = useRouter();
+  const t = useT().admin.login;
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -24,7 +24,7 @@ export function AdminLoginForm() {
     const { data, error: authError } = await sb.auth.signInWithPassword({ email: adminLoginEmail(username), password });
     if (authError || !data.user) {
       setLoading(false);
-      setError(authError?.status === 429 ? "Trop de tentatives. Patientez une minute." : WRONG);
+      setError(authError?.status === 429 ? t.tooMany : t.wrong);
       return;
     }
     // Only platform admins may stay signed in from this page (the database enforces access anyway).
@@ -32,7 +32,7 @@ export function AdminLoginForm() {
     if (!admin) {
       await sb.auth.signOut();
       setLoading(false);
-      setError(WRONG);
+      setError(t.wrong);
       return;
     }
     router.replace("/admin");
@@ -41,10 +41,10 @@ export function AdminLoginForm() {
 
   return (
     <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
-      <Input label="Nom d'utilisateur" autoComplete="username" autoCapitalize="none" spellCheck={false} value={username} onChange={(e) => setUsername(e.target.value)} />
-      <Input label="Mot de passe" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
+      <Input label={t.username} autoComplete="username" autoCapitalize="none" spellCheck={false} value={username} onChange={(e) => setUsername(e.target.value)} />
+      <Input label={t.password} type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
       {error && <p role="alert" className="rounded-md bg-danger-soft p-3 text-sm font-semibold text-danger">{error}</p>}
-      <Button type="submit" size="lg" block loading={loading} disabled={!ready || !username.trim() || !password}>Se connecter</Button>
+      <Button type="submit" size="lg" block loading={loading} disabled={!ready || !username.trim() || !password}>{t.submit}</Button>
     </form>
   );
 }

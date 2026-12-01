@@ -6,6 +6,12 @@ import type { UiLocale } from "@/config/site";
  * error in that language rather than showing French to an English- or Arabic-speaking owner.
  */
 const AR: Record<string, string> = {
+  "Indiquez le téléphone du propriétaire.": "أدخل رقم هاتف المالك.",
+  "Impossible de créer le compte du propriétaire.": "تعذّر إنشاء حساب المالك.",
+  "Impossible de réinitialiser le mot de passe.": "تعذّرت إعادة تعيين كلمة المرور.",
+  "Numéro WhatsApp invalide.": "رقم واتساب غير صالح.",
+  "Paiement invalide.": "دفعة غير صالحة.",
+  "Le prix doit être supérieur à 0.": "يجب أن يكون السعر أكبر من 0.",
   "Ce lien est déjà utilisé par un autre restaurant.": "هذا الرابط مستخدم من مطعم آخر.",
   "Ce lien n'est pas valide ou est réservé. Utilisez des lettres, chiffres et tirets.": "هذا الرابط غير صالح أو محجوز. استخدم أحرفاً لاتينية وأرقاماً وشرطات.",
   "Cet élément existe déjà.": "هذا العنصر موجود بالفعل.",
@@ -49,6 +55,12 @@ const AR_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
 ];
 
 const EN: Record<string, string> = {
+  "Indiquez le téléphone du propriétaire.": "Enter the owner's phone number.",
+  "Impossible de créer le compte du propriétaire.": "Could not create the owner's account.",
+  "Impossible de réinitialiser le mot de passe.": "Could not reset the password.",
+  "Numéro WhatsApp invalide.": "Invalid WhatsApp number.",
+  "Paiement invalide.": "Invalid payment.",
+  "Le prix doit être supérieur à 0.": "The price must be greater than 0.",
   "Ce lien est déjà utilisé par un autre restaurant.": "This link is already used by another restaurant.",
   "Ce lien n'est pas valide ou est réservé. Utilisez des lettres, chiffres et tirets.": "This link is invalid or reserved. Use letters, numbers and hyphens.",
   "Cet élément existe déjà.": "This item already exists.",

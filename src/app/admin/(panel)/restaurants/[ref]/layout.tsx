@@ -1,6 +1,6 @@
 import { IconExternal } from "@/components/icons";
 import { site } from "@/config/site";
-import { UiLocaleRoot } from "@/i18n/client";
+import { getT } from "@/i18n/server";
 import { imageUrl } from "@/lib/images";
 import { startSupportSession } from "@/server/actions/admin";
 import { Badge } from "../../ui";
@@ -11,11 +11,10 @@ import { adminRestaurantPath } from "../../paths";
 export default async function AdminRestaurantLayout({ children, params }: { children: React.ReactNode; params: Promise<{ ref: string }> }) {
   const { ref } = await params;
   const { r, paid, live } = await loadAdminRestaurant(ref);
+  const t = (await getT()).admin;
   const id = r.id;
   const base = adminRestaurantPath(r);
   return (
-    // The admin works in French; the reused editors read their texts from this.
-    <UiLocaleRoot locale="fr">
       <div>
         <div className="border-b border-line">
           <div className="flex flex-wrap items-center justify-between gap-4">
@@ -29,22 +28,21 @@ export default async function AdminRestaurantLayout({ children, params }: { chil
               <div className="min-w-0">
                 <h1 className="flex flex-wrap items-center gap-2.5 text-xl font-semibold tracking-tight">
                   <span className="truncate">{r.name}</span>
-                  {r.status === "suspended" ? <Badge tone="red">Suspendu</Badge> : live ? <Badge tone="green">En ligne</Badge> : !paid ? <Badge tone="amber">Impayé</Badge> : <Badge tone="grey">Pas en ligne</Badge>}
+                  {r.status === "suspended" ? <Badge tone="red">{t.state.suspended}</Badge> : live ? <Badge tone="green">{t.state.online}</Badge> : !paid ? <Badge tone="amber">{t.state.unpaid}</Badge> : <Badge tone="grey">{t.state.offline}</Badge>}
                 </h1>
-                <p className="text-sm text-ink-muted" dir="ltr">{site.domain}/{r.slug}</p>
+                <p className="text-sm text-ink-muted"><span dir="ltr">{site.domain}/{r.slug}</span></p>
               </div>
             </div>
             <div className="flex flex-wrap gap-2">
               <form action={startSupportSession.bind(null, id, "home")}>
-                <button className="inline-flex h-9 items-center rounded-lg border border-line px-3.5 text-sm font-medium hover:bg-surface-muted" title="Ouvre l'espace du propriétaire (journalisé)">Vue propriétaire</button>
+                <button className="inline-flex h-9 items-center rounded-lg border border-line px-3.5 text-sm font-medium hover:bg-surface-muted" title={t.sheet.ownerViewHint}>{t.sheet.ownerView}</button>
               </form>
-              <a href={live ? `/${r.slug}` : `/apercu/${r.slug}`} target="_blank" rel="noopener" title={live ? undefined : "Le menu n'est pas en ligne : aperçu visible par vous seulement"} className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-ink px-3.5 text-sm font-medium text-canvas hover:opacity-90">{live ? "Voir le menu" : "Aperçu du menu"} <IconExternal size={15} /></a>
+              <a href={live ? `/${r.slug}` : `/apercu/${r.slug}`} target="_blank" rel="noopener" title={live ? undefined : t.sheet.previewHint} className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-ink px-3.5 text-sm font-medium text-canvas hover:opacity-90">{live ? t.sheet.viewMenu : t.sheet.previewMenu} <IconExternal size={15} /></a>
             </div>
           </div>
           <div className="mt-4"><RestaurantTabs base={base} /></div>
         </div>
         <div className="pt-6 lg:pt-8">{children}</div>
       </div>
-    </UiLocaleRoot>
   );
 }

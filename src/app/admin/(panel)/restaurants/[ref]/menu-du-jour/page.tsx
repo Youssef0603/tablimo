@@ -1,3 +1,4 @@
+import { getT } from "@/i18n/server";
 import { zonedParts } from "@/lib/hours";
 import { loadEditableMenu } from "@/server/services/menu-admin";
 import { AdminSpecials } from "./admin-specials";
@@ -9,6 +10,7 @@ export default async function AdminSpecialsPage({ params, searchParams }: { para
   const { jour } = await searchParams;
   const { supabase, r } = await loadAdminRestaurant(ref);
   const id = r.id;
+  const t = (await getT()).admin;
   const today = zonedParts(new Date(), r.timezone).isoDate;
   const tomorrow = zonedParts(new Date(Date.now() + 864e5), r.timezone).isoDate;
   const yesterday = zonedParts(new Date(Date.now() - 864e5), r.timezone).isoDate;
@@ -18,7 +20,7 @@ export default async function AdminSpecialsPage({ params, searchParams }: { para
     loadEditableMenu(supabase, id),
     supabase.from("daily_specials").select("*", { count: "exact", head: true }).eq("restaurant_id", id).eq("valid_on", yesterday),
   ]);
-  const dayLabel = new Date(`${day}T00:00:00Z`).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
+  const dayLabel = new Date(`${day}T00:00:00Z`).toLocaleDateString(t.intl, { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
   return (
     <AdminSpecials rid={id} base={adminRestaurantPath(r, "/menu-du-jour")} day={day} dayLabel={dayLabel} isTomorrow={day === tomorrow} yesterday={yesterday}
       canCopyYesterday={(yesterdayCount ?? 0) > 0 && day === today} specials={specials ?? []}

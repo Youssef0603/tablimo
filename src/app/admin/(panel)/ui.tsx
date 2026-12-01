@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import type { Dict } from "@/i18n";
 import { cn } from "@/lib/cn";
 
 /** Page title: small coloured section label, title, help text; optional key figure on the right. */
@@ -103,15 +104,15 @@ export const iconButton = "grid size-10 shrink-0 place-items-center rounded-lg b
 export const outlineButton = "inline-flex h-10 shrink-0 items-center gap-2 rounded-lg border border-line bg-surface px-3.5 text-sm font-medium hover:border-line-strong hover:bg-surface-muted";
 
 /** "1–20 sur 57" and previous / next. */
-export function Pagination({ page, pages, total, from, to, href }: { page: number; pages: number; total: number; from: number; to: number; href: (p: number) => string }) {
+export function Pagination({ page, pages, total, from, to, href, t }: { page: number; pages: number; total: number; from: number; to: number; href: (p: number) => string; t: Dict["admin"]["pagination"] }) {
   const btn = "inline-flex h-8 items-center rounded-lg border border-line bg-surface px-3 font-medium text-ink";
   return (
     <div className={table.footer}>
-      <span className="tabular-nums">{total === 0 ? "0 résultat" : `${from}–${to} sur ${total}`}</span>
+      <span className="tabular-nums">{total === 0 ? t.none : t.range(from, to, total)}</span>
       <div className="flex items-center gap-2">
-        {page > 1 ? <Link href={href(page - 1)} className={cn(btn, "hover:bg-surface-muted")}>Précédent</Link> : <span className={cn(btn, "opacity-50")}>Précédent</span>}
-        <span className="px-1 tabular-nums">Page {page} sur {Math.max(pages, 1)}</span>
-        {page < pages ? <Link href={href(page + 1)} className={cn(btn, "hover:bg-surface-muted")}>Suivant</Link> : <span className={cn(btn, "opacity-50")}>Suivant</span>}
+        {page > 1 ? <Link href={href(page - 1)} className={cn(btn, "hover:bg-surface-muted")}>{t.prev}</Link> : <span className={cn(btn, "opacity-50")}>{t.prev}</span>}
+        <span className="px-1 tabular-nums">{t.page(page, Math.max(pages, 1))}</span>
+        {page < pages ? <Link href={href(page + 1)} className={cn(btn, "hover:bg-surface-muted")}>{t.next}</Link> : <span className={cn(btn, "opacity-50")}>{t.next}</span>}
       </div>
     </div>
   );
