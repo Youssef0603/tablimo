@@ -9,7 +9,7 @@ Monthly cost: Cloudflare Workers Paid **$5** + Supabase **$0 (Free) → $25 (Pro
 1. **Domain**: buy `tablimo.com` (Cloudflare Registrar is the cheapest and puts DNS on Cloudflare directly).
 2. **Cloudflare**: account + **Workers Paid** plan ($5/month).
 3. **Supabase**: new project, region **eu-west-3 (Paris)** (closest to Abidjan). Keep the database password somewhere safe.
-4. Real payment numbers for owners: Wave and Orange Money.
+4. The Wave number owners pay to (Orange Money is optional: leave it unset to hide it).
 
 ## 1. Supabase
 1. Link and push the schema (structure only — **never** `seed.sql` or `pnpm db:photos` in production):
@@ -50,7 +50,7 @@ Monthly cost: Cloudflare Workers Paid **$5** + Supabase **$0 (Free) → $25 (Pro
    NEXT_PUBLIC_SUPABASE_ANON_KEY=<anon key>
    NEXT_PUBLIC_SUPPORT_WHATSAPP=+2250748462058
    NEXT_PUBLIC_PAYMENT_WAVE=+225…
-   NEXT_PUBLIC_PAYMENT_ORANGE_MONEY=+225…
+   NEXT_PUBLIC_PAYMENT_ORANGE_MONEY=                       # optional, leave empty if you have no Orange Money
    NEXT_PUBLIC_IMAGE_BASE_URL=https://img.tablimo.com     # see §3
    NEXT_PUBLIC_SENTRY_DSN=                                # optional, see §4
    ```

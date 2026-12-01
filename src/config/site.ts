@@ -36,5 +36,6 @@ export const SUPPORT_WHATSAPP = process.env.NEXT_PUBLIC_SUPPORT_WHATSAPP ?? "+22
 /** Where restaurants send subscription payments (manual in v1; admin records them). */
 export const PAYMENT = {
   wave: process.env.NEXT_PUBLIC_PAYMENT_WAVE ?? process.env.NEXT_PUBLIC_SUPPORT_WHATSAPP ?? "+2250700000000",
-  orangeMoney: process.env.NEXT_PUBLIC_PAYMENT_ORANGE_MONEY ?? process.env.NEXT_PUBLIC_SUPPORT_WHATSAPP ?? "+2250700000000",
+  /** Optional: shown to owners only when configured. */
+  orangeMoney: process.env.NEXT_PUBLIC_PAYMENT_ORANGE_MONEY || null,
 };

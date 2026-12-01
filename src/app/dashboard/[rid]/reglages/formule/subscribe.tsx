@@ -85,10 +85,10 @@ export function SubscribePanel({ restaurant, menuUrl, plans }: { restaurant: { n
         {saving > 0 && <p className="-mt-2 self-end rounded-full bg-success-soft px-3 py-1 text-sm font-semibold text-success">{s.free(freeMonths(plan))}</p>}
         <ol className="flex flex-col gap-3 text-[15px]">
           <li className="flex gap-3"><span className="grid size-7 shrink-0 place-items-center rounded-full bg-surface-muted text-sm font-bold">1</span>
-            <span>{rich(s.step1, {
+            <span>{rich(PAYMENT.orangeMoney ? s.step1Om : s.step1, {
               amount: <strong>{formatFCFA(total)}</strong>,
               wave: <strong>Wave</strong>, waveNumber: phone(PAYMENT.wave),
-              om: <strong>Orange Money</strong>, omNumber: phone(PAYMENT.orangeMoney),
+              om: <strong>Orange Money</strong>, omNumber: PAYMENT.orangeMoney ? phone(PAYMENT.orangeMoney) : null,
             })}</span></li>
           <li className="flex gap-3"><span className="grid size-7 shrink-0 place-items-center rounded-full bg-surface-muted text-sm font-bold">2</span>
             <span>{rich(s.step2, { ref: <strong dir="ltr" className="rounded bg-surface-muted px-1.5 font-mono whitespace-nowrap">{ref}</strong> })}</span></li>
