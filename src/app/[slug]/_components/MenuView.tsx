@@ -18,20 +18,20 @@ import { HoursSheet, MenuFooter } from "./MenuFooter";
 import { DishCarousel } from "./Popular";
 import { resolveLines, SelectionBar, SelectionSheet } from "./Selection";
 
-export function MenuView({ menu, renderedOn }: { menu: PublicMenu; renderedOn: string }) {
+export function MenuView({ menu, renderedOn, preview = false }: { menu: PublicMenu; renderedOn: string; preview?: boolean }) {
   const r = menu.restaurant;
   const { mode, vars } = menuTheme(r.accent_color, r.menu_theme === "dark" ? "dark" : "light", r.menu_bg);
   const style = vars as CSSProperties;
   return (
     <div data-theme={mode} style={style} className="min-h-dvh bg-canvas text-ink">
       <ToastProvider>
-        <Menu menu={menu} renderedOn={renderedOn} />
+        <Menu menu={menu} renderedOn={renderedOn} preview={preview} />
       </ToastProvider>
     </div>
   );
 }
 
-function Menu({ menu, renderedOn }: { menu: PublicMenu; renderedOn: string }) {
+function Menu({ menu, renderedOn, preview }: { menu: PublicMenu; renderedOn: string; preview: boolean }) {
   const r = menu.restaurant;
   const { toast } = useToast();
   // A language is offered only if the restaurant translated (part of) its menu into it.
@@ -44,7 +44,7 @@ function Menu({ menu, renderedOn }: { menu: PublicMenu; renderedOn: string }) {
   const now = useNow();
   const online = useOnline();
   const table = useTableLabel(r.id);
-  const track = useTracker(r.id, table);
+  const track = useTracker(r.id, table, !preview);
   const selection = useSelection(r.id);
 
   const [openDishId, setOpenDishId] = useState<string | null>(null);

@@ -25,7 +25,7 @@ export default async function RestaurantDashboardLayout({ children, params }: { 
     </span>
   );
   const myMenu = (
-    <a href={`/${restaurant.slug}`} target="_blank" rel="noopener" className="flex h-10 items-center gap-1.5 rounded-full bg-surface px-3.5 text-sm font-semibold shadow-card lg:rounded-lg lg:border lg:border-line lg:shadow-none lg:hover:bg-surface-muted">
+    <a href={restaurant.published ? `/${restaurant.slug}` : `/apercu/${restaurant.slug}`} target="_blank" rel="noopener" className="flex h-10 items-center gap-1.5 rounded-full bg-surface px-3.5 text-sm font-semibold shadow-card lg:rounded-lg lg:border lg:border-line lg:shadow-none lg:hover:bg-surface-muted">
       {t.myMenu} <IconExternal size={15} />
     </a>
   );

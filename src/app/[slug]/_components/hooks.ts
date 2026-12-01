@@ -25,20 +25,22 @@ export function useTableLabel(restaurantId: string): string | null {
 }
 
 /** Lightweight analytics via sendBeacon; menu views counted once per session. */
-export function useTracker(restaurantId: string, table: string | null) {
+export function useTracker(restaurantId: string, table: string | null, enabled = true) {
   const tableRef = useRef(table);
   tableRef.current = table;
   const track = useCallback((m: Metric, dishId?: string) => {
+    if (!enabled) return; // admin/owner preview: never counted in the stats
     const payload = JSON.stringify({ r: restaurantId, m, d: dishId, t: tableRef.current ?? undefined });
     try {
       if (!navigator.sendBeacon?.("/api/track", new Blob([payload], { type: "application/json" }))) {
         void fetch("/api/track", { method: "POST", body: payload, keepalive: true });
       }
     } catch {}
-  }, [restaurantId]);
+  }, [restaurantId, enabled]);
 
   useEffect(() => {
     // Wait for the table label (if any) before counting the view.
+    if (!enabled) return;
     const id = setTimeout(() => {
       const key = `tablimo:viewed:${restaurantId}`;
       if (safeGet("session", key)) return;
@@ -46,7 +48,7 @@ export function useTracker(restaurantId: string, table: string | null) {
       track("menu_view");
     }, 300);
     return () => clearTimeout(id);
-  }, [restaurantId, track]);
+  }, [restaurantId, track, enabled]);
   return track;
 }
 

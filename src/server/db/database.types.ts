@@ -447,6 +447,9 @@ isOneToOne: false
 "expire_subscriptions":
 { Args: Record<PropertyKey, never>; Returns: number
                            },
+"get_menu_preview":
+{ Args: { "p_slug": string }; Returns: Json
+                           },
 "get_public_menu":
 { Args: { "p_slug": string }; Returns: Json
                            },

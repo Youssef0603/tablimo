@@ -38,7 +38,7 @@ export default async function AdminRestaurantLayout({ children, params }: { chil
               <form action={startSupportSession.bind(null, id, "home")}>
                 <button className="inline-flex h-9 items-center rounded-lg border border-line px-3.5 text-sm font-medium hover:bg-surface-muted" title="Ouvre l'espace du propriétaire (journalisé)">Vue propriétaire</button>
               </form>
-              <a href={`/${r.slug}`} target="_blank" rel="noopener" className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-ink px-3.5 text-sm font-medium text-canvas hover:opacity-90">Voir le menu <IconExternal size={15} /></a>
+              <a href={live ? `/${r.slug}` : `/apercu/${r.slug}`} target="_blank" rel="noopener" title={live ? undefined : "Le menu n'est pas en ligne : aperçu visible par vous seulement"} className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-ink px-3.5 text-sm font-medium text-canvas hover:opacity-90">{live ? "Voir le menu" : "Aperçu du menu"} <IconExternal size={15} /></a>
             </div>
           </div>
           <div className="mt-4"><RestaurantTabs base={base} /></div>
