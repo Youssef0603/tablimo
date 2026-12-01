@@ -39,12 +39,13 @@ export const listPublicSlugs = unstable_cache(
 );
 
 /** Call after any change that affects a public menu. */
-export function invalidateMenu(slug: string, opts: { slugListChanged?: boolean } = {}) {
+/** `warm: false` skips re-rendering right away (bulk refreshes): the page is rebuilt on its next visit. */
+export function invalidateMenu(slug: string, opts: { slugListChanged?: boolean; warm?: boolean } = {}) {
   revalidateTag(menuTag(slug));
   // Also purge the page itself: a cached 404 (menu not yet published, or suspended)
   // carries no data tag, so the tag alone would leave it stale for up to an hour.
   revalidatePath(`/${slug.toLowerCase()}`);
-  warmMenu(slug);
+  if (opts.warm !== false) warmMenu(slug);
   if (opts.slugListChanged) revalidateTag(MENU_SLUGS_TAG);
 }
 

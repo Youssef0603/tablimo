@@ -227,5 +227,8 @@ export async function savePlan(input: z.input<typeof planSchema>, opts: { create
   if (error) return fail(friendlyError(error));
   await a.supabase.rpc("log_admin_action", { p_restaurant: null as unknown as string, p_action: "plan.saved", p_details: p.data });
   revalidateTag("plans");
+  // Plan options show on the public menus (e.g. the "Menu créé avec Tablimo" footer): refresh them all now.
+  const { data: onPlan } = await a.supabase.from("restaurants").select("slug").eq("plan_id", p.data.id);
+  for (const r of onPlan ?? []) invalidateMenu(r.slug, { warm: false });
   return ok(undefined);
 }
