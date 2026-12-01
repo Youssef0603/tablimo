@@ -23,7 +23,8 @@
     "db:photos": "tsx scripts/seed-photos.mts",
     "admin:create": "tsx scripts/create-admin.mts",
     "menu:import": "tsx scripts/import-menu.mts",
-    "images:set": "tsx scripts/set-restaurant-images.mts"
+    "images:set": "tsx scripts/set-restaurant-images.mts",
+    "copy:prod": "tsx scripts/copy-to-production.mts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
