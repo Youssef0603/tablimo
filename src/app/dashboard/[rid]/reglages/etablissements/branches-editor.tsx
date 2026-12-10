@@ -16,7 +16,7 @@ export function BranchesEditor({ rid, branches, max, basePath }: { rid: string; 
   const s = t.settings.branches;
   const router = useRouter();
   const { run, pending } = useAction();
-  const [draft, setDraft] = useState<{ name: string; address: string; phone: string; whatsapp: string } | null>(null);
+  const [draft, setDraft] = useState<{ name: string; address: string; maps_url: string; phone: string; whatsapp: string } | null>(null);
   async function submit(e: FormEvent) {
     e.preventDefault();
     if (!draft) return;
@@ -37,7 +37,7 @@ export function BranchesEditor({ rid, branches, max, basePath }: { rid: string; 
         ))}
       </Card>
       {branches.length < max
-        ? <Button variant="secondary" onClick={() => setDraft({ name: "", address: "", phone: "", whatsapp: "" })}>{s.add}</Button>
+        ? <Button variant="secondary" onClick={() => setDraft({ name: "", address: "", maps_url: "", phone: "", whatsapp: "" })}>{s.add}</Button>
         : <p className="text-sm text-ink-muted">{s.limit(max)}</p>}
       <Sheet open={draft !== null} onClose={() => setDraft(null)} title={s.new} closeLabel={t.close}
         footer={<Button form="branch-form" type="submit" size="lg" block loading={pending} disabled={!draft?.name.trim()}>{t.save}</Button>}>
@@ -45,6 +45,7 @@ export function BranchesEditor({ rid, branches, max, basePath }: { rid: string; 
           <form id="branch-form" onSubmit={submit} className="flex flex-col gap-4">
             <Input label={s.name} value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} placeholder={s.namePlaceholder} maxLength={60} />
             <Input label={s.address} value={draft.address} onChange={(e) => setDraft({ ...draft, address: e.target.value })} maxLength={200} />
+            <Input label={s.mapsUrl} hint={s.mapsHint} type="url" inputMode="url" dir="ltr" value={draft.maps_url} onChange={(e) => setDraft({ ...draft, maps_url: e.target.value })} placeholder={s.mapsPlaceholder} />
             <Input label={s.phone} type="tel" dir="ltr" inputMode="tel" value={draft.phone} onChange={(e) => setDraft({ ...draft, phone: e.target.value })} placeholder="07 07 12 34 56" />
             <Input label={s.whatsapp} hint={s.whatsappHint} type="tel" dir="ltr" inputMode="tel" value={draft.whatsapp} onChange={(e) => setDraft({ ...draft, whatsapp: e.target.value })} placeholder="07 07 12 34 56" />
           </form>
