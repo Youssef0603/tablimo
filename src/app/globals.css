@@ -170,16 +170,18 @@ h1, h2, h3 { letter-spacing: -0.02em; }
 /* Arabic script must never be letter-spaced (it breaks the joined letters). */
 [dir="rtl"] h1, [dir="rtl"] h2, [dir="rtl"] h3, [dir="rtl"] [class*="tracking-"] { letter-spacing: 0; }
 
-:focus-visible {
-  outline: 3px solid var(--accent-text);
-  outline-offset: 2px;
-  border-radius: 6px;
-}
-/* Text fields and pickers: one thin line on the field's own edge, no second ring around it. */
-input:focus-visible, textarea:focus-visible, select:focus-visible {
-  outline-width: 1px;
-  outline-offset: 0;
-  border-radius: inherit;
+/* In the base layer so a component's own focus style (e.g. outline-none on a search inside a pill) wins. */
+@layer base {
+  :focus-visible {
+    outline: 3px solid var(--accent-text);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+  /* Text fields and pickers: one thin line on the field's own edge, no second ring around it. */
+  input:focus-visible, textarea:focus-visible, select:focus-visible {
+    outline-width: 1px;
+    outline-offset: 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -224,6 +226,10 @@ input:focus-visible, textarea:focus-visible, select:focus-visible {
   font-size: 0.875rem;
 }
 .owner-ui textarea { padding-block: 0.5rem; }
+/* Focus in the panels: the field's own border turns to the accent colour (one thin line, nothing around it). */
+:is(.admin-ui, .owner-ui) :is(input:not([type="checkbox"], [type="radio"], [type="color"], [type="file"]), select, textarea):focus-visible {
+  border-color: var(--accent-text);
+}
 .owner-ui :is(button, a)[data-size] { border-radius: 0.5rem; font-size: 0.875rem; }
 .owner-ui :is(button, a)[data-size="sm"] { min-height: 2.25rem; }
 .owner-ui :is(button, a)[data-size="md"], .owner-ui :is(button, a)[data-size="lg"] { min-height: 2.5rem; padding-inline: 1rem; }
