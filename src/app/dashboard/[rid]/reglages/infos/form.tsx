@@ -31,7 +31,7 @@ export function InfoForm({ rid, initial }: { rid: string; initial: F }) {
       <Input label={s.whatsapp} type="tel" inputMode="tel" dir="ltr" {...bind("whatsapp")} placeholder="07 07 12 34 56" hint={s.whatsappHint} />
       <Input label={s.phone} type="tel" inputMode="tel" dir="ltr" {...bind("phone")} placeholder="27 22 12 34 56" />
       <Input label={s.address} {...bind("address")} placeholder={s.addressPlaceholder} maxLength={200} />
-      <Input label={s.maps} type="url" inputMode="url" dir="ltr" {...bind("maps_url")} placeholder="https://maps.app.goo.gl/…" hint={s.mapsHint} />
+      <Input label={s.maps} type="url" inputMode="url" dir="ltr" {...bind("maps_url")} placeholder={s.mapsPlaceholder} hint={s.mapsHint} />
       {error && <p role="alert" className="rounded-md bg-danger-soft p-3 text-sm font-semibold text-danger">{error}</p>}
       <Button type="submit" size="lg" block loading={pending}>{t.save}</Button>
     </form>

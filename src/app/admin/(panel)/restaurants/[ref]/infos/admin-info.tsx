@@ -63,7 +63,7 @@ export function AdminInfo({ rid, initial }: { rid: string; initial: Info }) {
       <FormSection title={t.address} hint={t.addressHint}>
         <div className="grid gap-4">
           <Input label={t.address} {...bind("address")} placeholder={t.addressPlaceholder} maxLength={200} />
-          <Input label={t.maps} type="url" {...bind("maps_url")} placeholder="https://maps.app.goo.gl/…" />
+          <Input label={t.maps} type="url" {...bind("maps_url")} placeholder={t.mapsPlaceholder} />
         </div>
       </FormSection>
     </FormCard>

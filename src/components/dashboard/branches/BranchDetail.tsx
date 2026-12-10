@@ -91,7 +91,7 @@ function InfoForm({ rid, branch, links }: { rid: string; branch: BranchPageData[
             <Input label={s.address} value={f.address} onChange={(e) => setF({ ...f, address: e.target.value })} maxLength={200} />
             <Input label={s.phone} type="tel" dir="ltr" inputMode="tel" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} placeholder="07 07 12 34 56" />
             <Input label={s.whatsapp} hint={s.whatsappHint} type="tel" dir="ltr" inputMode="tel" value={f.whatsapp} onChange={(e) => setF({ ...f, whatsapp: e.target.value })} placeholder="07 07 12 34 56" />
-            <Input label={s.mapsUrl} hint={s.mapsHint} type="url" dir="ltr" value={f.maps_url} onChange={(e) => setF({ ...f, maps_url: e.target.value })} placeholder="https://maps.app.goo.gl/…" />
+            <Input label={s.mapsUrl} hint={s.mapsHint} type="url" dir="ltr" value={f.maps_url} onChange={(e) => setF({ ...f, maps_url: e.target.value })} placeholder={s.mapsPlaceholder} />
           </>
         )}
       </Card>

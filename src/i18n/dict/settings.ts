@@ -41,6 +41,7 @@ const fr = {
     addressPlaceholder: "Rue des Jardins, Cocody Deux-Plateaux",
     maps: "Lien Google Maps (facultatif)",
     mapsHint: "Dans Google Maps : Partager → Copier le lien.",
+    mapsPlaceholder: "Collez ici le lien Google Maps du restaurant",
     saved: "Informations enregistrées",
   },
   appearance: {
@@ -158,6 +159,7 @@ const fr = {
     whatsappHint: "Les commandes des clients de cet établissement arrivent ici. Vide = numéro principal.",
     mapsUrl: "Lien Google Maps (facultatif)",
     mapsHint: "Dans Google Maps : Partager → Copier le lien.",
+    mapsPlaceholder: "Collez ici le lien Google Maps du restaurant",
     mainNote: "L'adresse, le téléphone et les horaires de l'établissement principal se modifient dans Informations et Horaires.",
     open: "Ouvrir",
     sections: { info: "Informations", hours: "Horaires", menu: "Menu de cet établissement", qr: "QR codes" },
@@ -281,6 +283,7 @@ const en: typeof fr = {
     addressPlaceholder: "Rue des Jardins, Cocody Deux-Plateaux",
     maps: "Google Maps link (optional)",
     mapsHint: "In Google Maps: Share → Copy link.",
+    mapsPlaceholder: "Paste the restaurant's Google Maps link here",
     saved: "Details saved",
   },
   appearance: {
@@ -397,6 +400,7 @@ const en: typeof fr = {
     whatsappHint: "Orders from customers at this location arrive here. Empty = main number.",
     mapsUrl: "Google Maps link (optional)",
     mapsHint: "In Google Maps: Share → Copy link.",
+    mapsPlaceholder: "Paste the restaurant's Google Maps link here",
     mainNote: "The main location's address, phone and opening hours are edited in Details and Opening hours.",
     open: "Open",
     sections: { info: "Details", hours: "Opening hours", menu: "Menu at this location", qr: "QR codes" },
@@ -517,6 +521,7 @@ const ar: typeof fr = {
     addressPlaceholder: "شارع الحدائق، كوكودي دو بلاتو",
     maps: "رابط خرائط Google (اختياري)",
     mapsHint: "في خرائط Google: مشاركة ← نسخ الرابط.",
+    mapsPlaceholder: "الصق هنا رابط موقع المطعم على خرائط Google",
     saved: "تم حفظ المعلومات",
   },
   appearance: {
@@ -633,6 +638,7 @@ const ar: typeof fr = {
     whatsappHint: "تصل هنا طلبات زبائن هذا الفرع. فارغ = الرقم الرئيسي.",
     mapsUrl: "رابط خرائط Google (اختياري)",
     mapsHint: "في خرائط Google: مشاركة ← نسخ الرابط.",
+    mapsPlaceholder: "الصق هنا رابط موقع المطعم على خرائط Google",
     mainNote: "يُعدَّل عنوان الفرع الرئيسي وهاتفه وأوقات عمله في المعلومات وأوقات العمل.",
     open: "فتح",
     sections: { info: "المعلومات", hours: "أوقات العمل", menu: "قائمة هذا الفرع", qr: "رموز QR" },
