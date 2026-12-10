@@ -12,7 +12,7 @@ export function Toggle({
   hideLabel?: boolean;
 }) {
   return (
-    <label className={cn("flex min-h-12 cursor-pointer items-center justify-between gap-4", disabled && "opacity-50 cursor-not-allowed")}>
+    <label className={cn("flex min-h-14 cursor-pointer items-center justify-between gap-4 py-3", disabled && "opacity-50 cursor-not-allowed")}>
       <span className={cn("flex flex-col", hideLabel && "sr-only")}>
         <span className="text-base font-medium text-ink">{label}</span>
         {description && <span className="text-sm text-ink-muted">{description}</span>}
