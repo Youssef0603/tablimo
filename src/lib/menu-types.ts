@@ -34,7 +34,14 @@ export interface PublicRestaurant {
   menu_theme: "light" | "dark";
   menu_bg?: string | null;
 }
-export interface PublicBranch { name: string; address: string | null; phone: string | null; whatsapp: string | null; }
+export interface BranchOverride { dish_id: string; price_fcfa: number | null; available: boolean | null; hidden: boolean; }
+export interface PublicBranch {
+  slug: string; name: string; is_main: boolean;
+  address: string | null; phone: string | null; whatsapp: string | null; maps_url: string | null;
+  /** Empty = same hours as the main location. */
+  hours: OpeningSlot[];
+  overrides: BranchOverride[];
+}
 export interface PublicMenu {
   restaurant: PublicRestaurant;
   branches?: PublicBranch[];

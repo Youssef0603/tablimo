@@ -4,12 +4,13 @@ import { Card, EmptyState } from "@/components/ui";
 import { getT, getUiLocale } from "@/i18n/server";
 import { cn } from "@/lib/cn";
 import { getRestaurantContext } from "@/server/services/restaurant-context";
+import { loadBranches } from "@/server/services/branches";
 import { loadStats } from "@/server/services/stats";
 
-export default async function StatsPage({ params, searchParams }: { params: Promise<{ rid: string }>; searchParams: Promise<{ periode?: string }> }) {
+export default async function StatsPage({ params, searchParams }: { params: Promise<{ rid: string }>; searchParams: Promise<{ periode?: string; etablissement?: string }> }) {
   const { rid: ref } = await params;
   const { restaurant: { id: rid }, dash } = await getRestaurantContext(ref);
-  const { periode } = await searchParams;
+  const { periode, etablissement } = await searchParams;
   const [{ supabase, restaurant: r }, t, locale] = await Promise.all([getRestaurantContext(rid), getT(), getUiLocale()]);
   const s = t.settings.stats;
   const nf = new Intl.NumberFormat(locale === "ar" ? "ar-u-nu-latn" : "fr-FR");
@@ -17,7 +18,20 @@ export default async function StatsPage({ params, searchParams }: { params: Prom
   const maxDays = plan?.limits?.stats_history_days ?? 7;
   const options = [7, 30, 90].filter((d) => d <= Math.max(7, maxDays));
   const range = options.includes(Number(periode)) ? Number(periode) : 7;
-  const st = await loadStats(supabase, rid, range, r.timezone);
+  const branches = await loadBranches(supabase, rid);
+  const multi = branches.length > 1;
+  const current = multi ? branches.find((b) => b.slug === etablissement) ?? null : null;
+  // Counters store "" for the main location and the slug for the others.
+  const st = await loadStats(supabase, rid, range, r.timezone, current ? (current.is_main ? "" : current.slug) : undefined);
+  const href = (p: { periode?: number; etablissement?: string | null }) => {
+    const q = new URLSearchParams();
+    const per = p.periode ?? range;
+    if (per !== 7) q.set("periode", String(per));
+    const b = p.etablissement === undefined ? current?.slug : p.etablissement;
+    if (b) q.set("etablissement", b);
+    const qs = q.toString();
+    return `${dash}/stats${qs ? `?${qs}` : ""}`;
+  };
   const delta = st.previousViews > 0 ? Math.round(((st.totals.views - st.previousViews) / st.previousViews) * 100) : null;
   const conversion = st.totals.views > 0 ? Math.round((st.totals.whatsapp / st.totals.views) * 100) : 0;
 
@@ -29,10 +43,23 @@ export default async function StatsPage({ params, searchParams }: { params: Prom
           const allowed = options.includes(d);
           const cls = cn("flex min-h-10 flex-1 items-center justify-center rounded-sm text-sm font-semibold", range === d ? "bg-surface shadow-card" : "text-ink-muted", !allowed && "opacity-50");
           return allowed
-            ? <Link key={d} href={`${dash}/stats?periode=${d}`} aria-current={range === d ? "page" : undefined} className={cls}>{s.days(d)}</Link>
+            ? <Link key={d} href={href({ periode: d })} aria-current={range === d ? "page" : undefined} className={cls}>{s.days(d)}</Link>
             : <span key={d} className={cls} title={s.proTitle}>{s.proDays(d)}</span>;
         })}
       </nav>
+      {multi && (
+        <nav aria-label={s.branch} className="no-scrollbar -mx-4 mb-4 flex gap-2 overflow-x-auto px-4">
+          {[{ slug: null as string | null, name: s.allBranches }, ...branches.map((b) => ({ slug: b.slug as string | null, name: b.name }))].map((b) => {
+            const on = (current?.slug ?? null) === b.slug;
+            return (
+              <Link key={b.slug ?? "all"} href={href({ etablissement: b.slug })} aria-current={on ? "page" : undefined}
+                className={cn("inline-flex min-h-10 shrink-0 items-center rounded-full px-4 text-sm font-semibold", on ? "bg-ink text-canvas" : "bg-surface-muted text-ink-muted")}>
+                {b.name}
+              </Link>
+            );
+          })}
+        </nav>
+      )}
 
       {st.totals.views === 0 && st.previousViews === 0 ? (
         <Card><EmptyState icon="📊" title={s.emptyTitle} description={s.emptyDesc} /></Card>

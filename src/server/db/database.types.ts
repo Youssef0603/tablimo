@@ -77,14 +77,14 @@ isOneToOne: false
                   ]
                 },"branches": {
                   Row: {
-                    "address": string | null,"created_at": string,"id": string,"is_main": boolean,"name": string,"phone": string | null,"position": number,"restaurant_id": string,"slug": string,"whatsapp": string | null
+                    "address": string | null,"created_at": string,"id": string,"is_main": boolean,"maps_url": string | null,"name": string,"phone": string | null,"position": number,"restaurant_id": string,"slug": string,"whatsapp": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "address"?: string | null,"created_at"?: string,"id"?: string,"is_main"?: boolean,"name": string,"phone"?: string | null,"position"?: number,"restaurant_id": string,"slug": string,"whatsapp"?: string | null
+                    "address"?: string | null,"created_at"?: string,"id"?: string,"is_main"?: boolean,"maps_url"?: string | null,"name": string,"phone"?: string | null,"position"?: number,"restaurant_id": string,"slug": string,"whatsapp"?: string | null
                   }
                   Update: {
-                    "address"?: string | null,"created_at"?: string,"id"?: string,"is_main"?: boolean,"name"?: string,"phone"?: string | null,"position"?: number,"restaurant_id"?: string,"slug"?: string,"whatsapp"?: string | null
+                    "address"?: string | null,"created_at"?: string,"id"?: string,"is_main"?: boolean,"maps_url"?: string | null,"name"?: string,"phone"?: string | null,"position"?: number,"restaurant_id"?: string,"slug"?: string,"whatsapp"?: string | null
                   }
                   Relationships: [
                     {
@@ -117,14 +117,14 @@ isOneToOne: false
                   ]
                 },"daily_counters": {
                   Row: {
-                    "count": number,"day": string,"dish_id": string,"metric": Database["public"]['Enums']["counter_metric"],"restaurant_id": string,"table_label": string
+                    "branch_slug": string,"count": number,"day": string,"dish_id": string,"metric": Database["public"]['Enums']["counter_metric"],"restaurant_id": string,"table_label": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "count"?: number,"day": string,"dish_id"?: string,"metric": Database["public"]['Enums']["counter_metric"],"restaurant_id": string,"table_label"?: string
+                    "branch_slug"?: string,"count"?: number,"day": string,"dish_id"?: string,"metric": Database["public"]['Enums']["counter_metric"],"restaurant_id": string,"table_label"?: string
                   }
                   Update: {
-                    "count"?: number,"day"?: string,"dish_id"?: string,"metric"?: Database["public"]['Enums']["counter_metric"],"restaurant_id"?: string,"table_label"?: string
+                    "branch_slug"?: string,"count"?: number,"day"?: string,"dish_id"?: string,"metric"?: Database["public"]['Enums']["counter_metric"],"restaurant_id"?: string,"table_label"?: string
                   }
                   Relationships: [
                     {
@@ -495,7 +495,7 @@ isOneToOne: false
 { Args: { "p_dish": string,"p_variants": Json }; Returns: undefined
                            },
 "set_opening_hours":
-{ Args: { "p_restaurant": string,"p_slots": Json }; Returns: undefined
+{ Args: { "p_branch"?: string | null,"p_restaurant": string,"p_slots": Json }; Returns: undefined
                            },
 "shares_restaurant_with":
 { Args: { "other": string }; Returns: boolean
@@ -513,7 +513,7 @@ isOneToOne: false
 { Args: { "rid": string }; Returns: Json
                            },
 "track_event":
-{ Args: { "p_dish"?: string,"p_metric": Database["public"]['Enums']["counter_metric"],"p_restaurant": string,"p_table"?: string }; Returns: undefined
+{ Args: { "p_branch"?: string,"p_dish"?: string,"p_metric": Database["public"]['Enums']["counter_metric"],"p_restaurant": string,"p_table"?: string }; Returns: undefined
                            }
           }
           Enums: {

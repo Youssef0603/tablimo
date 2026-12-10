@@ -6,7 +6,7 @@ import { cn } from "@/lib/cn";
 
 const TABS = [
   ["", "overview"], ["/menu", "menu"], ["/menu-du-jour", "specials"], ["/apparence", "appearance"],
-  ["/infos", "info"], ["/qr", "qr"], ["/abonnement", "billing"], ["/parametres", "settings"],
+  ["/infos", "info"], ["/etablissements", "branches"], ["/qr", "qr"], ["/abonnement", "billing"], ["/parametres", "settings"],
 ] as const;
 
 export function RestaurantTabs({ base }: { base: string }) {

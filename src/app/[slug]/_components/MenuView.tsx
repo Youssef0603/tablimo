@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useState, type CSSProperties } from "r
 import { EmptyState, ToastProvider, useToast } from "@/components/ui";
 import type { Locale } from "@/config/site";
 import { IconWifiOff } from "@/components/icons";
+import { applyBranch, menuBranches } from "@/lib/branch-menu";
 import { menuTheme } from "@/lib/color";
 import { zonedParts } from "@/lib/hours";
 import { menuStrings, tr } from "@/lib/i18n";
@@ -13,8 +14,8 @@ import { CategoryNav } from "./CategoryNav";
 import { DishRow } from "./DishRow";
 import { DishSheet } from "./DishSheet";
 import { Hero, InfoBar } from "./Hero";
-import { useLocale, useNow, useOnline, useSelection, useTableLabel, useTracker } from "./hooks";
-import { HoursSheet, MenuFooter } from "./MenuFooter";
+import { useBranch, useLocale, useNow, useOnline, useSelection, useTableLabel, useTracker } from "./hooks";
+import { BranchSheet, HoursSheet, MenuFooter } from "./MenuFooter";
 import { DishCarousel } from "./Popular";
 import { resolveLines, SelectionBar, SelectionSheet } from "./Selection";
 
@@ -33,7 +34,15 @@ export function MenuView({ menu, renderedOn, preview = false }: { menu: PublicMe
   );
 }
 
-function Menu({ menu, renderedOn, preview }: { menu: PublicMenu; renderedOn: string; preview: boolean }) {
+function Menu({ menu: base, renderedOn, preview }: { menu: PublicMenu; renderedOn: string; preview: boolean }) {
+  // Several locations: the diner's location (from the table QR code or their choice) decides
+  // the address, phone, WhatsApp, hours and dish changes shown.
+  const branches = menuBranches(base);
+  const [branchSlug, chooseBranch] = useBranch(base.restaurant.id, branches.map((b) => b.slug));
+  const branch = branches.find((b) => b.slug === branchSlug) ?? branches.find((b) => b.is_main) ?? null;
+  const menu = useMemo(() => applyBranch(base, branch), [base, branch]);
+  const otherBranch = branch && !branch.is_main ? branch : null;
+  const [branchOpen, setBranchOpen] = useState(false);
   const r = menu.restaurant;
   const { toast } = useToast();
   // French, English and Arabic are always offered: the interface is translated, and a dish
@@ -44,7 +53,7 @@ function Menu({ menu, renderedOn, preview }: { menu: PublicMenu; renderedOn: str
   const now = useNow();
   const online = useOnline();
   const table = useTableLabel(r.id);
-  const track = useTracker(r.id, table, !preview);
+  const track = useTracker(r.id, table, !preview, otherBranch?.slug ?? null);
   const selection = useSelection(r.id);
 
   const [openDishId, setOpenDishId] = useState<string | null>(null);
@@ -138,13 +147,13 @@ function Menu({ menu, renderedOn, preview }: { menu: PublicMenu; renderedOn: str
 
   const share = useCallback(async () => {
     track("share");
-    const url = `${window.location.origin}/${r.slug}`;
+    const url = `${window.location.origin}/${r.slug}${otherBranch ? `?b=${otherBranch.slug}` : ""}`;
     try {
       if (navigator.share) { await navigator.share({ title: r.name, text: tr(r, "tagline", locale) || r.name, url }); return; }
       await navigator.clipboard.writeText(url);
       toast(t.linkCopied, "success");
     } catch {}
-  }, [locale, r, t.linkCopied, toast, track]);
+  }, [locale, r, t.linkCopied, toast, track, otherBranch]);
 
   const lines = resolveLines(selection.items, allDishes, locale);
   const count = lines.reduce((s, l) => s + l.item.qty, 0);
@@ -161,7 +170,7 @@ function Menu({ menu, renderedOn, preview }: { menu: PublicMenu; renderedOn: str
         </p>
       )}
       <Hero menu={menu} t={t} locale={locale} setLocale={setLocale} languages={languages} onShare={share} />
-      <InfoBar menu={menu} t={t} locale={locale} now={now} onHours={() => setHoursOpen(true)} onCall={() => track("call_tap")} onMaps={() => track("maps_tap")} />
+      <InfoBar menu={menu} t={t} locale={locale} now={now} branchName={branch?.name ?? null} onBranch={() => setBranchOpen(true)} onHours={() => setHoursOpen(true)} onCall={() => track("call_tap")} onMaps={() => track("maps_tap")} />
 
       {menu.categories.length === 0 ? (
         <EmptyState icon="🍽️" title={t.emptyMenu} description={t.emptyMenuHint} className="mt-6" />
@@ -201,7 +210,7 @@ function Menu({ menu, renderedOn, preview }: { menu: PublicMenu; renderedOn: str
       )}
       </div>
 
-      <MenuFooter menu={menu} t={t} />
+      <MenuFooter menu={menu} t={t} branches={branches} current={branch?.slug ?? null} onChooseBranch={chooseBranch} />
 
       <DishSheet
         dish={openDishId ? allDishes.get(openDishId) ?? null : null}
@@ -209,13 +218,15 @@ function Menu({ menu, renderedOn, preview }: { menu: PublicMenu; renderedOn: str
         onClose={() => setOpenDishId(null)}
         onAdd={(d, v, qty) => { selection.add(d.id, v, qty); setOpenDishId(null); toast(`${tr(d, "name", locale)} · ${t.added.toLowerCase()}`); }}
       />
+      <BranchSheet open={branchOpen} onClose={() => setBranchOpen(false)} branches={branches} current={branch?.slug ?? null} t={t}
+        onChoose={(slug) => { chooseBranch(slug); setBranchOpen(false); }} />
       <HoursSheet open={hoursOpen} onClose={() => setHoursOpen(false)} menu={menu} t={t} todayWeekday={today?.weekday ?? null} />
       {canOrder && (
         <>
           <SelectionBar count={count} total={total} t={t} onOpen={() => setSelectionOpen(true)} />
           <SelectionSheet
             open={selectionOpen} onClose={() => setSelectionOpen(false)} lines={lines} t={t} locale={locale}
-            restaurantName={r.name} whatsapp={r.whatsapp!} table={table} setQty={selection.setQty}
+            restaurantName={otherBranch ? `${r.name} – ${otherBranch.name}` : r.name} whatsapp={r.whatsapp!} table={table} setQty={selection.setQty}
             onSend={() => track("whatsapp_tap")}
           />
         </>

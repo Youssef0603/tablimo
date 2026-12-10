@@ -24,13 +24,44 @@ export function useTableLabel(restaurantId: string): string | null {
   return table;
 }
 
+/**
+ * The location the diner is at: ?b=slug from the table's QR code, else their last choice, else the main one.
+ * The choice is remembered on the phone so a reload or a shared link keeps it.
+ */
+export function useBranch(restaurantId: string, slugs: string[]): [string | null, (slug: string) => void] {
+  const [branch, setBranch] = useState<string | null>(null);
+  const key = slugs.join(",");
+  useEffect(() => {
+    if (!slugs.length) return;
+    const storeKey = `tablimo:b:${restaurantId}`;
+    const fromUrl = new URLSearchParams(window.location.search).get("b")?.toLowerCase() ?? null;
+    if (fromUrl && slugs.includes(fromUrl)) { safeSet("local", storeKey, fromUrl); setBranch(fromUrl); return; }
+    const saved = safeGet("local", storeKey);
+    setBranch(saved && slugs.includes(saved) ? saved : null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [restaurantId, key]);
+  const choose = useCallback((slug: string) => {
+    setBranch(slug);
+    safeSet("local", `tablimo:b:${restaurantId}`, slug);
+    // Keep the address bar honest, so a shared link opens the same location.
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.set("b", slug);
+      window.history.replaceState(null, "", url);
+    } catch {}
+  }, [restaurantId]);
+  return [branch, choose];
+}
+
 /** Lightweight analytics via sendBeacon; menu views counted once per session. */
-export function useTracker(restaurantId: string, table: string | null, enabled = true) {
+export function useTracker(restaurantId: string, table: string | null, enabled = true, branch: string | null = null) {
   const tableRef = useRef(table);
   tableRef.current = table;
+  const branchRef = useRef(branch);
+  branchRef.current = branch;
   const track = useCallback((m: Metric, dishId?: string) => {
     if (!enabled) return; // admin/owner preview: never counted in the stats
-    const payload = JSON.stringify({ r: restaurantId, m, d: dishId, t: tableRef.current ?? undefined });
+    const payload = JSON.stringify({ r: restaurantId, m, d: dishId, t: tableRef.current ?? undefined, b: branchRef.current ?? undefined });
     try {
       if (!navigator.sendBeacon?.("/api/track", new Blob([payload], { type: "application/json" }))) {
         void fetch("/api/track", { method: "POST", body: payload, keepalive: true });

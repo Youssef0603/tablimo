@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 import { IconX } from "@/components/icons";
 import { Button, Card, Input, Tabs, useToast } from "@/components/ui";
@@ -20,8 +21,13 @@ function download(bytes: Uint8Array | Blob, name: string, type: string) {
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
 
-export function QrTools({ rid, restaurant, menuUrl, displayUrl, tables, tableQrEnabled, canManageTables, desktop }: {
+export function QrTools({ rid, restaurant, menuUrl, displayUrl, tables, tableQrEnabled, canManageTables, desktop, branches = [], branch = null, branchHref }: {
   rid: string;
+  /** Several locations: each has its own QR codes (?b=slug) and tables. */
+  branches?: { id: string; slug: string; name: string; is_main: boolean }[];
+  branch?: { id: string; slug: string; name: string; is_main: boolean } | null;
+  /** Page address to switch location (?etablissement=slug is added). */
+  branchHref?: string;
   restaurant: { name: string; slug: string; accent: string; logo: string | null; whatsapp: boolean; published: boolean };
   menuUrl: string; displayUrl: string;
   tables: { id: string; label: string; zone: string | null }[];
@@ -47,7 +53,7 @@ export function QrTools({ rid, restaurant, menuUrl, displayUrl, tables, tableQrE
     try {
       const { buildStandsPdf, imageUrlToPng } = await import("@/lib/qr-pdf");
       const logo = restaurant.logo ? await imageUrlToPng(imageUrl(restaurant.logo, 400)) : null;
-      const bytes = await buildStandsPdf({ restaurantName: restaurant.name, accentColor: restaurant.accent, menuUrl, displayUrl, tables: list, format, logo, hasWhatsapp: restaurant.whatsapp });
+      const bytes = await buildStandsPdf({ restaurantName: branch && !branch.is_main ? `${restaurant.name} – ${branch.name}` : restaurant.name, accentColor: restaurant.accent, menuUrl, displayUrl, tables: list, format, logo, hasWhatsapp: restaurant.whatsapp });
       download(bytes, `${name}-${format}.pdf`, "application/pdf");
       toast(s.pdfReady, "success");
     } catch {
@@ -60,7 +66,7 @@ export function QrTools({ rid, restaurant, menuUrl, displayUrl, tables, tableQrE
   async function downloadPng() {
     const QR = await import("qrcode");
     const dataUrl = await QR.toDataURL(menuUrl, { width: 1024, margin: 2, errorCorrectionLevel: "M" });
-    download(await (await fetch(dataUrl)).blob(), `qr-${restaurant.slug}.png`, "image/png");
+    download(await (await fetch(dataUrl)).blob(), `qr-${restaurant.slug}${branch && !branch.is_main ? `-${branch.slug}` : ""}.png`, "image/png");
   }
 
   async function addTables(e: FormEvent) {
@@ -70,9 +76,27 @@ export function QrTools({ rid, restaurant, menuUrl, displayUrl, tables, tableQrE
     const labels = range
       ? Array.from({ length: Math.max(0, Number(range[2]) - Number(range[1]) + 1) }, (_, i) => String(Number(range[1]) + i))
       : newTables.split(/[,\s]+/).filter(Boolean);
-    const res = await run(() => createTableCodes(rid, labels), { success: s.added });
+    const res = await run(() => createTableCodes(rid, labels, undefined, branch && !branch.is_main ? branch.id : null), { success: s.added });
     if (res.ok) setNewTables("");
   }
+
+  const picker = branches.length > 1 && branchHref ? (
+    <nav aria-label={s.branch} className="flex flex-col gap-2">
+      <p className="text-sm font-semibold">{s.branch}</p>
+      <div className="no-scrollbar flex gap-2 overflow-x-auto">
+        {branches.map((b) => {
+          const on = b.slug === branch?.slug;
+          return (
+            <Link key={b.slug} href={`${branchHref}?etablissement=${encodeURIComponent(b.slug)}`} aria-current={on ? "page" : undefined} replace scroll={false}
+              className={on ? "inline-flex min-h-10 shrink-0 items-center rounded-full bg-ink px-4 text-sm font-semibold text-canvas" : "inline-flex min-h-10 shrink-0 items-center rounded-full bg-surface-muted px-4 text-sm font-semibold text-ink-muted hover:text-ink"}>
+              {b.name}
+            </Link>
+          );
+        })}
+      </div>
+      <p className="text-sm text-ink-muted">{s.branchHint}</p>
+    </nav>
+  ) : null;
 
   if (desktop) {
     const card = "overflow-hidden rounded-xl border border-line bg-surface";
@@ -83,6 +107,7 @@ export function QrTools({ rid, restaurant, menuUrl, displayUrl, tables, tableQrE
     );
     return (
       <div className="flex max-w-5xl flex-col gap-6">
+        {picker}
         {!restaurant.published && <p className="rounded-lg border border-warning/20 bg-warning-soft px-4 py-3 text-sm font-medium text-warning">{s.notPublished}</p>}
         <div className={card}>
           <section className={section}>
@@ -96,7 +121,7 @@ export function QrTools({ rid, restaurant, menuUrl, displayUrl, tables, tableQrE
                 <div role="radiogroup" aria-label={s.format} className="inline-flex rounded-lg border border-line bg-surface-muted p-0.5">{fmt("a6", s.a6)}{fmt("a5", s.a5)}</div>
               </div>
               <div className="flex flex-wrap gap-2">
-                <Button size="sm" loading={busy} onClick={() => makePdf([null], `qr-${restaurant.slug}`)}>{s.downloadPdf}</Button>
+                <Button size="sm" loading={busy} onClick={() => makePdf([null], `qr-${restaurant.slug}${branch && !branch.is_main ? `-${branch.slug}` : ""}`)}>{s.downloadPdf}</Button>
                 <Button size="sm" variant="secondary" onClick={downloadPng}>{s.downloadPng}</Button>
               </div>
               <p className="text-sm text-ink-muted">{s.tip}</p>
@@ -114,7 +139,7 @@ export function QrTools({ rid, restaurant, menuUrl, displayUrl, tables, tableQrE
                     <Button type="submit" size="sm" loading={pending} disabled={!newTables.trim()}>{t.add}</Button>
                   </form>
                 )}
-                {tables.length === 0 ? <p className="text-sm text-ink-muted">Aucune table pour l&apos;instant.</p> : (
+                {tables.length === 0 ? <p className="text-sm text-ink-muted">{s.noTables}</p> : (
                   <>
                     <ul className="flex flex-wrap gap-2">
                       {tables.map((tb) => (
@@ -124,7 +149,7 @@ export function QrTools({ rid, restaurant, menuUrl, displayUrl, tables, tableQrE
                         </li>
                       ))}
                     </ul>
-                    <div><Button size="sm" variant="secondary" loading={busy} onClick={() => makePdf(tables.map((tb) => tb.label), `qr-tables-${restaurant.slug}`)}>{s.downloadTables(tables.length)}</Button></div>
+                    <div><Button size="sm" variant="secondary" loading={busy} onClick={() => makePdf(tables.map((tb) => tb.label), `qr-tables-${restaurant.slug}${branch && !branch.is_main ? `-${branch.slug}` : ""}`)}>{s.downloadTables(tables.length)}</Button></div>
                   </>
                 )}
               </div>
@@ -137,6 +162,7 @@ export function QrTools({ rid, restaurant, menuUrl, displayUrl, tables, tableQrE
 
   return (
     <div className="flex flex-col gap-5 pb-8">
+      {picker}
       {!restaurant.published && (
         <p className="rounded-md bg-warning-soft p-3 text-sm font-semibold text-warning">{s.notPublished}</p>
       )}
@@ -146,7 +172,7 @@ export function QrTools({ rid, restaurant, menuUrl, displayUrl, tables, tableQrE
       </Card>
 
       <Tabs label={s.format} value={format} onChange={(v) => setFormat(v as Format)} items={[{ id: "a6", label: s.a6 }, { id: "a5", label: s.a5 }]} />
-      <Button size="lg" block loading={busy} onClick={() => makePdf([null], `qr-${restaurant.slug}`)}>{s.downloadPdf}</Button>
+      <Button size="lg" block loading={busy} onClick={() => makePdf([null], `qr-${restaurant.slug}${branch && !branch.is_main ? `-${branch.slug}` : ""}`)}>{s.downloadPdf}</Button>
       <Button variant="secondary" block onClick={downloadPng}>{s.downloadPng}</Button>
       <p className="text-sm text-ink-muted">{s.tip}</p>
 
@@ -175,7 +201,7 @@ export function QrTools({ rid, restaurant, menuUrl, displayUrl, tables, tableQrE
                     </li>
                   ))}
                 </ul>
-                <Button block loading={busy} onClick={() => makePdf(tables.map((tb) => tb.label), `qr-tables-${restaurant.slug}`)}>
+                <Button block loading={busy} onClick={() => makePdf(tables.map((tb) => tb.label), `qr-tables-${restaurant.slug}${branch && !branch.is_main ? `-${branch.slug}` : ""}`)}>
                   {s.downloadTables(tables.length)}
                 </Button>
               </>

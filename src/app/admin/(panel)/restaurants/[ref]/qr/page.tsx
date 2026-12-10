@@ -1,15 +1,18 @@
 import { QrTools } from "@/app/dashboard/[rid]/qr/qr-tools";
 import { site } from "@/config/site";
+import { loadQrForBranch } from "@/server/services/branches";
 import { loadAdminRestaurant } from "../data";
+import { adminRestaurantPath } from "../../../paths";
 
-export default async function AdminQrPage({ params }: { params: Promise<{ ref: string }> }) {
+export default async function AdminQrPage({ params, searchParams }: { params: Promise<{ ref: string }>; searchParams: Promise<{ etablissement?: string }> }) {
   const { ref } = await params;
+  const { etablissement } = await searchParams;
   const { supabase, r } = await loadAdminRestaurant(ref);
-  const id = r.id;
-  const { data: tables } = await supabase.from("table_codes").select("id, label, zone").eq("restaurant_id", id).order("created_at");
+  const qr = await loadQrForBranch(supabase, r.id, r.slug, etablissement);
   const plan = r.plan as { features?: { table_qr?: boolean } } | null;
   return (
-    <QrTools rid={id} restaurant={{ name: r.name, slug: r.slug, accent: r.accent_color, logo: r.logo_path, whatsapp: Boolean(r.whatsapp), published: r.published }}
-        menuUrl={`${site.url}/${r.slug}`} displayUrl={`${site.domain}/${r.slug}`} tables={tables ?? []} tableQrEnabled={Boolean(plan?.features?.table_qr)} canManageTables desktop />
+    <QrTools key={qr.branch?.slug ?? ""} rid={r.id} restaurant={{ name: r.name, slug: r.slug, accent: r.accent_color, logo: r.logo_path, whatsapp: Boolean(r.whatsapp), published: r.published }}
+      menuUrl={`${site.url}${qr.path}`} displayUrl={`${site.domain}${qr.path}`} tables={qr.tables} tableQrEnabled={Boolean(plan?.features?.table_qr)} canManageTables desktop
+      branches={qr.branches} branch={qr.branch} branchHref={adminRestaurantPath(r, "/qr")} />
   );
 }

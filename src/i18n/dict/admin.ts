@@ -105,7 +105,7 @@ const fr = {
     owner: "Propriétaire", ownerHint: "Il se connectera avec ce numéro pour modifier son menu. Un mot de passe temporaire est créé.",
   },
   sheet: {
-    tabs: { overview: "Aperçu", menu: "Menu", specials: "Menu du jour", appearance: "Apparence", info: "Infos et horaires", qr: "QR codes", billing: "Abonnement", settings: "Paramètres" },
+    tabs: { overview: "Aperçu", menu: "Menu", specials: "Menu du jour", appearance: "Apparence", info: "Infos et horaires", branches: "Établissements", qr: "QR codes", billing: "Abonnement", settings: "Paramètres" },
     tabsLabel: "Sections du restaurant",
     ownerView: "Vue propriétaire", ownerViewHint: "Ouvre l'espace du propriétaire (journalisé)",
     viewMenu: "Voir le menu", previewMenu: "Aperçu du menu", previewHint: "Le menu n'est pas en ligne : aperçu visible par vous seulement",
@@ -309,7 +309,7 @@ const en: AdminDict = {
     owner: "Owner", ownerHint: "They sign in with this number to edit their menu. A temporary password is created.",
   },
   sheet: {
-    tabs: { overview: "Overview", menu: "Menu", specials: "Dish of the day", appearance: "Appearance", info: "Info & hours", qr: "QR codes", billing: "Subscription", settings: "Settings" },
+    tabs: { overview: "Overview", menu: "Menu", specials: "Dish of the day", appearance: "Appearance", info: "Info & hours", branches: "Locations", qr: "QR codes", billing: "Subscription", settings: "Settings" },
     tabsLabel: "Restaurant sections",
     ownerView: "Owner view", ownerViewHint: "Opens the owner's area (logged)",
     viewMenu: "View menu", previewMenu: "Preview menu", previewHint: "The menu is not online: preview visible only to you",
@@ -511,7 +511,7 @@ const ar: AdminDict = {
     owner: "المالك", ownerHint: "يسجّل الدخول بهذا الرقم لتعديل قائمته. تُنشأ كلمة مرور مؤقتة.",
   },
   sheet: {
-    tabs: { overview: "نظرة عامة", menu: "القائمة", specials: "طبق اليوم", appearance: "المظهر", info: "المعلومات والمواعيد", qr: "رموز QR", billing: "الاشتراك", settings: "الإعدادات" },
+    tabs: { overview: "نظرة عامة", menu: "القائمة", specials: "طبق اليوم", appearance: "المظهر", info: "المعلومات والمواعيد", branches: "الفروع", qr: "رموز QR", billing: "الاشتراك", settings: "الإعدادات" },
     tabsLabel: "أقسام المطعم",
     ownerView: "عرض المالك", ownerViewHint: "يفتح مساحة المالك (مُسجَّل)",
     viewMenu: "عرض القائمة", previewMenu: "معاينة القائمة", previewHint: "القائمة غير منشورة: المعاينة مرئية لك فقط",

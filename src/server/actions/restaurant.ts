@@ -62,13 +62,15 @@ export async function changeSlug(rid: string, newSlug: string): Promise<ActionRe
 
 const slot = z.object({ weekday: z.number().int().min(0).max(6), opens_at: z.string().regex(/^\d{2}:\d{2}$/), closes_at: z.string().regex(/^\d{2}:\d{2}$/) });
 
-export async function setOpeningHours(rid: string, slots: z.input<typeof slot>[]): Promise<ActionResult> {
+/** Opening hours of the main location, or of another location (branchId). */
+export async function setOpeningHours(rid: string, slots: z.input<typeof slot>[], branchId: string | null = null): Promise<ActionResult> {
+  if (branchId !== null && !z.uuid().safeParse(branchId).success) return fail("Horaires invalides.");
   const p = z.array(slot).max(28).safeParse(slots);
   if (!p.success) return fail("Horaires invalides.");
   if (p.data.some((s) => s.opens_at === s.closes_at)) return fail("L'heure d'ouverture et de fermeture ne peuvent pas être identiques.");
   const ctx = await actionContext(rid);
   if (!ctx) return fail("Restaurant introuvable ou accès refusé.");
-  const { error } = await ctx.supabase.rpc("set_opening_hours", { p_restaurant: rid, p_slots: p.data });
+  const { error } = await ctx.supabase.rpc("set_opening_hours", { p_restaurant: rid, p_slots: p.data, p_branch: branchId });
   if (error) return fail(friendlyError(error));
   invalidateMenu(ctx.restaurant.slug);
   return ok(undefined);

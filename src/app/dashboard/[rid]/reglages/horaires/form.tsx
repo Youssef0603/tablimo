@@ -10,7 +10,7 @@ const DAYS = 7;
 type Slot = { opens_at: string; closes_at: string };
 type Week = Slot[][];
 
-export function HoursForm({ rid, initial }: { rid: string; initial: { weekday: number; opens_at: string; closes_at: string }[] }) {
+export function HoursForm({ rid, initial, branchId = null, savedLabel }: { rid: string; initial: { weekday: number; opens_at: string; closes_at: string }[]; branchId?: string | null; savedLabel?: string }) {
   const [week, setWeek] = useState<Week>(() => Array.from({ length: DAYS }, (_, d) => initial.filter((s) => s.weekday === d).map(({ opens_at, closes_at }) => ({ opens_at, closes_at }))));
   const { run, pending } = useAction();
   const t = useT();
@@ -52,7 +52,7 @@ export function HoursForm({ rid, initial }: { rid: string; initial: { weekday: n
         {h.copyMonday}
       </Button>
       <p className="text-sm text-ink-muted">{h.midnightHint}</p>
-      <Button size="lg" block loading={pending} onClick={() => run(() => setOpeningHours(rid, week.flatMap((slots, weekday) => slots.map((s) => ({ weekday, ...s })))), { success: h.saved })}>
+      <Button size="lg" block loading={pending} onClick={() => run(() => setOpeningHours(rid, week.flatMap((slots, weekday) => slots.map((s) => ({ weekday, ...s }))), branchId), { success: savedLabel ?? h.saved })}>
         {t.save}
       </Button>
     </div>

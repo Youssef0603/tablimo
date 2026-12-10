@@ -1,5 +1,5 @@
 "use client";
-import { IconClock, IconPhone, IconPin, IconShare } from "@/components/icons";
+import { IconChevronDown, IconClock, IconPhone, IconPin, IconShare } from "@/components/icons";
 import type { Locale } from "@/config/site";
 import { openStatus } from "@/lib/hours";
 import { tr, type MenuStrings } from "@/lib/i18n";
@@ -74,8 +74,8 @@ export function Hero({
   );
 }
 
-export function InfoBar({ menu, t, locale, now, onHours, onCall, onMaps }: {
-  menu: PublicMenu; t: MenuStrings; locale: Locale; now: Date | null; onHours: () => void; onCall: () => void; onMaps: () => void;
+export function InfoBar({ menu, t, locale, now, branchName, onBranch, onHours, onCall, onMaps }: {
+  menu: PublicMenu; t: MenuStrings; locale: Locale; now: Date | null; branchName: string | null; onBranch: () => void; onHours: () => void; onCall: () => void; onMaps: () => void;
 }) {
   const r = menu.restaurant;
   const tagline = tr(r, "tagline", locale);
@@ -84,6 +84,14 @@ export function InfoBar({ menu, t, locale, now, onHours, onCall, onMaps }: {
   return (
     <section aria-label={r.name} className="relative -mt-4 rounded-t-sheet bg-canvas px-4 pt-5 lg:mt-0 lg:rounded-none lg:px-0 lg:pt-6">
       {tagline && <p className="mb-3 text-[15px] text-ink-muted">{tagline}</p>}
+      {branchName && (
+        <button type="button" onClick={onBranch} aria-label={`${t.chooseBranch} : ${branchName}`}
+          className="mb-3 inline-flex min-h-11 max-w-full items-center gap-2 rounded-full border border-line bg-surface px-4 text-[15px] font-bold shadow-card">
+          <IconPin size={17} className="shrink-0 text-accent-text" />
+          <span className="truncate">{branchName}</span>
+          <IconChevronDown size={16} className="shrink-0 text-ink-muted" />
+        </button>
+      )}
       <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 lg:mx-0 lg:px-0">
         <StatusPill menu={menu} now={now} t={t} onClick={onHours} />
         {r.phone && <a href={`tel:${r.phone}`} onClick={onCall} className={chip}><IconPhone size={16} /> {t.call}</a>}

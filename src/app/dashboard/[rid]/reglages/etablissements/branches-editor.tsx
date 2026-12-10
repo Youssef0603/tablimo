@@ -1,48 +1,52 @@
 "use client";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
+import { IconChevronRight } from "@/components/icons";
 import { Button, Card, Input, Sheet } from "@/components/ui";
 import { useAction } from "@/components/dashboard/use-action";
 import { useT } from "@/i18n/client";
-import { formatCIPhone } from "@/lib/format";
-import { deleteBranch, saveBranch } from "@/server/actions/branches";
+import { saveBranch } from "@/server/actions/branches";
 
-type Branch = { id: string; name: string; address: string | null; phone: string | null; is_main: boolean };
+type Branch = { slug: string; name: string; address: string | null; is_main: boolean };
 
-export function BranchesEditor({ rid, branches, max }: { rid: string; branches: Branch[]; max: number }) {
+/** List of locations; each opens its own page (details, hours, menu changes, QR codes). */
+export function BranchesEditor({ rid, branches, max, basePath }: { rid: string; branches: Branch[]; max: number; basePath: string }) {
   const t = useT();
   const s = t.settings.branches;
+  const router = useRouter();
   const { run, pending } = useAction();
-  const [edit, setEdit] = useState<{ id: string | null; name: string; address: string; phone: string; is_main: boolean } | null>(null);
+  const [draft, setDraft] = useState<{ name: string; address: string; phone: string; whatsapp: string } | null>(null);
   async function submit(e: FormEvent) {
     e.preventDefault();
-    if (!edit) return;
-    const res = await run(() => saveBranch(rid, edit.id, edit), { success: s.saved });
-    if (res.ok) setEdit(null);
+    if (!draft) return;
+    const res = await run(() => saveBranch(rid, null, draft), { success: s.saved, refresh: false });
+    if (res.ok) { setDraft(null); router.push(`${basePath}/${res.data.slug}`); }
   }
   return (
     <div className="flex flex-col gap-4">
       <Card className="divide-y divide-line">
         {branches.map((b) => (
-          <button key={b.id} type="button" onClick={() => setEdit({ id: b.id, name: b.name, address: b.address ?? "", phone: b.phone ? formatCIPhone(b.phone) : "", is_main: b.is_main })}
-            className="flex min-h-16 w-full flex-col items-start justify-center px-4 py-2 text-start">
-            <span className="font-semibold">{b.name}{b.is_main && <span className="ms-2 rounded-full bg-surface-muted px-2 py-0.5 text-xs text-ink-muted">{s.main}</span>}</span>
-            <span className="text-sm text-ink-muted">{b.address ?? s.noAddress}</span>
-          </button>
+          <Link key={b.slug} href={`${basePath}/${b.slug}`} className="flex min-h-16 w-full items-center gap-3 px-4 py-2 text-start">
+            <span className="min-w-0 flex-1">
+              <span className="block font-semibold">{b.name}{b.is_main && <span className="ms-2 rounded-full bg-surface-muted px-2 py-0.5 text-xs text-ink-muted">{s.main}</span>}</span>
+              <span className="block truncate text-sm text-ink-muted">{b.is_main ? s.mainNote : b.address ?? s.noAddress}</span>
+            </span>
+            <IconChevronRight size={18} className="shrink-0 text-ink-muted" />
+          </Link>
         ))}
       </Card>
       {branches.length < max
-        ? <Button variant="secondary" onClick={() => setEdit({ id: null, name: "", address: "", phone: "", is_main: false })}>{s.add}</Button>
+        ? <Button variant="secondary" onClick={() => setDraft({ name: "", address: "", phone: "", whatsapp: "" })}>{s.add}</Button>
         : <p className="text-sm text-ink-muted">{s.limit(max)}</p>}
-      <Sheet open={edit !== null} onClose={() => setEdit(null)} title={edit?.id ? s.edit : s.new} closeLabel={t.close}
-        footer={<Button form="branch-form" type="submit" size="lg" block loading={pending}>{t.save}</Button>}>
-        {edit && (
+      <Sheet open={draft !== null} onClose={() => setDraft(null)} title={s.new} closeLabel={t.close}
+        footer={<Button form="branch-form" type="submit" size="lg" block loading={pending} disabled={!draft?.name.trim()}>{t.save}</Button>}>
+        {draft && (
           <form id="branch-form" onSubmit={submit} className="flex flex-col gap-4">
-            <Input label={s.name} value={edit.name} onChange={(e) => setEdit({ ...edit, name: e.target.value })} placeholder={s.namePlaceholder} />
-            <Input label={s.address} value={edit.address} onChange={(e) => setEdit({ ...edit, address: e.target.value })} />
-            <Input label={s.phone} type="tel" dir="ltr" value={edit.phone} onChange={(e) => setEdit({ ...edit, phone: e.target.value })} />
-            {edit.id && !edit.is_main && (
-              <Button variant="ghost-danger" className="self-start" onClick={async () => { const r = await run(() => deleteBranch(rid, edit.id!), { success: s.deleted }); if (r.ok) setEdit(null); }}>{t.delete}</Button>
-            )}
+            <Input label={s.name} value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} placeholder={s.namePlaceholder} maxLength={60} />
+            <Input label={s.address} value={draft.address} onChange={(e) => setDraft({ ...draft, address: e.target.value })} maxLength={200} />
+            <Input label={s.phone} type="tel" dir="ltr" inputMode="tel" value={draft.phone} onChange={(e) => setDraft({ ...draft, phone: e.target.value })} placeholder="07 07 12 34 56" />
+            <Input label={s.whatsapp} hint={s.whatsappHint} type="tel" dir="ltr" inputMode="tel" value={draft.whatsapp} onChange={(e) => setDraft({ ...draft, whatsapp: e.target.value })} placeholder="07 07 12 34 56" />
           </form>
         )}
       </Sheet>

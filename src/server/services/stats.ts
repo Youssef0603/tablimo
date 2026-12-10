@@ -20,12 +20,16 @@ function isoDaysBack(today: string, n: number): string {
 }
 
 /** Aggregates daily counters for the last `range` days (plus the previous period for comparison). */
-export async function loadStats(supabase: SB, rid: string, range: number, timeZone: string): Promise<StatsSummary> {
+/** branch: undefined = all locations, "" = main location, "cocody" = that location. */
+export async function loadStats(supabase: SB, rid: string, range: number, timeZone: string, branch?: string): Promise<StatsSummary> {
   const today = zonedParts(new Date(), timeZone).isoDate;
   const from = isoDaysBack(today, range - 1);
   const prevFrom = isoDaysBack(today, range * 2 - 1);
   const [{ data: rows, error }, { data: dishes }] = await Promise.all([
-    supabase.from("daily_counters").select("day, metric, dish_id, table_label, count").eq("restaurant_id", rid).gte("day", prevFrom).lte("day", today),
+    (branch === undefined
+      ? supabase.from("daily_counters").select("day, metric, dish_id, table_label, count").eq("restaurant_id", rid)
+      : supabase.from("daily_counters").select("day, metric, dish_id, table_label, count").eq("restaurant_id", rid).eq("branch_slug", branch)
+    ).gte("day", prevFrom).lte("day", today),
     supabase.from("dishes").select("id, name_fr").eq("restaurant_id", rid),
   ]);
   if (error) throw error;

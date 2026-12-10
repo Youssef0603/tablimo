@@ -113,7 +113,7 @@ export async function buildStandsPdf(input: StandInput): Promise<Uint8Array> {
     centered(page, bold, "Scannez pour voir le menu", 13 * k, H - 50 * MM * k);
     centered(page, regular, "Scan to see the menu", 9 * k, H - 55 * MM * k, rgb(0.37, 0.35, 0.32));
 
-    const url = table ? `${input.menuUrl}?t=${encodeURIComponent(table)}` : input.menuUrl;
+    const url = table ? `${input.menuUrl}${input.menuUrl.includes("?") ? "&" : "?"}t=${encodeURIComponent(table)}` : input.menuUrl;
     const qrSize = 62 * MM * k;
     const qrY = H - 60 * MM * k - qrSize;
     page.drawRectangle({ x: (W - qrSize) / 2 - 3 * MM * k, y: qrY - 3 * MM * k, width: qrSize + 6 * MM * k, height: qrSize + 6 * MM * k, color: rgb(1, 1, 1), borderColor: rgb(0.9, 0.89, 0.87), borderWidth: 0.6 });
