@@ -186,7 +186,7 @@ const fr = {
     add: "Ajouter au menu du jour", added: "Ajouté au menu du jour",
     addTitle: "Ajouter un plat", addHint: "Choisissez un plat du menu pour tout remplir, ou écrivez une formule (ex. « Formule midi »).",
     fromDish: "À partir d'un plat", custom: "Formule personnalisée",
-    fTitle: "Titre", price: "Prix", detail: "Détail", titleAr: "Titre en arabe", detailAr: "Détail en arabe",
+    fTitle: "Titre", price: "Prix", priceRequired: "Indiquez le prix de la formule.", detail: "Détail", photo: "Photo", photoHint: "Recommandée : le menu du jour s'affiche en grand en haut du menu.", translations: "Traductions", titleEn: "Titre en anglais", detailEn: "Détail en anglais", titleAr: "Titre en arabe", detailAr: "Détail en arabe",
   },
   look: {
     saved: "Apparence enregistrée", logoSaved: "Logo enregistré", coverSaved: "Couverture enregistrée",
@@ -390,7 +390,7 @@ const en: AdminDict = {
     add: "Add to dish of the day", added: "Added to dish of the day",
     addTitle: "Add a dish", addHint: "Pick a dish from the menu to fill everything in, or write a set menu (e.g. “Lunch set”).",
     fromDish: "From a dish", custom: "Custom set menu",
-    fTitle: "Title", price: "Price", detail: "Details", titleAr: "Title in Arabic", detailAr: "Details in Arabic",
+    fTitle: "Title", price: "Price", priceRequired: "Enter the price of the set menu.", detail: "Details", photo: "Photo", photoHint: "Recommended: the dish of the day is shown large at the top of the menu.", translations: "Translations", titleEn: "Title in English", detailEn: "Details in English", titleAr: "Title in Arabic", detailAr: "Details in Arabic",
   },
   look: {
     saved: "Appearance saved", logoSaved: "Logo saved", coverSaved: "Cover saved",
@@ -592,7 +592,7 @@ const ar: AdminDict = {
     add: "إضافة إلى طبق اليوم", added: "تمت الإضافة إلى طبق اليوم",
     addTitle: "إضافة طبق", addHint: "اختر طبقاً من القائمة لملء كل الحقول، أو اكتب عرضاً (مثلاً «عرض الغداء»).",
     fromDish: "من طبق", custom: "عرض مخصّص",
-    fTitle: "العنوان", price: "السعر", detail: "التفاصيل", titleAr: "العنوان بالعربية", detailAr: "التفاصيل بالعربية",
+    fTitle: "العنوان", price: "السعر", priceRequired: "أدخل سعر الوجبة.", detail: "التفاصيل", photo: "الصورة", photoHint: "موصى بها: يظهر طبق اليوم بحجم كبير في أعلى القائمة.", translations: "الترجمات", titleEn: "العنوان بالإنجليزية", detailEn: "التفاصيل بالإنجليزية", titleAr: "العنوان بالعربية", detailAr: "التفاصيل بالعربية",
   },
   look: {
     saved: "تم حفظ المظهر", logoSaved: "تم حفظ الشعار", coverSaved: "تم حفظ الغلاف",

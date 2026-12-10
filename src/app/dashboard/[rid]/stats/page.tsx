@@ -5,7 +5,6 @@ import { getT, getUiLocale } from "@/i18n/server";
 import { cn } from "@/lib/cn";
 import { getRestaurantContext } from "@/server/services/restaurant-context";
 import { loadStats } from "@/server/services/stats";
-import { BarChart } from "./bar-chart";
 
 export default async function StatsPage({ params, searchParams }: { params: Promise<{ rid: string }>; searchParams: Promise<{ periode?: string }> }) {
   const { rid: ref } = await params;
@@ -45,11 +44,6 @@ export default async function StatsPage({ params, searchParams }: { params: Prom
             <Kpi label={s.dishViews} value={nf.format(st.totals.dishViews)} />
             <Kpi label={s.callsMaps} value={`${nf.format(st.totals.calls)} · ${nf.format(st.totals.maps)}`} />
           </div>
-
-          <Card className="p-4">
-            <h2 className="mb-3 font-bold">{s.perDay}</h2>
-            <BarChart locale={locale} data={st.days.map((d) => ({ label: d.day, value: d.views }))} />
-          </Card>
 
           <Card className="p-4">
             <h2 className="mb-2 font-bold">{s.top}</h2>

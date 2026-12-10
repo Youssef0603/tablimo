@@ -16,14 +16,20 @@ export default async function AdminSpecialsPage({ params, searchParams }: { para
   const yesterday = zonedParts(new Date(Date.now() - 864e5), r.timezone).isoDate;
   const day = jour === "demain" ? tomorrow : today;
   const [{ data: specials }, menu, { count: yesterdayCount }] = await Promise.all([
-    supabase.from("daily_specials").select("id, title_fr, description_fr, price_fcfa, dish_id").eq("restaurant_id", id).eq("valid_on", day).order("position").order("created_at"),
+    supabase.from("daily_specials").select("id, title_fr, description_fr, price_fcfa, dish_id, image_path").eq("restaurant_id", id).eq("valid_on", day).order("position").order("created_at"),
     loadEditableMenu(supabase, id),
     supabase.from("daily_specials").select("*", { count: "exact", head: true }).eq("restaurant_id", id).eq("valid_on", yesterday),
   ]);
   const dayLabel = new Date(`${day}T00:00:00Z`).toLocaleDateString(t.intl, { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
+  const all = menu.flatMap((c) => c.dishes);
+  const dishPhoto = new Map(all.map((d) => [d.id, d.image_path]));
+  const dishes = all.map((d) => ({
+    id: d.id, name: d.name_fr, nameEn: d.name_en, nameAr: d.name_ar, price: d.price_fcfa ?? d.dish_variants[0]?.price_fcfa ?? null,
+    description: d.description_fr, descriptionEn: d.description_en, descriptionAr: d.description_ar,
+  }));
   return (
     <AdminSpecials rid={id} base={adminRestaurantPath(r, "/menu-du-jour")} day={day} dayLabel={dayLabel} isTomorrow={day === tomorrow} yesterday={yesterday}
-      canCopyYesterday={(yesterdayCount ?? 0) > 0 && day === today} specials={specials ?? []}
-      dishes={menu.flatMap((c) => c.dishes.map((d) => ({ id: d.id, name: d.name_fr, nameAr: d.name_ar, price: d.price_fcfa ?? d.dish_variants[0]?.price_fcfa ?? null, description: d.description_fr, descriptionAr: d.description_ar })))} />
+      canCopyYesterday={(yesterdayCount ?? 0) > 0 && day === today} specials={(specials ?? []).map((s) => ({ ...s, image: s.image_path ?? (s.dish_id ? dishPhoto.get(s.dish_id) ?? null : null) }))}
+      dishes={dishes} />
   );
 }

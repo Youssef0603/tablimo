@@ -3,16 +3,18 @@ import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { IconX } from "@/components/icons";
 import { useAction } from "@/components/dashboard/use-action";
+import { PhotoPicker } from "@/components/dashboard/PhotoPicker";
 import { Button, Input, fieldClass } from "@/components/ui";
 import { useT } from "@/i18n/client";
 import { cn } from "@/lib/cn";
 import { formatFCFA } from "@/lib/format";
+import { imageUrl } from "@/lib/images";
 import { addSpecial, copySpecials, deleteSpecial } from "@/server/actions/menu";
 import { FormCard, FormSection, table } from "../../../ui";
 
-type Special = { id: string; title_fr: string; description_fr: string | null; price_fcfa: number | null };
-type Dish = { id: string; name: string; nameAr?: string | null; price: number | null; description: string | null; descriptionAr?: string | null };
-const empty = { dishId: "", title: "", desc: "", titleAr: "", descAr: "", price: "" };
+type Special = { id: string; title_fr: string; description_fr: string | null; price_fcfa: number | null; image: string | null };
+type Dish = { id: string; name: string; nameEn?: string | null; nameAr?: string | null; price: number | null; description: string | null; descriptionEn?: string | null; descriptionAr?: string | null };
+const empty = { dishId: "", title: "", desc: "", titleEn: "", descEn: "", titleAr: "", descAr: "", price: "", image: null as string | null };
 
 export function AdminSpecials({ rid, base, day, dayLabel, isTomorrow, yesterday, canCopyYesterday, specials, dishes }: {
   rid: string; base: string; day: string; dayLabel: string; isTomorrow: boolean; yesterday: string; canCopyYesterday: boolean; specials: Special[]; dishes: Dish[];
@@ -22,11 +24,11 @@ export function AdminSpecials({ rid, base, day, dayLabel, isTomorrow, yesterday,
   const [f, setF] = useState(empty);
   const pick = (id: string) => {
     const d = dishes.find((x) => x.id === id);
-    setF(d ? { dishId: id, title: d.name, desc: d.description ?? "", titleAr: d.nameAr ?? "", descAr: d.descriptionAr ?? "", price: d.price != null ? String(d.price) : "" } : { ...f, dishId: "" });
+    setF(d ? { dishId: id, title: d.name, desc: d.description ?? "", titleEn: d.nameEn ?? "", descEn: d.descriptionEn ?? "", titleAr: d.nameAr ?? "", descAr: d.descriptionAr ?? "", price: d.price != null ? String(d.price) : "", image: null } : { ...f, dishId: "" });
   };
   async function submit(e: FormEvent) {
     e.preventDefault();
-    const res = await run(() => addSpecial(rid, { valid_on: day, dish_id: f.dishId || null, title_fr: f.title, description_fr: f.desc, title_ar: f.titleAr, description_ar: f.descAr, price_fcfa: f.price.trim() ? Number(f.price.replace(/\D/g, "")) : null }), { success: t.added });
+    const res = await run(() => addSpecial(rid, { valid_on: day, dish_id: f.dishId || null, title_fr: f.title, description_fr: f.desc, title_en: f.titleEn, description_en: f.descEn, title_ar: f.titleAr, description_ar: f.descAr, image_path: f.dishId ? null : f.image, price_fcfa: f.price.trim() ? Number(f.price.replace(/\D/g, "")) : null }), { success: t.added });
     if (res.ok) setF(empty);
   }
   const tab = (href: string, label: string, on: boolean) => (
@@ -48,7 +50,10 @@ export function AdminSpecials({ rid, base, day, dayLabel, isTomorrow, yesterday,
             <tbody>
               {specials.map((s) => (
                 <tr key={s.id} className={table.tr}>
-                  <td className={table.td}><p className="font-semibold">{s.title_fr}</p>{s.description_fr && <p className="text-[13px] text-ink-muted">{s.description_fr}</p>}</td>
+                  <td className={table.td}><div className="flex items-center gap-3">{s.image ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={imageUrl(s.image, 400)} alt="" className="size-11 shrink-0 rounded-md object-cover" />
+                  ) : <span className="size-11 shrink-0 rounded-md bg-surface-muted" />}<div><p className="font-semibold">{s.title_fr}</p>{s.description_fr && <p className="text-[13px] text-ink-muted">{s.description_fr}</p>}</div></div></td>
                   <td className={cn(table.td, "text-end font-medium whitespace-nowrap tabular-nums")}>{s.price_fcfa != null ? formatFCFA(s.price_fcfa) : "—"}</td>
                   <td className={table.td}><button type="button" aria-label={t.remove(s.title_fr)} onClick={() => run(() => deleteSpecial(rid, s.id), { success: t.removed })} className="grid size-8 place-items-center rounded-lg text-ink-muted hover:bg-danger-soft hover:text-danger"><IconX size={16} /></button></td>
                 </tr>
@@ -59,7 +64,7 @@ export function AdminSpecials({ rid, base, day, dayLabel, isTomorrow, yesterday,
       </div>
 
       <form onSubmit={submit}>
-        <FormCard footer={<Button type="submit" size="sm" loading={pending} disabled={!f.title.trim()}>{t.add}</Button>}>
+        <FormCard footer={<Button type="submit" size="sm" loading={pending} disabled={!f.title.trim() || (!f.dishId && !f.price.trim())}>{t.add}</Button>}>
           <FormSection title={t.addTitle} hint={t.addHint}>
             <div className="grid gap-4 sm:grid-cols-2">
               {dishes.length > 0 && (
@@ -72,8 +77,18 @@ export function AdminSpecials({ rid, base, day, dayLabel, isTomorrow, yesterday,
                 </div>
               )}
               <Input label={t.fTitle} value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} placeholder="Formule Kedjenou" maxLength={80} />
-              <Input label={t.price} inputMode="numeric" suffix="FCFA" value={f.price} onChange={(e) => setF({ ...f, price: e.target.value.replace(/[^\d ]/g, "") })} />
+              <Input label={t.price} inputMode="numeric" suffix="FCFA" value={f.price} onChange={(e) => setF({ ...f, price: e.target.value.replace(/[^\d ]/g, "") })}
+                hint={!f.dishId && !f.price.trim() ? t.priceRequired : undefined} />
               <div className="sm:col-span-2"><Input label={t.detail} value={f.desc} onChange={(e) => setF({ ...f, desc: e.target.value })} placeholder="Kedjenou de poulet + attiéké + bissap" maxLength={200} /></div>
+              {!f.dishId && (
+                <div className="sm:col-span-2">
+                  <PhotoPicker restaurantId={rid} kind="dish" value={f.image} label={t.photo} variant="panel" className="max-w-[280px]" onChange={(path) => setF((x) => ({ ...x, image: path }))} />
+                  <p className="mt-1.5 text-[13px] text-ink-muted">{t.photoHint}</p>
+                </div>
+              )}
+              <p className="text-sm font-semibold sm:col-span-2">{t.translations}</p>
+              <Input label={t.titleEn} value={f.titleEn} onChange={(e) => setF({ ...f, titleEn: e.target.value })} lang="en" maxLength={80} />
+              <Input label={t.detailEn} value={f.descEn} onChange={(e) => setF({ ...f, descEn: e.target.value })} lang="en" maxLength={200} />
               <Input label={t.titleAr} value={f.titleAr} onChange={(e) => setF({ ...f, titleAr: e.target.value })} lang="ar" dir="rtl" maxLength={80} />
               <Input label={t.detailAr} value={f.descAr} onChange={(e) => setF({ ...f, descAr: e.target.value })} lang="ar" dir="rtl" maxLength={200} />
             </div>

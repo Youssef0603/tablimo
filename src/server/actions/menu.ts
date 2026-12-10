@@ -168,11 +168,13 @@ const specialInput = z.object({
   description_en: optText(200),
   description_ar: optText(200),
   price_fcfa: price.nullable().optional(),
-});
+  image_path: z.string().max(300).regex(/^[0-9a-f-]{36}\/dish\/[0-9a-f-]{36}\/\d+\.(webp|jpg)$/).nullable().optional(),
+}).refine((s) => s.dish_id || s.price_fcfa != null, { message: "Indiquez le prix de la formule.", path: ["price_fcfa"] });
 
 export async function addSpecial(rid: string, input: z.input<typeof specialInput>): Promise<ActionResult<{ id: string }>> {
   const p = specialInput.safeParse(input);
   if (!p.success) return fail(p.error.issues[0]!.message);
+  if (p.data.image_path && !p.data.image_path.startsWith(`${rid}/`)) return fail(NO_ACCESS);
   return withMenu(rid, async ({ supabase }) => {
     const { data, error } = await supabase.from("daily_specials").insert({ ...p.data, restaurant_id: rid }).select("id").single();
     return error ? fail(friendlyError(error)) : ok({ id: data.id });
@@ -189,7 +191,7 @@ export async function deleteSpecial(rid: string, id: string): Promise<ActionResu
 /** Repeat specials from one day on another (e.g. "same as yesterday"). */
 export async function copySpecials(rid: string, from: string, to: string): Promise<ActionResult<{ count: number }>> {
   return withMenu(rid, async ({ supabase }) => {
-    const { data: src, error } = await supabase.from("daily_specials").select("dish_id, title_fr, title_en, title_ar, description_fr, description_en, description_ar, price_fcfa, position").eq("restaurant_id", rid).eq("valid_on", from);
+    const { data: src, error } = await supabase.from("daily_specials").select("dish_id, title_fr, title_en, title_ar, description_fr, description_en, description_ar, price_fcfa, image_path, position").eq("restaurant_id", rid).eq("valid_on", from);
     if (error) return fail(friendlyError(error));
     if (!src.length) return ok({ count: 0 });
     const { error: e2 } = await supabase.from("daily_specials").insert(src.map((s) => ({ ...s, restaurant_id: rid, valid_on: to })));

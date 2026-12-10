@@ -137,14 +137,14 @@ isOneToOne: false
                   ]
                 },"daily_specials": {
                   Row: {
-                    "created_at": string,"description_ar": string | null,"description_en": string | null,"description_fr": string | null,"dish_id": string | null,"id": string,"position": number,"price_fcfa": number | null,"restaurant_id": string,"title_ar": string | null,"title_en": string | null,"title_fr": string,"valid_on": string
+                    "created_at": string,"description_ar": string | null,"description_en": string | null,"description_fr": string | null,"dish_id": string | null,"id": string,"image_path": string | null,"position": number,"price_fcfa": number | null,"restaurant_id": string,"title_ar": string | null,"title_en": string | null,"title_fr": string,"valid_on": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"description_ar"?: string | null,"description_en"?: string | null,"description_fr"?: string | null,"dish_id"?: string | null,"id"?: string,"position"?: number,"price_fcfa"?: number | null,"restaurant_id": string,"title_ar"?: string | null,"title_en"?: string | null,"title_fr": string,"valid_on": string
+                    "created_at"?: string,"description_ar"?: string | null,"description_en"?: string | null,"description_fr"?: string | null,"dish_id"?: string | null,"id"?: string,"image_path"?: string | null,"position"?: number,"price_fcfa"?: number | null,"restaurant_id": string,"title_ar"?: string | null,"title_en"?: string | null,"title_fr": string,"valid_on": string
                   }
                   Update: {
-                    "created_at"?: string,"description_ar"?: string | null,"description_en"?: string | null,"description_fr"?: string | null,"dish_id"?: string | null,"id"?: string,"position"?: number,"price_fcfa"?: number | null,"restaurant_id"?: string,"title_ar"?: string | null,"title_en"?: string | null,"title_fr"?: string,"valid_on"?: string
+                    "created_at"?: string,"description_ar"?: string | null,"description_en"?: string | null,"description_fr"?: string | null,"dish_id"?: string | null,"id"?: string,"image_path"?: string | null,"position"?: number,"price_fcfa"?: number | null,"restaurant_id"?: string,"title_ar"?: string | null,"title_en"?: string | null,"title_fr"?: string,"valid_on"?: string
                   }
                   Relationships: [
                     {
