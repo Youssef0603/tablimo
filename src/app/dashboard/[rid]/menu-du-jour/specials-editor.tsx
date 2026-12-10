@@ -10,11 +10,13 @@ import { formatFCFA } from "@/lib/format";
 import { imageUrl } from "@/lib/images";
 import { addSpecial, copySpecials, deleteSpecial } from "@/server/actions/menu";
 
-interface Special { id: string; title_fr: string; description_fr: string | null; price_fcfa: number | null; dish_id: string | null; image: string | null }
+interface Special { id: string; title_fr: string; description_fr: string | null; price_fcfa: number | null; dish_id: string | null; image: string | null; branch_id?: string | null }
 interface DishOpt { id: string; name: string; nameEn?: string | null; nameAr?: string | null; price: number | null; description: string | null; descriptionEn?: string | null; descriptionAr?: string | null }
 
-export function SpecialsEditor({ rid, basePath, day, isTomorrow, yesterday, canCopyYesterday, specials, dishes }: {
+export function SpecialsEditor({ rid, basePath, day, isTomorrow, yesterday, canCopyYesterday, specials, dishes, location = null }: {
   rid: string; basePath: string; day: string; isTomorrow: boolean; yesterday: string; canCopyYesterday: boolean; specials: Special[]; dishes: DishOpt[];
+  /** Several locations: the one picked at the top of the panel. */
+  location?: { id: string; name: string } | null;
 }) {
   const router = useRouter();
   const { run, pending } = useAction();
@@ -30,6 +32,8 @@ export function SpecialsEditor({ rid, basePath, day, isTomorrow, yesterday, canC
   const [titleAr, setTitleAr] = useState("");
   const [descAr, setDescAr] = useState("");
   const [price, setPrice] = useState("");
+  const [forAll, setForAll] = useState(false);
+  const tb = t.settings.branches;
 
   function pickDish(id: string) {
     setDishId(id);
@@ -46,6 +50,7 @@ export function SpecialsEditor({ rid, basePath, day, isTomorrow, yesterday, canC
     const res = await run(() => addSpecial(rid, {
       valid_on: day, dish_id: dishId || null, title_fr: title, description_fr: desc,
       title_en: titleEn, description_en: descEn, title_ar: titleAr, description_ar: descAr, image_path: dishId ? null : image,
+      branch_id: location && !forAll ? location.id : null,
       price_fcfa: price.trim() ? Number(price.replace(/\D/g, "")) : null,
     }), { success: ts.added });
     if (res.ok) { setOpen(false); setDishId(""); setTitle(""); setDesc(""); setTitleEn(""); setDescEn(""); setTitleAr(""); setDescAr(""); setPrice(""); setImage(null); }
@@ -59,7 +64,7 @@ export function SpecialsEditor({ rid, basePath, day, isTomorrow, yesterday, canC
       {specials.length === 0 ? (
         <Card>
           <EmptyState icon="⭐" title={ts.emptyTitle} description={ts.emptyDesc}
-            action={canCopyYesterday ? <Button variant="secondary" loading={pending} onClick={() => run(() => copySpecials(rid, yesterday, day), { success: ts.copied })}>{ts.copyYesterday}</Button> : undefined} />
+            action={canCopyYesterday ? <Button variant="secondary" loading={pending} onClick={() => run(() => copySpecials(rid, yesterday, day, location?.id ?? null), { success: ts.copied })}>{ts.copyYesterday}</Button> : undefined} />
         </Card>
       ) : (
         <ul className="flex flex-col gap-2">
@@ -72,6 +77,7 @@ export function SpecialsEditor({ rid, basePath, day, isTomorrow, yesterday, canC
                   <p className="font-bold">{s.title_fr}</p>
                   {s.description_fr && <p className="text-sm text-ink-muted">{s.description_fr}</p>}
                   {s.price_fcfa != null && <p className="mt-1 font-bold text-accent-text">{formatFCFA(s.price_fcfa)}</p>}
+                  {location && <p className="mt-1 text-xs font-semibold text-ink-muted">📍 {s.branch_id ? tb.specialsOnly(location.name) : tb.specialsAllBadge}</p>}
                 </div>
                 <button type="button" aria-label={ts.remove(s.title_fr)} onClick={() => run(() => deleteSpecial(rid, s.id), { success: ts.removed })} className="grid size-11 shrink-0 place-items-center rounded-full text-ink-muted hover:bg-surface">
                   <IconX size={18} />
@@ -87,6 +93,10 @@ export function SpecialsEditor({ rid, basePath, day, isTomorrow, yesterday, canC
       <Sheet open={open} onClose={() => setOpen(false)} title={ts.addCta} closeLabel={t.close}
         footer={<Button form="special-form" type="submit" size="lg" block loading={pending} disabled={!title.trim() || (!dishId && !price.trim())}>{t.add}</Button>}>
         <form id="special-form" onSubmit={submit} className="flex flex-col gap-4">
+          {location && (
+            <Tabs label={tb.specialsFor} value={forAll ? "all" : "here"} onChange={(v) => setForAll(v === "all")}
+              items={[{ id: "here", label: tb.specialsOnly(location.name) }, { id: "all", label: tb.specialsAll }]} />
+          )}
           {dishes.length > 0 && (
             <div className="flex flex-col gap-1.5">
               <label htmlFor="sp-dish" className="text-sm font-semibold">{ts.fromDish}</label>

@@ -70,13 +70,30 @@ export async function setBranchDish(rid: string, branchId: string, dishId: strin
   if (!p.success || !uuid.safeParse(branchId).success || !uuid.safeParse(dishId).success) return fail("Modification invalide.");
   const ctx = await actionContext(rid);
   if (!ctx) return fail(NO_ACCESS);
-  const { data: b } = await ctx.supabase.from("branches").select("is_main").eq("id", branchId).eq("restaurant_id", rid).maybeSingle();
-  if (!b || b.is_main) return fail(NO_ACCESS);
+  const { data: b } = await ctx.supabase.from("branches").select("id").eq("id", branchId).eq("restaurant_id", rid).maybeSingle();
+  if (!b) return fail(NO_ACCESS);
   const plain = !p.data.hidden && p.data.available == null && p.data.price_fcfa == null;
   const { error } = plain
     ? await ctx.supabase.from("branch_dish_overrides").delete().eq("branch_id", branchId).eq("dish_id", dishId).eq("restaurant_id", rid)
     : await ctx.supabase.from("branch_dish_overrides").upsert({ branch_id: branchId, dish_id: dishId, restaurant_id: rid, ...p.data }, { onConflict: "branch_id,dish_id" });
   if (error) return fail(friendlyError(error));
+  invalidateMenu(ctx.restaurant.slug);
+  return ok(undefined);
+}
+
+/** A new dish offered at one location only: hidden at every other location (including the main one). */
+export async function limitDishToBranch(rid: string, dishId: string, branchId: string): Promise<ActionResult> {
+  if (!uuid.safeParse(dishId).success || !uuid.safeParse(branchId).success) return fail("Modification invalide.");
+  const ctx = await actionContext(rid);
+  if (!ctx) return fail(NO_ACCESS);
+  const { data: others, error } = await ctx.supabase.from("branches").select("id").eq("restaurant_id", rid).neq("id", branchId);
+  if (error) return fail(friendlyError(error));
+  if (others.length) {
+    const { error: e2 } = await ctx.supabase.from("branch_dish_overrides").upsert(
+      others.map((b) => ({ branch_id: b.id, dish_id: dishId, restaurant_id: rid, hidden: true, available: null, price_fcfa: null })),
+      { onConflict: "branch_id,dish_id" });
+    if (e2) return fail(friendlyError(e2));
+  }
   invalidateMenu(ctx.restaurant.slug);
   return ok(undefined);
 }

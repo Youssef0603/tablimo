@@ -38,11 +38,17 @@ function Menu({ menu: base, renderedOn, preview }: { menu: PublicMenu; renderedO
   // Several locations: the diner's location (from the table QR code or their choice) decides
   // the address, phone, WhatsApp, hours and dish changes shown.
   const branches = menuBranches(base);
-  const [branchSlug, chooseBranch] = useBranch(base.restaurant.id, branches.map((b) => b.slug));
+  const [branchSlug, chooseBranch, branchReady] = useBranch(base.restaurant.id, branches.map((b) => b.slug));
   const branch = branches.find((b) => b.slug === branchSlug) ?? branches.find((b) => b.is_main) ?? null;
   const menu = useMemo(() => applyBranch(base, branch), [base, branch]);
   const otherBranch = branch && !branch.is_main ? branch : null;
   const [branchOpen, setBranchOpen] = useState(false);
+  // Opened from the restaurant's public link (not a table QR code) with no earlier choice:
+  // ask once which location, so the WhatsApp order goes to the right place.
+  useEffect(() => {
+    if (!preview && branchReady && branches.length > 1 && !branchSlug) setBranchOpen(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [branchReady]);
   const r = menu.restaurant;
   const { toast } = useToast();
   // French, English and Arabic are always offered: the interface is translated, and a dish
@@ -218,8 +224,9 @@ function Menu({ menu: base, renderedOn, preview }: { menu: PublicMenu; renderedO
         onClose={() => setOpenDishId(null)}
         onAdd={(d, v, qty) => { selection.add(d.id, v, qty); setOpenDishId(null); toast(`${tr(d, "name", locale)} · ${t.added.toLowerCase()}`); }}
       />
-      <BranchSheet open={branchOpen} onClose={() => setBranchOpen(false)} branches={branches} current={branch?.slug ?? null} t={t}
-        onChoose={(slug) => { chooseBranch(slug); setBranchOpen(false); }} />
+      <BranchSheet open={branchOpen} branches={branches} current={branchSlug} t={t}
+        onChoose={(slug) => { chooseBranch(slug); setBranchOpen(false); }}
+        onClose={() => { if (!branchSlug && branch) chooseBranch(branch.slug); setBranchOpen(false); }} />
       <HoursSheet open={hoursOpen} onClose={() => setHoursOpen(false)} menu={menu} t={t} todayWeekday={today?.weekday ?? null} />
       {canOrder && (
         <>

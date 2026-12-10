@@ -28,16 +28,18 @@ export function useTableLabel(restaurantId: string): string | null {
  * The location the diner is at: ?b=slug from the table's QR code, else their last choice, else the main one.
  * The choice is remembered on the phone so a reload or a shared link keeps it.
  */
-export function useBranch(restaurantId: string, slugs: string[]): [string | null, (slug: string) => void] {
+export function useBranch(restaurantId: string, slugs: string[]): [string | null, (slug: string) => void, boolean] {
   const [branch, setBranch] = useState<string | null>(null);
+  const [ready, setReady] = useState(false);
   const key = slugs.join(",");
   useEffect(() => {
     if (!slugs.length) return;
     const storeKey = `tablimo:b:${restaurantId}`;
     const fromUrl = new URLSearchParams(window.location.search).get("b")?.toLowerCase() ?? null;
-    if (fromUrl && slugs.includes(fromUrl)) { safeSet("local", storeKey, fromUrl); setBranch(fromUrl); return; }
+    if (fromUrl && slugs.includes(fromUrl)) { safeSet("local", storeKey, fromUrl); setBranch(fromUrl); setReady(true); return; }
     const saved = safeGet("local", storeKey);
     setBranch(saved && slugs.includes(saved) ? saved : null);
+    setReady(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [restaurantId, key]);
   const choose = useCallback((slug: string) => {
@@ -50,7 +52,7 @@ export function useBranch(restaurantId: string, slugs: string[]): [string | null
       window.history.replaceState(null, "", url);
     } catch {}
   }, [restaurantId]);
-  return [branch, choose];
+  return [branch, choose, ready];
 }
 
 /** Lightweight analytics via sendBeacon; menu views counted once per session. */

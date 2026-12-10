@@ -9,6 +9,7 @@ vi.mock("next/server", () => ({ after: () => {} }));
 vi.mock("@/server/db/clients", () => ({ createUserClient: async () => current, createAnonClient: () => current }));
 
 const branches = await import("@/server/actions/branches");
+const menu = await import("@/server/actions/menu");
 
 let owner: Client;
 let r: Awaited<ReturnType<typeof makeRestaurant>>;
@@ -100,5 +101,29 @@ describe("several locations", () => {
     expect(data).toEqual(expect.arrayContaining([{ branch_slug: "cocody", table_label: "5", count: 1 }, { branch_slug: "", table_label: "", count: 1 }]));
     const { data: od } = await c.from("daily_counters").select("branch_slug").eq("restaurant_id", o.restaurant.id).eq("metric", "menu_view");
     expect(od).toEqual([{ branch_slug: "" }]);
+  });
+
+  it("puts a dish of the day at one location or at all of them", async () => {
+    current = owner;
+    const day = new Date().toISOString().slice(0, 10);
+    expect((await menu.addSpecial(multi.restaurant.id, { valid_on: day, title_fr: "Formule Cocody", price_fcfa: 2500, branch_id: cocody.id })).ok).toBe(true);
+    expect((await menu.addSpecial(multi.restaurant.id, { valid_on: day, title_fr: "Formule partout", price_fcfa: 3000, branch_id: null })).ok).toBe(true);
+    const { data } = await service().from("daily_specials").select("title_fr, branch_id").eq("restaurant_id", multi.restaurant.id).eq("valid_on", day);
+    expect(data).toEqual(expect.arrayContaining([{ title_fr: "Formule Cocody", branch_id: cocody.id }, { title_fr: "Formule partout", branch_id: null }]));
+    // Another restaurant cannot attach its dish of the day to this location.
+    current = other;
+    expect((await menu.addSpecial(o.restaurant.id, { valid_on: day, title_fr: "Intrus", price_fcfa: 100, branch_id: cocody.id })).ok).toBe(false);
+  });
+
+  it("keeps a new dish to one location by hiding it at the others", async () => {
+    current = owner;
+    const { data: rest } = await service().from("branches").select("id").eq("restaurant_id", multi.restaurant.id).neq("id", cocody.id);
+    expect((await branches.limitDishToBranch(multi.restaurant.id, multi.dish.id, cocody.id)).ok).toBe(true);
+    const { data } = await service().from("branch_dish_overrides").select("branch_id, hidden").eq("dish_id", multi.dish.id);
+    expect(data!.length).toBe(rest!.length);
+    expect(data!.every((x) => x.hidden && x.branch_id !== cocody.id)).toBe(true);
+    current = other;
+    expect((await branches.limitDishToBranch(multi.restaurant.id, multi.dish.id, cocody.id)).ok).toBe(false);
+    await service().from("branch_dish_overrides").delete().eq("dish_id", multi.dish.id);
   });
 });

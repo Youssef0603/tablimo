@@ -4,7 +4,7 @@ import { Card, EmptyState } from "@/components/ui";
 import { getT, getUiLocale } from "@/i18n/server";
 import { cn } from "@/lib/cn";
 import { getRestaurantContext } from "@/server/services/restaurant-context";
-import { loadBranches } from "@/server/services/branches";
+import { getActiveBranch } from "@/server/services/branches";
 import { loadStats } from "@/server/services/stats";
 
 export default async function StatsPage({ params, searchParams }: { params: Promise<{ rid: string }>; searchParams: Promise<{ periode?: string; etablissement?: string }> }) {
@@ -18,17 +18,19 @@ export default async function StatsPage({ params, searchParams }: { params: Prom
   const maxDays = plan?.limits?.stats_history_days ?? 7;
   const options = [7, 30, 90].filter((d) => d <= Math.max(7, maxDays));
   const range = options.includes(Number(periode)) ? Number(periode) : 7;
-  const branches = await loadBranches(supabase, rid);
-  const multi = branches.length > 1;
-  const current = multi ? branches.find((b) => b.slug === etablissement) ?? null : null;
+  // Default: the location picked at the top of the panel; "Tous" adds up every location.
+  const loc = await getActiveBranch(supabase, rid);
+  const branches = loc.branches;
+  const multi = loc.multi;
+  const current = !multi ? null : etablissement === "tous" ? null : branches.find((b) => b.slug === etablissement) ?? loc.active;
   // Counters store "" for the main location and the slug for the others.
   const st = await loadStats(supabase, rid, range, r.timezone, current ? (current.is_main ? "" : current.slug) : undefined);
   const href = (p: { periode?: number; etablissement?: string | null }) => {
     const q = new URLSearchParams();
     const per = p.periode ?? range;
     if (per !== 7) q.set("periode", String(per));
-    const b = p.etablissement === undefined ? current?.slug : p.etablissement;
-    if (b) q.set("etablissement", b);
+    const b = p.etablissement === undefined ? (current?.slug ?? (multi ? "tous" : null)) : p.etablissement ?? "tous";
+    if (b && multi) q.set("etablissement", b);
     const qs = q.toString();
     return `${dash}/stats${qs ? `?${qs}` : ""}`;
   };

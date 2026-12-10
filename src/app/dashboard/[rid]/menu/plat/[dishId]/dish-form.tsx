@@ -9,6 +9,7 @@ import { useT, useUiLocale } from "@/i18n/client";
 import { DISH_TAGS, type DishTag } from "@/lib/tags";
 import { cn } from "@/lib/cn";
 import { deleteDish, duplicateDish, saveDish, setDishImage } from "@/server/actions/menu";
+import { limitDishToBranch } from "@/server/actions/branches";
 import type { Database } from "@/server/db/database.types";
 
 type DishRow = Database["public"]["Tables"]["dishes"]["Row"] & { dish_variants: { id: string; name_fr: string; name_en: string | null; name_ar: string | null; price_fcfa: number }[] };
@@ -16,12 +17,14 @@ type Variant = { key: string; name_fr: string; name_en: string; name_ar: string;
 
 const digits = (s: string) => s.replace(/[^\d]/g, "");
 
-export function DishForm({ rid, dish, categories, defaultCategory, translations, menuHref, dishHrefPrefix, desktop }: {
+export function DishForm({ rid, dish, categories, defaultCategory, translations, menuHref, dishHrefPrefix, desktop, location }: {
   rid: string; dish: DishRow | null; categories: { id: string; name_fr: string }[]; defaultCategory: string; translations: boolean;
   /** Where to go after saving or deleting (the admin panel has its own pages). */
   menuHref: string; dishHrefPrefix: string;
   /** Admin panel: plain footer instead of the phone's floating save bar. */
   desktop?: boolean;
+  /** Several locations: the one picked at the top of the panel (a new dish can be added there only). */
+  location?: { id: string; name: string } | null;
 }) {
   const menuPath = menuHref;
   const dishPath = (slug: string) => `${dishHrefPrefix}/${slug}`;
@@ -48,6 +51,7 @@ export function DishForm({ rid, dish, categories, defaultCategory, translations,
   const [showTr, setShowTr] = useState(Boolean(dish?.name_en || dish?.description_en || dish?.name_ar || dish?.description_ar));
   const [error, setError] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [onlyHere, setOnlyHere] = useState(false);
   const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) => setF((x) => ({ ...x, [k]: v }));
 
   if (categories.length === 0) {
@@ -67,6 +71,8 @@ export function DishForm({ rid, dish, categories, defaultCategory, translations,
     if (!res.ok) { setError(res.error); return; }
     // A photo chosen before the dish existed is attached now.
     if (!dish && image) await setDishImage(rid, res.data.id, image);
+    // "Only at this location": hidden at every other location.
+    if (!dish && onlyHere && location) await limitDishToBranch(rid, res.data.id, location.id);
     router.push(menuPath);
     router.refresh();
   }
@@ -126,7 +132,11 @@ export function DishForm({ rid, dish, categories, defaultCategory, translations,
       <div className="flex flex-col divide-y divide-line rounded-card bg-surface px-4">
         <Toggle label={td.availableToday} description={f.available ? td.availableYes : td.availableNo} checked={f.available} onChange={(v) => set("available", v)} />
         <Toggle label={td.visible} description={f.visible ? td.visibleYes : td.visibleNo} checked={f.visible} onChange={(v) => set("visible", v)} />
+        {!dish && location && (
+          <Toggle label={t.settings.branches.onlyHere(location.name)} description={t.settings.branches.onlyHereHint} checked={onlyHere} onChange={setOnlyHere} />
+        )}
       </div>
+      {location && <p className="-mt-2 text-sm text-ink-muted">{t.settings.branches.editAllHint}</p>}
 
       {translations && (
         <section aria-label={td.translations} className="flex flex-col gap-3">

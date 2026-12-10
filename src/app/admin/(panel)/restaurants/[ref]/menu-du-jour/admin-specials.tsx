@@ -12,15 +12,19 @@ import { imageUrl } from "@/lib/images";
 import { addSpecial, copySpecials, deleteSpecial } from "@/server/actions/menu";
 import { FormCard, FormSection, table } from "../../../ui";
 
-type Special = { id: string; title_fr: string; description_fr: string | null; price_fcfa: number | null; image: string | null };
+type Special = { id: string; title_fr: string; description_fr: string | null; price_fcfa: number | null; image: string | null; branch_id?: string | null };
 type Dish = { id: string; name: string; nameEn?: string | null; nameAr?: string | null; price: number | null; description: string | null; descriptionEn?: string | null; descriptionAr?: string | null };
 const empty = { dishId: "", title: "", desc: "", titleEn: "", descEn: "", titleAr: "", descAr: "", price: "", image: null as string | null };
 
-export function AdminSpecials({ rid, base, day, dayLabel, isTomorrow, yesterday, canCopyYesterday, specials, dishes }: {
+export function AdminSpecials({ rid, base, day, dayLabel, isTomorrow, yesterday, canCopyYesterday, specials, dishes, location = null }: {
   rid: string; base: string; day: string; dayLabel: string; isTomorrow: boolean; yesterday: string; canCopyYesterday: boolean; specials: Special[]; dishes: Dish[];
+  location?: { id: string; name: string } | null;
 }) {
   const { run, pending } = useAction();
-  const t = useT().admin.specials;
+  const all = useT();
+  const t = all.admin.specials;
+  const tb = all.settings.branches;
+  const [forAll, setForAll] = useState(false);
   const [f, setF] = useState(empty);
   const pick = (id: string) => {
     const d = dishes.find((x) => x.id === id);
@@ -28,7 +32,7 @@ export function AdminSpecials({ rid, base, day, dayLabel, isTomorrow, yesterday,
   };
   async function submit(e: FormEvent) {
     e.preventDefault();
-    const res = await run(() => addSpecial(rid, { valid_on: day, dish_id: f.dishId || null, title_fr: f.title, description_fr: f.desc, title_en: f.titleEn, description_en: f.descEn, title_ar: f.titleAr, description_ar: f.descAr, image_path: f.dishId ? null : f.image, price_fcfa: f.price.trim() ? Number(f.price.replace(/\D/g, "")) : null }), { success: t.added });
+    const res = await run(() => addSpecial(rid, { valid_on: day, dish_id: f.dishId || null, title_fr: f.title, description_fr: f.desc, title_en: f.titleEn, description_en: f.descEn, title_ar: f.titleAr, description_ar: f.descAr, image_path: f.dishId ? null : f.image, branch_id: location && !forAll ? location.id : null, price_fcfa: f.price.trim() ? Number(f.price.replace(/\D/g, "")) : null }), { success: t.added });
     if (res.ok) setF(empty);
   }
   const tab = (href: string, label: string, on: boolean) => (
@@ -39,7 +43,7 @@ export function AdminSpecials({ rid, base, day, dayLabel, isTomorrow, yesterday,
     <div className="flex max-w-5xl flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="inline-flex rounded-lg border border-line bg-surface-muted p-0.5">{tab(base, t.today, !isTomorrow)}{tab(`${base}?jour=demain`, t.tomorrow, isTomorrow)}</div>
-        {canCopyYesterday && specials.length === 0 && <Button size="sm" variant="secondary" loading={pending} onClick={() => run(() => copySpecials(rid, yesterday, day), { success: t.copied })}>{t.copyYesterday}</Button>}
+        {canCopyYesterday && specials.length === 0 && <Button size="sm" variant="secondary" loading={pending} onClick={() => run(() => copySpecials(rid, yesterday, day, location?.id ?? null), { success: t.copied })}>{t.copyYesterday}</Button>}
       </div>
 
       <div className={table.card}>
@@ -53,7 +57,7 @@ export function AdminSpecials({ rid, base, day, dayLabel, isTomorrow, yesterday,
                   <td className={table.td}><div className="flex items-center gap-3">{s.image ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={imageUrl(s.image, 400)} alt="" className="size-11 shrink-0 rounded-md object-cover" />
-                  ) : <span className="size-11 shrink-0 rounded-md bg-surface-muted" />}<div><p className="font-semibold">{s.title_fr}</p>{s.description_fr && <p className="text-[13px] text-ink-muted">{s.description_fr}</p>}</div></div></td>
+                  ) : <span className="size-11 shrink-0 rounded-md bg-surface-muted" />}<div><p className="font-semibold">{s.title_fr}</p>{s.description_fr && <p className="text-[13px] text-ink-muted">{s.description_fr}</p>}{location && <p className="text-xs font-medium text-ink-muted">📍 {s.branch_id ? tb.specialsOnly(location.name) : tb.specialsAllBadge}</p>}</div></div></td>
                   <td className={cn(table.td, "text-end font-medium whitespace-nowrap tabular-nums")}>{s.price_fcfa != null ? formatFCFA(s.price_fcfa) : "—"}</td>
                   <td className={table.td}><button type="button" aria-label={t.remove(s.title_fr)} onClick={() => run(() => deleteSpecial(rid, s.id), { success: t.removed })} className="grid size-8 place-items-center rounded-lg text-ink-muted hover:bg-danger-soft hover:text-danger"><IconX size={16} /></button></td>
                 </tr>
@@ -67,6 +71,17 @@ export function AdminSpecials({ rid, base, day, dayLabel, isTomorrow, yesterday,
         <FormCard footer={<Button type="submit" size="sm" loading={pending} disabled={!f.title.trim() || (!f.dishId && !f.price.trim())}>{t.add}</Button>}>
           <FormSection title={t.addTitle} hint={t.addHint}>
             <div className="grid gap-4 sm:grid-cols-2">
+              {location && (
+                <div className="flex flex-col gap-1.5 sm:col-span-2">
+                  <p className="text-sm font-semibold">{tb.specialsFor}</p>
+                  <div role="radiogroup" aria-label={tb.specialsFor} className="inline-flex self-start rounded-lg border border-line bg-surface-muted p-0.5">
+                    {([[false, tb.specialsOnly(location.name)], [true, tb.specialsAll]] as const).map(([v, label]) => (
+                      <button key={String(v)} type="button" role="radio" aria-checked={forAll === v} onClick={() => setForAll(v)}
+                        className={forAll === v ? "h-8 rounded-md bg-surface px-3.5 text-sm font-medium shadow-sm" : "h-8 rounded-md px-3.5 text-sm font-medium text-ink-muted hover:text-ink"}>{label}</button>
+                    ))}
+                  </div>
+                </div>
+              )}
               {dishes.length > 0 && (
                 <div className="flex flex-col gap-1.5 sm:col-span-2">
                   <label htmlFor="sp-dish" className="text-sm font-semibold">{t.fromDish}</label>

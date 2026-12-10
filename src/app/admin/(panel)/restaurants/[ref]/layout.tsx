@@ -5,12 +5,16 @@ import { imageUrl } from "@/lib/images";
 import { startSupportSession } from "@/server/actions/admin";
 import { Badge } from "../../ui";
 import { loadAdminRestaurant } from "./data";
+import { getActiveBranch } from "@/server/services/branches";
+import { BranchSwitcher } from "@/components/dashboard/branches/BranchSwitcher";
+import { branchMenuPath } from "@/lib/branch-menu";
 import { RestaurantTabs } from "./tabs";
 import { adminRestaurantPath } from "../../paths";
 
 export default async function AdminRestaurantLayout({ children, params }: { children: React.ReactNode; params: Promise<{ ref: string }> }) {
   const { ref } = await params;
-  const { r, paid, live } = await loadAdminRestaurant(ref);
+  const { r, paid, live, supabase } = await loadAdminRestaurant(ref);
+  const loc = await getActiveBranch(supabase, r.id);
   const t = (await getT()).admin;
   const id = r.id;
   const base = adminRestaurantPath(r);
@@ -35,10 +39,11 @@ export default async function AdminRestaurantLayout({ children, params }: { chil
               </div>
             </div>
             <div className="flex flex-wrap gap-2">
+              {loc.multi && <BranchSwitcher rid={r.id} active={loc.active.slug} className="max-w-xs" branches={loc.branches.map(({ slug, name, is_main }) => ({ slug, name, is_main }))} />}
               <form action={startSupportSession.bind(null, id, "home")}>
                 <button className="inline-flex h-9 items-center rounded-lg border border-line px-3.5 text-sm font-medium hover:bg-surface-muted" title={t.sheet.ownerViewHint}>{t.sheet.ownerView}</button>
               </form>
-              <a href={live ? `/${r.slug}` : `/apercu/${r.slug}`} target="_blank" rel="noopener" title={live ? undefined : t.sheet.previewHint} className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-ink px-3.5 text-sm font-medium text-canvas hover:opacity-90">{live ? t.sheet.viewMenu : t.sheet.previewMenu} <IconExternal size={15} /></a>
+              <a href={`${live ? "" : "/apercu"}${branchMenuPath(r.slug, loc.active)}`} target="_blank" rel="noopener" title={live ? undefined : t.sheet.previewHint} className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-ink px-3.5 text-sm font-medium text-canvas hover:opacity-90">{live ? t.sheet.viewMenu : t.sheet.previewMenu} <IconExternal size={15} /></a>
             </div>
           </div>
           <div className="mt-4"><RestaurantTabs base={base} /></div>

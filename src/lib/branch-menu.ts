@@ -7,12 +7,14 @@ export function menuBranches(menu: PublicMenu): PublicBranch[] {
 
 /**
  * The menu as seen at one location: its address, phone, WhatsApp, hours and dish changes
- * (hidden, sold out, other price). The main location is the restaurant itself.
+ * (hidden, sold out, other price). The main location keeps the restaurant's own contact details and hours.
  * Runs on the phone, so the cached menu page stays one page per restaurant.
  */
 export function applyBranch(menu: PublicMenu, branch: PublicBranch | null): PublicMenu {
-  if (!branch || branch.is_main) return menu;
+  if (!branch) return menu;
   const r = menu.restaurant;
+  // Dishes of the day for this location, or for all locations.
+  const specials = menu.specials.filter((s) => !s.branch_slug || s.branch_slug === branch.slug);
   const changes = new Map(branch.overrides.map((o) => [o.dish_id, o]));
   const categories = menu.categories
     .map((c) => ({
@@ -30,6 +32,8 @@ export function applyBranch(menu: PublicMenu, branch: PublicBranch | null): Publ
         }),
     }))
     .filter((c) => c.dishes.length > 0);
+  // The main location is the restaurant itself: same address, phone and hours.
+  if (branch.is_main) return { ...menu, specials, categories };
   return {
     ...menu,
     restaurant: {
@@ -41,6 +45,7 @@ export function applyBranch(menu: PublicMenu, branch: PublicBranch | null): Publ
       whatsapp: branch.whatsapp ?? r.whatsapp,
     },
     hours: branch.hours.length ? branch.hours : menu.hours,
+    specials,
     categories,
   };
 }

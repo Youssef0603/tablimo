@@ -6,14 +6,19 @@ import { OwnerSidebar } from "@/components/dashboard/OwnerSidebar";
 import { LanguageSwitch } from "@/i18n/client";
 import { OfflineBanner } from "@/components/dashboard/OfflineBanner";
 import { imageUrl } from "@/lib/images";
+import { branchMenuPath } from "@/lib/branch-menu";
 import { getT } from "@/i18n/server";
 import { getRestaurantContext } from "@/server/services/restaurant-context";
+import { getActiveBranch } from "@/server/services/branches";
+import { BranchSwitcher } from "@/components/dashboard/branches/BranchSwitcher";
 
 export default async function RestaurantDashboardLayout({ children, params }: { children: React.ReactNode; params: Promise<{ rid: string }> }) {
   const { rid: ref } = await params;
   const { restaurant: { id: rid }, dash } = await getRestaurantContext(ref);
   const { restaurant, supportMode, memberships, supabase } = await getRestaurantContext(rid);
   const t = await getT();
+  const loc = await getActiveBranch(supabase, rid);
+  const switcher = (cls?: string) => loc.multi ? <BranchSwitcher rid={rid} active={loc.active.slug} className={cls} branches={loc.branches.map(({ slug, name, is_main }) => ({ slug, name, is_main }))} /> : null;
   // Every page an admin opens in someone else's dashboard is audited.
   if (supportMode) await supabase.rpc("log_admin_action", { p_restaurant: rid, p_action: "support.page_view" });
   const logo = restaurant.logo_path ? (
@@ -25,7 +30,7 @@ export default async function RestaurantDashboardLayout({ children, params }: { 
     </span>
   );
   const myMenu = (
-    <a href={restaurant.published ? `/${restaurant.slug}` : `/apercu/${restaurant.slug}`} target="_blank" rel="noopener" className="flex h-10 items-center gap-1.5 rounded-full bg-surface px-3.5 text-sm font-semibold shadow-card lg:rounded-lg lg:border lg:border-line lg:shadow-none lg:hover:bg-surface-muted">
+    <a href={`${restaurant.published ? "" : "/apercu"}${branchMenuPath(restaurant.slug, loc.active)}`} target="_blank" rel="noopener" className="flex h-10 items-center gap-1.5 rounded-full bg-surface px-3.5 text-sm font-semibold shadow-card lg:rounded-lg lg:border lg:border-line lg:shadow-none lg:hover:bg-surface-muted">
       {t.myMenu} <IconExternal size={15} />
     </a>
   );
@@ -51,6 +56,7 @@ export default async function RestaurantDashboardLayout({ children, params }: { 
       )}
       {/* Desktop top bar */}
       <div className="sticky top-0 z-20 hidden h-16 items-center justify-end gap-3 border-b border-line bg-surface px-8 lg:flex">
+        {switcher("me-auto max-w-xs")}
         <LanguageSwitch />
         {myMenu}
         <form action="/auth/signout" method="post">
@@ -65,6 +71,7 @@ export default async function RestaurantDashboardLayout({ children, params }: { 
           </Link>
           {myMenu}
         </div>
+        {loc.multi && <div className="mx-auto max-w-md px-4 pb-2.5">{switcher("w-full")}</div>}
       </header>
       <OfflineBanner />
       <main className="owner-ui mx-auto max-w-md px-4 pt-3 lg:max-w-5xl lg:px-8 lg:pt-8 lg:pb-12">{children}</main>

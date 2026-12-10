@@ -168,6 +168,8 @@ const specialInput = z.object({
   description_en: optText(200),
   description_ar: optText(200),
   price_fcfa: price.nullable().optional(),
+  /** null = all locations. */
+  branch_id: uuid.nullable().optional(),
   image_path: z.string().max(300).regex(/^[0-9a-f-]{36}\/dish\/[0-9a-f-]{36}\/\d+\.(webp|jpg)$/).nullable().optional(),
 }).refine((s) => s.dish_id || s.price_fcfa != null, { message: "Indiquez le prix de la formule.", path: ["price_fcfa"] });
 
@@ -188,14 +190,23 @@ export async function deleteSpecial(rid: string, id: string): Promise<ActionResu
   });
 }
 
-/** Repeat specials from one day on another (e.g. "same as yesterday"). */
-export async function copySpecials(rid: string, from: string, to: string): Promise<ActionResult<{ count: number }>> {
+/** Repeat specials from one day on another (e.g. "same as yesterday"), for one location (and those for all locations). */
+export async function copySpecials(rid: string, from: string, to: string, branchId: string | null = null): Promise<ActionResult<{ count: number }>> {
+  if (branchId !== null && !uuid.safeParse(branchId).success) return fail(NO_ACCESS);
   return withMenu(rid, async ({ supabase }) => {
-    const { data: src, error } = await supabase.from("daily_specials").select("dish_id, title_fr, title_en, title_ar, description_fr, description_en, description_ar, price_fcfa, image_path, position").eq("restaurant_id", rid).eq("valid_on", from);
+    const cols = "dish_id, branch_id, title_fr, title_en, title_ar, description_fr, description_en, description_ar, price_fcfa, image_path, position";
+    const q = (day: string) => {
+      const base = supabase.from("daily_specials").select(cols).eq("restaurant_id", rid).eq("valid_on", day);
+      return branchId ? base.or(`branch_id.is.null,branch_id.eq.${branchId}`) : base;
+    };
+    const [{ data: src, error }, { data: already }] = await Promise.all([q(from), q(to)]);
     if (error) return fail(friendlyError(error));
-    if (!src.length) return ok({ count: 0 });
-    const { error: e2 } = await supabase.from("daily_specials").insert(src.map((s) => ({ ...s, restaurant_id: rid, valid_on: to })));
-    return e2 ? fail(friendlyError(e2)) : ok({ count: src.length });
+    // Never twice the same dish of the day (e.g. one for all locations copied from two locations).
+    const seen = new Set((already ?? []).map((s) => `${s.branch_id}|${s.title_fr}`));
+    const rows = (src ?? []).filter((s) => !seen.has(`${s.branch_id}|${s.title_fr}`));
+    if (!rows.length) return ok({ count: 0 });
+    const { error: e2 } = await supabase.from("daily_specials").insert(rows.map((s) => ({ ...s, restaurant_id: rid, valid_on: to })));
+    return e2 ? fail(friendlyError(e2)) : ok({ count: rows.length });
   });
 }
 

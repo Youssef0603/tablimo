@@ -7,6 +7,8 @@ import { imageUrl } from "@/lib/images";
 import { getT, getUiLocale } from "@/i18n/server";
 import { getRestaurantContext } from "@/server/services/restaurant-context";
 import { frDate, loadSubscription } from "@/server/services/subscription";
+import { getActiveBranch } from "@/server/services/branches";
+import { branchMenuPath } from "@/lib/branch-menu";
 import { CopyLink } from "./_components/CopyLink";
 
 const nf = new Intl.NumberFormat("fr-FR");
@@ -19,16 +21,32 @@ export default async function DashboardHome({ params }: { params: Promise<{ rid:
   const h = t.menuEditor.home;
   const today = zonedParts(new Date(), r.timezone).isoDate;
   const weekAgo = new Date(Date.now() - 6 * 864e5).toISOString().slice(0, 10);
+  // Several locations: the home screen shows the location picked at the top (link, views, sold out, dishes of the day).
+  const loc = await getActiveBranch(supabase, rid);
+  const countersQ = supabase.from("daily_counters").select("day, metric, count").eq("restaurant_id", rid).in("metric", ["menu_view", "whatsapp_tap"]).gte("day", weekAgo);
+  const specialsQ = supabase.from("daily_specials").select("title_fr").eq("restaurant_id", rid).eq("valid_on", today);
 
   const [{ count: dishCount }, { count: hoursCount }, { data: specials }, { data: counters }, { count: soldOut }, { data: profile }, subState] = await Promise.all([
     supabase.from("dishes").select("*", { count: "exact", head: true }).eq("restaurant_id", rid),
     supabase.from("opening_hours").select("*", { count: "exact", head: true }).eq("restaurant_id", rid),
-    supabase.from("daily_specials").select("title_fr").eq("restaurant_id", rid).eq("valid_on", today),
-    supabase.from("daily_counters").select("day, metric, count").eq("restaurant_id", rid).in("metric", ["menu_view", "whatsapp_tap"]).gte("day", weekAgo),
+    loc.multi ? specialsQ.or(`branch_id.is.null,branch_id.eq.${loc.active.id}`) : specialsQ,
+    loc.multi ? countersQ.eq("branch_slug", loc.other ? loc.other.slug : "") : countersQ,
     supabase.from("dishes").select("*", { count: "exact", head: true }).eq("restaurant_id", rid).eq("available", false),
     supabase.from("profiles").select("full_name").eq("id", user.id).maybeSingle(),
     loadSubscription(supabase, rid),
   ]);
+  // Sold out at this location: its own "sold out" changes, plus dishes sold out everywhere that it hasn't re-opened.
+  let soldOutHere = soldOut ?? 0;
+  if (loc.multi) {
+    const [{ data: ov }, { data: offAll }] = await Promise.all([
+      supabase.from("branch_dish_overrides").select("dish_id, available, hidden").eq("restaurant_id", rid).eq("branch_id", loc.active.id),
+      supabase.from("dishes").select("id").eq("restaurant_id", rid).eq("available", false),
+    ]);
+    const o = new Map((ov ?? []).map((x) => [x.dish_id, x]));
+    const off = new Set((offAll ?? []).map((d) => d.id));
+    soldOutHere = (ov ?? []).filter((x) => !x.hidden && x.available === false && !off.has(x.dish_id)).length
+      + [...off].filter((id) => !o.get(id)?.hidden && o.get(id)?.available !== true).length;
+  }
   const live = r.published && r.status === "active";
   const sum = (metric: string, day?: string) => (counters ?? []).filter((c) => c.metric === metric && (!day || c.day === day)).reduce((s, c) => s + c.count, 0);
 
@@ -49,7 +67,7 @@ export default async function DashboardHome({ params }: { params: Promise<{ rid:
 
   const quick = [
     { href: `${base}/prix`, label: h.changePrice, icon: IconTag, tint: "bg-[#fff1e8] text-[#b4501f]" },
-    { href: `${base}/disponibilite`, label: h.soldOut, icon: IconBan, tint: "bg-[#fdecec] text-[#b42318]", badge: soldOut ? `${soldOut}` : undefined },
+    { href: `${base}/disponibilite`, label: h.soldOut, icon: IconBan, tint: "bg-[#fdecec] text-[#b42318]", badge: soldOutHere ? `${soldOutHere}` : undefined },
     { href: `${base}/menu-du-jour`, label: h.specials, icon: IconStar, tint: "bg-[#fff6db] text-[#8a5a00]", badge: specials?.length ? `${specials.length}` : undefined },
     { href: `${base}/qr`, label: h.qr, icon: IconQr, tint: "bg-[#e9f0ff] text-[#2453b8]" },
   ];
@@ -83,7 +101,7 @@ export default async function DashboardHome({ params }: { params: Promise<{ rid:
               {subState.in_grace || !subState.active ? h.subExpired : h.subExpiresOn(fmtDate(subState.paid_until))}{h.renewNow}
             </Link>
           )}
-          <CopyLink url={`${site.url}/${r.slug}`} display={`${site.domain}/${r.slug}`} />
+          <CopyLink url={`${site.url}${branchMenuPath(r.slug, loc.active)}`} display={`${site.domain}${branchMenuPath(r.slug, loc.active)}`} />
         </div>
       </Card>
 

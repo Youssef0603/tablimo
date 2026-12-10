@@ -28,7 +28,7 @@ export async function loadBranchPage(supabase: SB, rid: string, slug: string) {
     overrides: overrides ?? [],
     categories: menu.map((c) => ({
       id: c.id, name: c.name_fr,
-      dishes: c.dishes.map((d) => ({ id: d.id, name: d.name_fr, price: d.price_fcfa, hasVariants: d.dish_variants.length > 0, available: d.available, image: d.image_path })),
+      dishes: c.dishes.map((d) => ({ id: d.id, slug: d.slug, name: d.name_fr, price: d.price_fcfa, hasVariants: d.dish_variants.length > 0, available: d.available, image: d.image_path })),
     })),
   };
 }
@@ -48,4 +48,20 @@ export async function loadQrForBranch(supabase: SB, rid: string, restaurantSlug:
     tables: tables ?? [],
     path,
   };
+}
+
+/** Cookie remembering the location picked at the top of the panel, per restaurant. */
+export const activeBranchCookie = (rid: string) => `tablimo_branch_${rid}`;
+
+/**
+ * The location the panel is working on (selector at the top). Only when the restaurant has
+ * two or more locations; default: the main one. `other` is set when it isn't the main one.
+ */
+export async function getActiveBranch(supabase: SB, rid: string) {
+  const branches = await loadBranches(supabase, rid);
+  if (branches.length < 2) return { branches, active: null, other: null, multi: false } as const;
+  const { cookies } = await import("next/headers");
+  const wanted = (await cookies()).get(activeBranchCookie(rid))?.value;
+  const active = branches.find((b) => b.slug === wanted) ?? branches.find((b) => b.is_main) ?? branches[0]!;
+  return { branches, active, other: active.is_main ? null : active, multi: true } as const;
 }

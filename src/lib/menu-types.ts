@@ -21,6 +21,8 @@ export interface PublicSpecial {
   title_fr: string; title_en: string | null; title_ar?: string | null;
   description_fr: string | null; description_en: string | null; description_ar?: string | null;
   price_fcfa: number | null; image_path: string | null;
+  /** null = all locations. */
+  branch_slug?: string | null;
 }
 export interface OpeningSlot { weekday: number; opens_at: string; closes_at: string; }
 export interface PublicRestaurant {

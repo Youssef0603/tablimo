@@ -1,20 +1,17 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { IconChevronRight } from "@/components/icons";
 import { Button, Card, Input, Toggle } from "@/components/ui";
 import { useAction } from "@/components/dashboard/use-action";
 import { HoursForm } from "@/app/dashboard/[rid]/reglages/horaires/form";
 import { useT } from "@/i18n/client";
-import { cn } from "@/lib/cn";
-import { formatCIPhone, formatFCFA } from "@/lib/format";
-import { normalizeSearch } from "@/lib/text";
-import { deleteBranch, saveBranch, setBranchDish } from "@/server/actions/branches";
+import { formatCIPhone } from "@/lib/format";
+import { deleteBranch, saveBranch } from "@/server/actions/branches";
 import { setOpeningHours } from "@/server/actions/restaurant";
 import type { BranchPageData } from "@/server/services/branches";
-
-type Override = { hidden: boolean; available: boolean | null; price_fcfa: number | null };
+import { BranchMenu } from "./BranchMenu";
 
 /** One location: details, opening hours, and this location's dish changes. Used by the owner dashboard and the admin. */
 export function BranchDetail({ rid, data, links }: {
@@ -35,18 +32,16 @@ export function BranchDetail({ rid, data, links }: {
       </section>
 
       {!branch.is_main && (
-        <>
-          <section className={section} aria-labelledby="b-hours">
-            <h2 id="b-hours" className={h2}>{s.sections.hours}</h2>
-            <BranchHours rid={rid} branchId={branch.id} initial={data.hours} />
-          </section>
-          <section className={section} aria-labelledby="b-menu">
-            <h2 id="b-menu" className={h2}>{s.sections.menu}</h2>
-            <p className="text-sm text-ink-muted">{s.menuHint}</p>
-            <BranchMenu rid={rid} branchId={branch.id} categories={data.categories} overrides={data.overrides} />
-          </section>
-        </>
+        <section className={section} aria-labelledby="b-hours">
+          <h2 id="b-hours" className={h2}>{s.sections.hours}</h2>
+          <BranchHours rid={rid} branchId={branch.id} initial={data.hours} />
+        </section>
       )}
+      <section className={section} aria-labelledby="b-menu">
+        <h2 id="b-menu" className={h2}>{s.sections.menu}</h2>
+        <p className="text-sm text-ink-muted">{s.menuAtHint}</p>
+        <BranchMenu rid={rid} branchId={branch.id} categories={data.categories} overrides={data.overrides} />
+      </section>
 
       <section className={section} aria-labelledby="b-qr">
         <h2 id="b-qr" className={h2}>{s.sections.qr}</h2>
@@ -62,7 +57,7 @@ export function BranchDetail({ rid, data, links }: {
   );
 }
 
-function InfoForm({ rid, branch, links }: { rid: string; branch: BranchPageData["branch"]; links: { list: string; mainInfo: string; mainHours: string } }) {
+export function InfoForm({ rid, branch, links }: { rid: string; branch: BranchPageData["branch"]; links: { list: string; mainInfo: string; mainHours: string } }) {
   const t = useT();
   const s = t.settings.branches;
   const router = useRouter();
@@ -106,7 +101,7 @@ function InfoForm({ rid, branch, links }: { rid: string; branch: BranchPageData[
   );
 }
 
-function BranchHours({ rid, branchId, initial }: { rid: string; branchId: string; initial: { weekday: number; opens_at: string; closes_at: string }[] }) {
+export function BranchHours({ rid, branchId, initial }: { rid: string; branchId: string; initial: { weekday: number; opens_at: string; closes_at: string }[] }) {
   const t = useT();
   const s = t.settings.branches;
   const { run } = useAction();
@@ -122,85 +117,6 @@ function BranchHours({ rid, branchId, initial }: { rid: string; branchId: string
           }} />
       </Card>
       {own && <HoursForm rid={rid} branchId={branchId} initial={initial} savedLabel={s.hoursSaved} />}
-    </div>
-  );
-}
-
-function BranchMenu({ rid, branchId, categories, overrides }: {
-  rid: string; branchId: string; categories: BranchPageData["categories"]; overrides: BranchPageData["overrides"];
-}) {
-  const t = useT();
-  const s = t.settings.branches;
-  const { run } = useAction();
-  const [changes, setChanges] = useState<Map<string, Override>>(() => new Map(overrides.map((o) => [o.dish_id, { hidden: o.hidden, available: o.available, price_fcfa: o.price_fcfa }])));
-  const [prices, setPrices] = useState<Record<string, string>>({});
-  const [query, setQuery] = useState("");
-  const q = normalizeSearch(query);
-  const shown = useMemo(() => categories
-    .map((c) => ({ ...c, dishes: q ? c.dishes.filter((d) => normalizeSearch(`${d.name} ${c.name}`).includes(q)) : c.dishes }))
-    .filter((c) => c.dishes.length > 0), [categories, q]);
-
-  async function save(dishId: string, next: Override) {
-    const before = changes.get(dishId);
-    setChanges((m) => new Map(m).set(dishId, next));
-    const res = await run(() => setBranchDish(rid, branchId, dishId, next), { success: s.savedChange, refresh: false });
-    if (!res.ok) setChanges((m) => { const c = new Map(m); if (before) c.set(dishId, before); else c.delete(dishId); return c; });
-  }
-
-  if (categories.every((c) => c.dishes.length === 0)) return <p className="text-sm text-ink-muted">{s.noDishes}</p>;
-  return (
-    <div className="flex flex-col gap-4">
-      <Input label={s.search} hideLabel type="search" placeholder={s.search} value={query} onChange={(e) => setQuery(e.target.value)} />
-      {shown.map((c) => (
-        <div key={c.id} className="flex flex-col gap-2">
-          <h3 className="text-sm font-bold text-ink-muted uppercase">{c.name}</h3>
-          <Card className="divide-y divide-line">
-            {c.dishes.map((d) => {
-              const o = changes.get(d.id) ?? { hidden: false, available: null, price_fcfa: null };
-              const available = o.available ?? d.available;
-              const changed = o.hidden || o.available != null || o.price_fcfa != null;
-              const draft = prices[d.id];
-              const commitPrice = () => {
-                if (draft === undefined) return;
-                const digits = draft.replace(/\D/g, "");
-                const value = digits ? Number(digits) : null;
-                setPrices((p) => { const n = { ...p }; delete n[d.id]; return n; });
-                if (value === o.price_fcfa || (value === d.price && o.price_fcfa == null)) return;
-                void save(d.id, { ...o, price_fcfa: value === d.price ? null : value });
-              };
-              return (
-                <div key={d.id} className={cn("flex flex-col gap-2 px-4 py-3", o.hidden && "bg-surface-muted")}>
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <p className={cn("font-semibold", o.hidden && "text-ink-muted line-through")}>{d.name}</p>
-                      {changed && <p className="text-xs font-semibold text-accent-text">{s.changed}</p>}
-                    </div>
-                    {changed && (
-                      <button type="button" onClick={() => { setPrices((p) => { const n = { ...p }; delete n[d.id]; return n; }); void save(d.id, { hidden: false, available: null, price_fcfa: null }); }}
-                        className="min-h-9 shrink-0 rounded-full px-3 text-xs font-semibold text-ink-muted hover:bg-surface-muted">{s.reset}</button>
-                    )}
-                  </div>
-                  <Toggle label={o.hidden ? s.hidden : s.shown} checked={!o.hidden} onChange={(v) => save(d.id, { ...o, hidden: !v })} />
-                  {!o.hidden && (
-                    <>
-                      <Toggle label={available ? s.available : s.soldOut} checked={available}
-                        onChange={(v) => save(d.id, { ...o, available: v === d.available ? null : v })} />
-                      {d.hasVariants ? <p className="text-sm text-ink-muted">{s.variantsPrice}</p> : (
-                        <Input label={s.priceHere} inputMode="numeric" suffix="FCFA"
-                          hint={d.price != null ? s.samePrice(formatFCFA(d.price)) : undefined}
-                          value={draft ?? String(o.price_fcfa ?? d.price ?? "")}
-                          onChange={(e) => setPrices((p) => ({ ...p, [d.id]: e.target.value.replace(/[^\d ]/g, "") }))}
-                          onBlur={commitPrice}
-                          onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); commitPrice(); } }} />
-                      )}
-                    </>
-                  )}
-                </div>
-              );
-            })}
-          </Card>
-        </div>
-      ))}
     </div>
   );
 }
