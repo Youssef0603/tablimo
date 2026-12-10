@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { IconChevronRight } from "@/components/icons";
+import { IconChevronRight, IconSearch } from "@/components/icons";
 import { Card, Input, Toggle } from "@/components/ui";
 import { useAction } from "@/components/dashboard/use-action";
 import { useT } from "@/i18n/client";
@@ -40,7 +40,11 @@ export function BranchMenu({ rid, branchId, categories, overrides, dishHrefPrefi
   if (categories.every((c) => c.dishes.length === 0)) return <p className="text-sm text-ink-muted">{s.noDishes}</p>;
   return (
     <div className="flex flex-col gap-4">
-      <Input label={s.search} hideLabel type="search" placeholder={s.search} value={query} onChange={(e) => setQuery(e.target.value)} />
+      <label className="flex min-h-12 items-center gap-2 rounded-full bg-surface px-4 shadow-card focus-within:ring-4 focus-within:ring-accent/15">
+        <IconSearch size={18} className="text-ink-muted" />
+        <span className="sr-only">{s.search}</span>
+        <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={s.search} className="flex-1 bg-transparent text-base outline-none placeholder:text-ink-subtle" />
+      </label>
       {shown.map((c) => (
         <div key={c.id} className="flex flex-col gap-2">
           <h3 className="text-sm font-bold text-ink-muted uppercase">{c.name}</h3>
