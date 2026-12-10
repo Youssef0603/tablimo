@@ -40,7 +40,7 @@ export function BranchMenu({ rid, branchId, categories, overrides, dishHrefPrefi
   if (categories.every((c) => c.dishes.length === 0)) return <p className="text-sm text-ink-muted">{s.noDishes}</p>;
   return (
     <div className="flex flex-col gap-4">
-      <label className="flex min-h-12 items-center gap-2 rounded-full bg-surface px-4 shadow-card focus-within:ring-4 focus-within:ring-accent/15">
+      <label className="flex min-h-12 items-center gap-2 rounded-full border border-transparent bg-surface px-4 shadow-card focus-within:border-accent-text">
         <IconSearch size={18} className="text-ink-muted" />
         <span className="sr-only">{s.search}</span>
         <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={s.search} className="flex-1 bg-transparent text-base outline-none placeholder:text-ink-subtle" />

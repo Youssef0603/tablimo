@@ -175,6 +175,12 @@ h1, h2, h3 { letter-spacing: -0.02em; }
   outline-offset: 2px;
   border-radius: 6px;
 }
+/* Text fields and pickers: one thin line on the field's own edge, no second ring around it. */
+input:focus-visible, textarea:focus-visible, select:focus-visible {
+  outline-width: 1px;
+  outline-offset: 0;
+  border-radius: inherit;
+}
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

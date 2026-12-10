@@ -11,7 +11,7 @@ interface FieldProps {
 }
 
 export const fieldClass =
-  "w-full min-h-12 rounded-md border border-transparent bg-surface-muted px-4 text-base text-ink placeholder:text-ink-subtle transition-colors focus-visible:outline-none focus-visible:border-accent-text focus-visible:bg-surface focus-visible:ring-4 focus-visible:ring-accent/15 aria-invalid:border-danger aria-invalid:bg-danger-soft/40";
+  "w-full min-h-12 rounded-md border border-transparent bg-surface-muted px-4 text-base text-ink placeholder:text-ink-subtle transition-colors focus-visible:outline-none focus-visible:border-accent-text focus-visible:bg-surface aria-invalid:border-danger aria-invalid:bg-danger-soft/40";
 
 export function Input({ label, hint, error, hideLabel, suffix, className, id, ...rest }: FieldProps & ComponentProps<"input">) {
   const auto = useId();

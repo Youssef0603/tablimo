@@ -42,7 +42,7 @@ export function PriceList({ rid, menu }: { rid: string; menu: EditableCategory[]
 
   return (
     <div className="flex flex-col gap-4">
-      <label className="flex min-h-12 items-center gap-2 rounded-full bg-surface px-4 shadow-card">
+      <label className="flex min-h-12 items-center gap-2 rounded-full border border-transparent bg-surface px-4 shadow-card focus-within:border-accent-text">
         <IconSearch size={18} className="text-ink-muted" />
         <span className="sr-only">{tp.search}</span>
         <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={tp.search} className="flex-1 bg-transparent outline-none" />
