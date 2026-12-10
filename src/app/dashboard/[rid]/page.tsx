@@ -8,7 +8,6 @@ import { getT, getUiLocale } from "@/i18n/server";
 import { getRestaurantContext } from "@/server/services/restaurant-context";
 import { frDate, loadSubscription } from "@/server/services/subscription";
 import { getActiveBranch } from "@/server/services/branches";
-import { branchMenuPath } from "@/lib/branch-menu";
 import { CopyLink } from "./_components/CopyLink";
 
 const nf = new Intl.NumberFormat("fr-FR");
@@ -101,7 +100,7 @@ export default async function DashboardHome({ params }: { params: Promise<{ rid:
               {subState.in_grace || !subState.active ? h.subExpired : h.subExpiresOn(fmtDate(subState.paid_until))}{h.renewNow}
             </Link>
           )}
-          <CopyLink url={`${site.url}${branchMenuPath(r.slug, loc.active)}`} display={`${site.domain}${branchMenuPath(r.slug, loc.active)}`} />
+          <CopyLink url={`${site.url}/${r.slug}`} display={`${site.domain}/${r.slug}`} />
         </div>
       </Card>
 
