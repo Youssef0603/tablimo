@@ -19,7 +19,14 @@ export function useAction() {
       let res: ActionResult<T>;
       try {
         res = await fn();
-      } catch {
+      } catch (e) {
+        // After a new deploy, a page left open calls save endpoints that no longer exist: reload onto the new version.
+        if (/server action/i.test(e instanceof Error ? e.message : String(e))) {
+          setRunning(false);
+          toast(t.newVersion, "danger");
+          setTimeout(() => window.location.reload(), 1500);
+          return { ok: false, error: t.newVersion };
+        }
         res = { ok: false, error: navigator.onLine ? t.genericError : t.offlineRetry };
       }
       setRunning(false);

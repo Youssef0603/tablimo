@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { IconChevronRight, IconSearch } from "@/components/icons";
-import { Card, Input, Toggle } from "@/components/ui";
+import { Button, Card, Input, Toggle } from "@/components/ui";
 import { useAction } from "@/components/dashboard/use-action";
 import { useT } from "@/i18n/client";
 import { cn } from "@/lib/cn";
@@ -90,6 +90,9 @@ export function BranchMenu({ rid, branchId, categories, overrides, dishHrefPrefi
                           onChange={(e) => setPrices((p) => ({ ...p, [d.id]: e.target.value.replace(/[^\d ]/g, "") }))}
                           onBlur={commitPrice}
                           onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); commitPrice(); } }} />
+                      )}
+                      {!d.hasVariants && draft !== undefined && draft.replace(/\D/g, "") !== String(o.price_fcfa ?? d.price ?? "") && (
+                        <Button size="sm" className="self-start" onClick={commitPrice}>{s.savePrice}</Button>
                       )}
                     </>
                   )}
