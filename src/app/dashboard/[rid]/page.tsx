@@ -4,7 +4,6 @@ import { Card } from "@/components/ui";
 import { site } from "@/config/site";
 import { zonedParts } from "@/lib/hours";
 import { imageUrl } from "@/lib/images";
-import { formatFCFA } from "@/lib/format";
 import { getT, getUiLocale } from "@/i18n/server";
 import { getRestaurantContext } from "@/server/services/restaurant-context";
 import { frDate, loadSubscription } from "@/server/services/subscription";
@@ -21,7 +20,7 @@ export default async function DashboardHome({ params }: { params: Promise<{ rid:
   const today = zonedParts(new Date(), r.timezone).isoDate;
   const weekAgo = new Date(Date.now() - 6 * 864e5).toISOString().slice(0, 10);
 
-  const [{ count: dishCount }, { count: hoursCount }, { data: specials }, { data: counters }, { count: soldOut }, { data: profile }, subState, { data: cheapest }] = await Promise.all([
+  const [{ count: dishCount }, { count: hoursCount }, { data: specials }, { data: counters }, { count: soldOut }, { data: profile }, subState] = await Promise.all([
     supabase.from("dishes").select("*", { count: "exact", head: true }).eq("restaurant_id", rid),
     supabase.from("opening_hours").select("*", { count: "exact", head: true }).eq("restaurant_id", rid),
     supabase.from("daily_specials").select("title_fr").eq("restaurant_id", rid).eq("valid_on", today),
@@ -29,7 +28,6 @@ export default async function DashboardHome({ params }: { params: Promise<{ rid:
     supabase.from("dishes").select("*", { count: "exact", head: true }).eq("restaurant_id", rid).eq("available", false),
     supabase.from("profiles").select("full_name").eq("id", user.id).maybeSingle(),
     loadSubscription(supabase, rid),
-    supabase.from("plans").select("price_fcfa_monthly").eq("active", true).order("price_fcfa_monthly").limit(1).maybeSingle(),
   ]);
   const live = r.published && r.status === "active";
   const sum = (metric: string, day?: string) => (counters ?? []).filter((c) => c.metric === metric && (!day || c.day === day)).reduce((s, c) => s + c.count, 0);
@@ -39,7 +37,6 @@ export default async function DashboardHome({ params }: { params: Promise<{ rid:
     { done: Boolean(r.whatsapp), label: h.stepWhatsapp, href: `${dash}/reglages/infos` },
     { done: Boolean(r.logo_path && r.cover_path), label: h.stepBranding, href: `${dash}/reglages/apparence` },
     { done: (hoursCount ?? 0) > 0, label: h.stepHours, href: `${dash}/reglages/horaires` },
-    { done: subState.active, label: h.stepSubscription, href: `${dash}/reglages/formule` },
     { done: r.published, label: h.stepPublish, href: null },
   ];
   const setupDone = checklist.every((c) => c.done);
@@ -80,14 +77,10 @@ export default async function DashboardHome({ params }: { params: Promise<{ rid:
           </div>
         </div>
         <div className="flex flex-col gap-3 p-4">
-          {!subState.active && (
-            <Link href={`${base}/reglages/formule`} className="flex h-13 items-center justify-center rounded-full bg-ink px-5 text-base font-bold text-canvas">
-              {h.activate}{cheapest ? h.fromPerMonth(formatFCFA(cheapest.price_fcfa_monthly)) : ""}
-            </Link>
-          )}
-          {subState.active && subState.daysLeft != null && subState.daysLeft <= 5 && (
+          {/* Payment reminder only when it matters: expiring within 5 days, or expired. Never paid = handled by the admin, no button. */}
+          {subState.paid_until && (!subState.active || (subState.daysLeft != null && subState.daysLeft <= 5)) && (
             <Link href={`${base}/reglages/formule`} className="rounded-md bg-warning-soft p-3 text-sm font-semibold text-warning">
-              {subState.in_grace ? h.subExpired : h.subExpiresOn(fmtDate(subState.paid_until!))}{h.renewNow}
+              {subState.in_grace || !subState.active ? h.subExpired : h.subExpiresOn(fmtDate(subState.paid_until))}{h.renewNow}
             </Link>
           )}
           <CopyLink url={`${site.url}/${r.slug}`} display={`${site.domain}/${r.slug}`} />
