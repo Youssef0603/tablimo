@@ -1,0 +1,247 @@
+# Balady (Abidjan) — menu read from the restaurant's ChicMenu page, Balady ZONE 4 (2026-12-11).
+# Spelling typos corrected (champion → champignon, poichiche → pois chiche, Doube → Double, 0,75 cl → 0,75 l).
+# Import: pnpm menu:import supabase/imports/balady.txt
+#
+# @key value                                  restaurant fields
+# #Category FR | Category EN                  new category
+# Name FR | Name EN | price | variants | description FR | description EN
+@name Balady
+@slug balady
+@cuisine Libanais
+@accent #5F6F2A
+
+#Le petit déjeuner|Breakfast
+Labneh nature|Plain labneh|5000|||
+Labneh végétarien|Vegetarian labneh|5000|||
+Foul mdamas|Foul mdamas|5000||Fèves cuites à l'huile d'olive, citron et ail|Fava beans with olive oil, lemon and garlic
+Moussabaha|Moussabaha|5000||Pois chiches entiers, tahiné et citron|Whole chickpeas, tahini and lemon
+Halloum grillé|Grilled halloumi|5000|||
+Œufs brouillés nature|Plain scrambled eggs|5000|||
+Œufs brouillés au sojok|Scrambled eggs with sojok|5500|||
+Œufs brouillés à la viande|Scrambled eggs with meat|5500|||
+Œufs brouillés aux légumes|Scrambled eggs with vegetables|5500|||
+Omelette espagnole|Spanish omelette|6000||Œuf, champignon, oignon, poivron, persil et crème|Egg, mushroom, onion, pepper, parsley and cream
+Kechek bi awarma|Kechek bi awarma|6000|||
+
+#Nos manaich|Manakish
+Manaich zaatar|Zaatar manakish|1500|||
+Manaich kechek|Kechek manakish|2500|||
+Manaich légumes|Vegetable manakish|2500|||
+Manaich viande|Meat manakish|3000||Lahmé b'ajin|Lahm bi ajin
+Manaich fromage|Cheese manakish|3000|||
+Manaich cocktail|Cocktail manakish|3000|||
+Manaich sojok & fromage|Sojok & cheese manakish|3000|||
+Manaich jambon & fromage|Ham & cheese manakish|3500|||
+Manaich Nutella|Nutella manakish|3500|||
+Maria zaatar|Zaatar wrap|2000|||
+Maria fromage|Cheese wrap|3000|||
+Balady cheese|Balady cheese|3500|||
+Balady halloum|Balady halloumi|3500|||
+Balady jambon & fromage|Balady ham & cheese|3500|||
+Manaich duplex|Duplex manakish|3500||Fromage et zaatar|Cheese and zaatar
+
+#Nos pizzas|Pizzas
+Pizza Margherita|Margherita pizza|7000|||
+Pizza Reine|Reine pizza|8500|||
+Pizza Royale|Royale pizza|9000|||
+Pizza sojok|Sojok pizza|9000|||
+Pizza poulet|Chicken pizza|9000|||
+Pizza chawarma|Shawarma pizza|9000|||
+Pizza saumon & crème|Salmon & cream pizza|10000|||
+Pizza fruits de mer|Seafood pizza|10000|||
+
+#Nos mezzés froids|Cold mezze
+Labneh à l'ail|Garlic labneh|5000|||
+Mtabal aubergine|Aubergine mtabal|6000||Purée d'aubergine|Aubergine purée
+Mtabal Balady|Balady mtabal|6000|||
+Mtabal avocat|Avocado mtabal|6000||Purée d'avocat au citron|Avocado purée with lemon
+Loubia bzeit|Loubia bzeit|6000||Haricots verts à l'huile|Green beans in oil
+Hindbé|Hindbeh|6000||Chicorée aux oignons|Chicory with onions
+Houmous|Hummus|6000||Purée de pois chiches au tahiné|Chickpea purée with tahini
+Houmous viande|Hummus with meat|7000||Purée de pois chiches au cumin|Chickpea purée with cumin
+Houmous beyrouti|Beiruti hummus|6000||Purée de pois chiches au cumin|Chickpea purée with cumin
+Raheb aubergine|Raheb aubergine|6000|||
+Feuilles de vigne aux légumes|Vegetable vine leaves|6000|||
+Mouhammara libanaise|Lebanese muhammara|6000||Purée de poivron et de noix|Red pepper and walnut purée
+Samké harra|Samke harra|6000||Filet de poisson épicé et légumes|Spicy fish fillet with vegetables
+Samké beyrouti|Beiruti samke|6000||Filet de poisson servi sur une sauce tajin|Fish fillet on tajin sauce
+Salade taboulé|Tabbouleh salad|6500|||
+Salade zaatar|Zaatar salad|6500|||
+Salade Balady|Balady salad|6500||Salade orientale|Oriental salad
+Salade fattouche|Fattoush salad|6500|||
+Salade fattouche & halloum|Fattoush & halloumi salad|8000|||
+Salade roquette|Rocket salad|6500|||
+Chanklich|Shanklish|6000|||
+Fatté houmous yaourt|Hummus & yoghurt fatteh|6000|||
+Fatté aubergine|Aubergine fatteh|6500|||
+Fatté viande|Meat fatteh|7000|||
+Fatté langue|Tongue fatteh|7000|||
+Fatté warak enab|Vine leaf fatteh|7000|||
+Fatté de gambas|Prawn fatteh|8000|||
+
+#Nos mezzés chauds|Hot mezze
+Plat de frites|Fries|3000|||
+Aubergine grillée|Grilled aubergine|6000|||
+Batata harra|Batata harra|6000|||
+Kebbé bi laban|Kibbeh in yoghurt|7000||4 pièces dans du yaourt|4 pieces in yoghurt
+Kebbé viande|Meat kibbeh|6000||6 pièces|6 pieces
+Kebbé de poisson|Fish kibbeh|6000||6 pièces|6 pieces
+Kebbé b'tajin|Kibbeh b'tajin|7000||Kebbé de poisson servi sur une sauce tajin, 4 pièces|Fish kibbeh on tajin sauce, 4 pieces
+Kebbé de poulet|Chicken kibbeh|7000||Kebbé de poulet farci à l'ail et chawarma poulet, 5 pièces|Chicken kibbeh stuffed with garlic and chicken shawarma, 5 pieces
+Kebbé Balady|Balady kibbeh|7000||Kebbé fourré de houmous, chawarma viande et légumes, 5 pièces|Kibbeh filled with hummus, meat shawarma and vegetables, 5 pieces
+Foies de volaille à la mélasse|Chicken livers with molasses|6000|||
+Fatayer légumes|Vegetable fatayer|6000||6 pièces|6 pieces
+Rouleaux au poulet|Chicken rolls|6000||6 pièces|6 pieces
+Rouleaux au fromage|Cheese rolls|6000||6 pièces|6 pieces
+Rouleaux au poisson|Fish rolls|6000||6 pièces|6 pieces
+Sambousek fromage|Cheese sambousek|6000||6 pièces|6 pieces
+Sambousek viande|Meat sambousek|6000||6 pièces|6 pieces
+Sojok légumes à la mélasse|Sojok & vegetables with molasses|6000|||
+Merguez à la mélasse|Merguez with molasses|6000|||
+Ailes de poulet à la provençale|Chicken wings provençale|6000|||
+Alayé|Alayeh|6500||Émincé de filet de bœuf aux tomates et oignons|Sliced beef fillet with tomatoes and onions
+Rouleaux au basterma|Basterma rolls|6500||6 pièces|6 pieces
+Rouleaux au sojok|Sojok rolls|6500||6 pièces|6 pieces
+Calamars à la provençale|Squid provençale|8000|||
+Halloum sticks|Halloumi sticks|6000|||
+Langue sautée à la provençale|Sautéed tongue provençale|6000|||
+Langue sautée aux légumes|Sautéed tongue with vegetables|8000|||
+Arayess kafta|Kafta arayes|6000|||
+Arayess sojok|Sojok arayes|6000|||
+Fatayel|Fatayel|6500||Émincé de filet de bœuf à la mélasse|Sliced beef fillet with molasses
+Falafel|Falafel|6000||6 pièces|6 pieces
+Ouzi poulet|Chicken ouzi|7000|||
+Crevettes sautées à l'ail|Garlic shrimp|7000|||
+Calamars panés|Breaded squid|8000|||
+Gambas sautées aux légumes|Prawns with vegetables|10000|||
+Gambas sautées à la provençale|Prawns provençale|10000|||
+Gambas panées|Breaded prawns|10000|||
+Igname|Yam|5000|||
+
+#Nos grillades|Grills
+Chawarma viande, plat|Meat shawarma plate|8000|||
+Chawarma poulet, plat|Chicken shawarma plate|8000|||
+Brochettes mixtes (4 pièces + frites)|Mixed skewers (4 pieces + fries)|12000|||
+Brochettes taouk (4 pièces + frites)|Taouk skewers (4 pieces + fries)|12000|||
+Brochettes kafta (4 pièces + frites)|Kafta skewers (4 pieces + fries)|12000|||
+Brochettes de filet (4 pièces + frites)|Fillet skewers (4 pieces + fries)|12000|||
+Brochettes de mouton (4 pièces + frites)|Lamb skewers (4 pieces + fries)|14000|||
+Riyache (côtelettes d'agneau + frites)|Lamb chops + fries|14000|||
+Poulet braisé Balady + frites|Balady grilled chicken + fries||Demi ~ Half ~ 6000 ^ Entier ~ Whole ~ 10000||
+Choukouya gésiers, plat|Gizzard choukouya plate|7500|||
+Poulet choukouya (en morceaux)|Chicken choukouya (in pieces)||Demi ~ Half ~ 6000 ^ Entier ~ Whole ~ 10000||
+Choukouya blanc de poulet|Chicken breast choukouya||500 g ~ 500 g ~ 7500 ^ 1 kg ~ 1 kg ~ 13000||
+Choukouya de filet de bœuf|Beef fillet choukouya||500 g ~ 500 g ~ 10000 ^ 1 kg ~ 1 kg ~ 18000||
+Choukouya de gambas|Prawn choukouya||500 g ~ 500 g ~ 13000 ^ 1 kg ~ 1 kg ~ 26000||
+Poulet msahab (désossé)|Boneless msahab chicken||Demi ~ Half ~ 6000 ^ Entier ~ Whole ~ 10000||
+
+#Nos viandes crues|Raw meats
+2 couteaux (lahmé 3a sikhen)|2 couteaux (lahme a sikhen)|7000|||
+Malsé, kafta ou fraké|Malse, kafta or frakeh|7000|||
+Kebbé crue|Raw kibbeh|7000|||
+Plateau royal|Royal platter|22000||Malsé, fraké, 2 couteaux et kafta|Malse, frakeh, 2 couteaux and kafta
+
+#Nos burgers|Burgers
+Hamburger, plat|Hamburger meal|6500|||
+Chicken burger, plat|Chicken burger meal|7500|||
+Cheeseburger, plat|Cheeseburger meal|7500|||
+Double burger, plat|Double burger meal|8500|||
+Double cheeseburger, plat|Double cheeseburger meal|9500|||
+Mushroom burger, plat|Mushroom burger meal|8000|||
+Zinger burger, plat|Zinger burger meal|8000|||
+
+#Entrées chaudes|Hot starters
+Alloco|Alloco|5000|||
+Mozzarella sticks|Mozzarella sticks|6000|||
+Ailes barbecue|Barbecue wings|6000|||
+Dynamite shrimp|Dynamite shrimp|8000|||
+
+#Salades|Salads
+Salade César au poulet|Chicken Caesar salad|9000|||
+Salade de saumon|Salmon salad|9000|||
+Salade de crabe|Crab salad|9000|||
+
+#Plats|Main dishes
+Nuggets de poulet|Chicken nuggets|7000||8 pièces. Accompagnement au choix : frites, attiéké, purée, riz blanc, légumes sautés ou salade verte|8 pieces. Side of your choice: fries, attiéké, mash, white rice, sautéed vegetables or green salad
+Crispy de poulet, plat|Crispy chicken plate|9000||Accompagnement au choix : frites, attiéké, purée, riz blanc, légumes sautés ou salade verte|Side of your choice: fries, attiéké, mash, white rice, sautéed vegetables or green salad
+Escalope de poulet panée|Breaded chicken escalope|12000||Accompagnement au choix : frites, attiéké, purée, riz blanc, légumes sautés ou salade verte|Side of your choice: fries, attiéké, mash, white rice, sautéed vegetables or green salad
+Blanc de poulet à la crème|Chicken breast in cream|12000||Accompagnement au choix : frites, attiéké, purée, riz blanc, légumes sautés ou salade verte|Side of your choice: fries, attiéké, mash, white rice, sautéed vegetables or green salad
+Tagliatelles au poulet à la crème|Chicken tagliatelle in cream|12000|||
+Steak grillé au beurre|Butter-grilled steak|12000||Accompagnement au choix : frites, attiéké, purée, riz blanc, légumes sautés ou salade verte|Side of your choice: fries, attiéké, mash, white rice, sautéed vegetables or green salad
+Steak braisé|Braised steak|12000||Accompagné de légumes ou de frites|With vegetables or fries
+Steak à la crème et champignons frais|Steak with cream and fresh mushrooms|14000||Accompagnement au choix : frites, attiéké, purée, riz blanc, légumes sautés ou salade verte|Side of your choice: fries, attiéké, mash, white rice, sautéed vegetables or green salad
+Pavé de mérou|Grouper steak|15000||Accompagnement au choix : frites, attiéké, purée, riz blanc, légumes sautés ou salade verte|Side of your choice: fries, attiéké, mash, white rice, sautéed vegetables or green salad
+Poisson grillé du jour|Grilled fish of the day|10000|||
+Tagliatelles aux gambas à la crème|Prawn tagliatelle in cream|15000|||
+Poisson grillé au poids|Grilled fish by weight||500 g ~ 500 g ~ 7000 ^ 1 kg ~ 1 kg ~ 12000|Accompagnement au choix : frites, attiéké, purée, riz blanc, légumes sautés ou salade verte|Side of your choice: fries, attiéké, mash, white rice, sautéed vegetables or green salad
+
+#Notre snack|Sandwiches
+Falafel|Falafel|3000|||
+Filet|Beef fillet|3000|||
+Foie de poulet|Chicken liver|3000|||
+Mouton|Lamb|3000|||
+Taouk|Taouk|3000|||
+Kafta|Kafta|3000|||
+Chawarma poulet|Chicken shawarma|3000|||
+Chawarma viande|Meat shawarma|3000|||
+Chawarma poulet markouk|Chicken shawarma, markouk bread|3000|||
+Chawarma viande markouk|Meat shawarma, markouk bread|3000|||
+Chawarma méga|Mega shawarma|4500|||
+Crispy sandwich|Crispy sandwich|3500|||
+Chicken curry|Chicken curry|4500|||
+Chicken hot chili|Chicken hot chili|4500|||
+Chicken méga|Mega chicken|4500|||
+Maria chawarma viande|Meat shawarma wrap|3000|||
+Maria kebab|Kebab wrap|3000|||
+Maria taouk|Taouk wrap|3000|||
+Maria merguez|Merguez wrap|3000|||
+Maria pizza|Pizza wrap|3000|||
+Maria burger|Burger wrap|3500|||
+Maria crispy|Crispy wrap|4000|||
+Choukouya poulet|Chicken choukouya|3000|||
+Choukouya poulet markouk|Chicken choukouya, markouk bread|3000|||
+Choukouya viande|Meat choukouya|3000|||
+Choukouya viande markouk|Meat choukouya, markouk bread|3000|||
+Langue|Tongue|3000|||
+Merguez|Merguez|3000|||
+Sojok|Sojok|3000|||
+Gésiers|Gizzards|2500|||
+Francisco|Francisco|3000|||
+Rosto|Rosto|3000|||
+Américain steak|American steak|3000|||
+Steak house|Steak house|3500|||
+Chicken house|Chicken house|4000|||
+Fajita|Fajita|3500|||
+Philadelphia|Philadelphia|4000|||
+Balady|Balady|4000|||
+
+#Nos desserts|Desserts
+Riz au lait|Rice pudding|5000|||
+Mouhallabié|Muhallabia|5000|||
+Maria Nutella|Nutella wrap|5000|||
+Maria knéfé|Knafeh wrap|5000|||
+Layali Lebnan|Layali Lubnan|5000|||
+Fondant au chocolat|Chocolate fondant|5000|||
+Achta lbanet|Ashta lebanet|6000|||
+
+#Nos boissons|Drinks
+Eau 0,5 l|Water 0.5 l|1000|||
+Eau 1,5 l|Water 1.5 l|2000|||
+Eau gazeuse 0,75 l|Sparkling water 0.75 l|2500|||
+Perrier|Perrier|2000|||
+Ayran|Ayran|1000||Laban|Laban
+Sucreries|Soft drinks|1500||Coca, Fanta, Sprite, Orangina…|Coke, Fanta, Sprite, Orangina…
+Ice tea pêche|Peach iced tea|1500|||
+Energy drink|Energy drink|2000|||
+Jallab|Jallab|4000|||
+Jus d'orange maison|Fresh orange juice|4000|||
+Jus de carotte maison|Fresh carrot juice|4000|||
+Jus de pomme|Apple juice|4000|||
+Virgin colada|Virgin colada|5000|||
+Virgin mojito|Virgin mojito|5000|||
+Virgin passion|Virgin passion|5000|||
+Cocktail Balady|Balady cocktail|5000|||
+Limonade menthe maison|Homemade mint lemonade|4000|||
+Café expresso|Espresso|1500|||
+Café libanais|Lebanese coffee|3000||Cafetière pour 2 personnes|Pot for 2
+Thé libanais|Lebanese tea|4000||Pour 3 personnes|For 3
