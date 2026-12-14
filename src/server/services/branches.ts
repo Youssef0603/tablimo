@@ -41,7 +41,9 @@ export async function loadQrForBranch(supabase: SB, rid: string, restaurantSlug:
   const other = branch && !branch.is_main ? branch : null;
   const q = supabase.from("table_codes").select("id, label, zone").eq("restaurant_id", rid);
   const { data: tables } = await (other ? q.eq("branch_id", other.id) : q.is("branch_id", null)).order("created_at");
-  const path = other ? `/${restaurantSlug}?b=${encodeURIComponent(other.slug)}` : `/${restaurantSlug}`;
+  // With several locations every QR code names its location, the main one included: a code printed for
+  // a table opens that location directly instead of asking "Choose your location".
+  const path = branch && branches.length > 1 ? `/${restaurantSlug}?b=${encodeURIComponent(branch.slug)}` : `/${restaurantSlug}`;
   return {
     branches: branches.map(({ id, slug, name, is_main }) => ({ id, slug, name, is_main })),
     branch: branch ? { id: branch.id, slug: branch.slug, name: branch.name, is_main: branch.is_main } : null,

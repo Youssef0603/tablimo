@@ -16,7 +16,7 @@ export default async function QrPage({ params, searchParams }: { params: Promise
   const plan = r.plan as { features?: { table_qr?: boolean }; limits?: { max_table_codes?: number } } | null;
   return (
     <>
-      <PageHeader title={loc.multi ? `${t.settings.qr.title} · ${loc.active.name}` : t.settings.qr.title} back={`${dash}/reglages`} subtitle={t.settings.qr.subtitle} />
+      <PageHeader title={loc.multi && qr.branch ? `${t.settings.qr.title} · ${qr.branch.name}` : t.settings.qr.title} back={`${dash}/reglages`} subtitle={t.settings.qr.subtitle} />
       <QrTools
         key={qr.branch?.slug ?? ""}
         rid={rid}
