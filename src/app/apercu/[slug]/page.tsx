@@ -31,7 +31,8 @@ export default async function MenuPreviewPage({ params }: { params: Promise<{ sl
   return (
     <>
       {bg && <style>{`html,body{background:${bg.color};color-scheme:${bg.mode}}`}</style>}
-      <div role="status" dir={locale === "ar" ? "rtl" : "ltr"} className="sticky top-0 z-50 flex items-center justify-center gap-2 bg-ink px-4 py-2 text-center text-[13px] font-medium text-canvas">
+      {/* Not pinned: it scrolls away, so it never covers the menu's sticky category bar. */}
+      <div role="status" dir={locale === "ar" ? "rtl" : "ltr"} className="relative z-50 flex items-center justify-center gap-2 bg-ink px-4 py-2 text-center text-[13px] font-medium text-canvas">
         <span className="size-2 shrink-0 rounded-full bg-amber-400" aria-hidden />
         {BANNER[locale]}
       </div>
