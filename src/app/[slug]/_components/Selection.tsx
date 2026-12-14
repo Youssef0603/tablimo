@@ -1,11 +1,12 @@
 "use client";
-import { Sheet } from "@/components/ui";
+import { useEffect, useRef, useState } from "react";
+import { Input, Sheet } from "@/components/ui";
 import { IconWhatsApp } from "@/components/icons";
 import type { Locale } from "@/config/site";
 import { formatFCFA } from "@/lib/format";
 import { tr, type MenuStrings } from "@/lib/i18n";
 import type { PublicDish } from "@/lib/menu-types";
-import { buildOrderMessage, whatsappUrl } from "@/lib/whatsapp";
+import { buildOrderMessage, mapsLinkFor, whatsappUrl, type OrderCustomer } from "@/lib/whatsapp";
 import type { SelectionItem } from "./hooks";
 import { Img } from "./Img";
 import { Stepper } from "./Stepper";
@@ -44,7 +45,29 @@ export function SelectionSheet({
   setQty: (key: string, qty: number) => void; onSend: () => void;
 }) {
   const total = lines.reduce((s, l) => s + (l.unit ?? 0) * l.item.qty, 0);
-  const message = buildOrderMessage(restaurantName, lines.map((l) => ({ name: l.dish.name_fr, variant: l.variantNameFr, unitPrice: l.unit, qty: l.item.qty })), table);
+  const [who, setWho] = useCustomer();
+  const [tried, setTried] = useState(false);
+  const [locating, setLocating] = useState(false);
+  const [locError, setLocError] = useState(false);
+  const nameRef = useRef<HTMLInputElement>(null);
+  const addressRef = useRef<HTMLInputElement>(null);
+  // At a table the restaurant knows where to bring the order: only the name is asked.
+  const needsAddress = !table;
+  const missingName = !who.name?.trim();
+  const missingAddress = needsAddress && !who.address?.trim();
+  const ready = !missingName && !missingAddress;
+  const message = buildOrderMessage(restaurantName, lines.map((l) => ({ name: l.dish.name_fr, variant: l.variantNameFr, unitPrice: l.unit, qty: l.item.qty })), table,
+    { name: who.name, address: needsAddress ? who.address : null, maps: needsAddress ? who.maps : null });
+
+  function locate() {
+    if (!("geolocation" in navigator)) { setLocError(true); return; }
+    setLocating(true); setLocError(false);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => { setWho({ ...who, maps: mapsLinkFor(pos.coords.latitude, pos.coords.longitude) }); setLocating(false); },
+      () => { setLocError(true); setLocating(false); },
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 },
+    );
+  }
   return (
     <Sheet
       open={open}
@@ -57,7 +80,13 @@ export function SelectionSheet({
             <span className="text-base text-ink-muted">{t.total}</span>
             <span className="text-2xl font-extrabold tabular-nums"><bdi dir="ltr">{formatFCFA(total)}</bdi></span>
           </div>
-          <a href={whatsappUrl(whatsapp, message)} target="_blank" rel="noopener noreferrer" onClick={onSend}
+          {tried && !ready && <p role="alert" className="text-center text-sm font-medium text-danger">{needsAddress ? t.fillRequired : t.fillName}</p>}
+          <a href={whatsappUrl(whatsapp, message)} target="_blank" rel="noopener noreferrer"
+            aria-disabled={!ready || undefined}
+            onClick={(e) => {
+              if (!ready) { e.preventDefault(); setTried(true); (missingName ? nameRef : addressRef).current?.focus(); return; }
+              onSend();
+            }}
             className="flex h-14 items-center justify-center gap-2 rounded-full bg-whatsapp px-5 text-base font-bold text-white active:scale-[0.98]">
             <IconWhatsApp size={22} /> {t.orderWhatsapp}
           </a>
@@ -84,6 +113,45 @@ export function SelectionSheet({
           ))}
         </ul>
       )}
+      {lines.length > 0 && (
+        <section aria-labelledby="order-details" className="mt-4 flex flex-col gap-3 border-t border-line pt-4">
+          <h3 id="order-details" className="text-base font-bold">{t.yourDetails}</h3>
+          {table && <p className="text-sm text-ink-muted">{t.atTable(table)}</p>}
+          <Input ref={nameRef} label={t.yourName} placeholder={t.yourNamePh} autoComplete="name" maxLength={60}
+            value={who.name ?? ""} onChange={(e) => setWho({ ...who, name: e.target.value })}
+            error={tried && missingName ? t.required : undefined} />
+          {needsAddress && (
+            <>
+              <Input ref={addressRef} label={t.yourAddress} placeholder={t.yourAddressPh} autoComplete="street-address" maxLength={160}
+                value={who.address ?? ""} onChange={(e) => setWho({ ...who, address: e.target.value })}
+                error={tried && missingAddress ? t.required : undefined} />
+              <Input label={t.mapsLink} placeholder={t.mapsLinkPh} type="url" inputMode="url" maxLength={300}
+                value={who.maps ?? ""} onChange={(e) => setWho({ ...who, maps: e.target.value })} />
+              <button type="button" onClick={locate} disabled={locating}
+                className="flex min-h-11 items-center justify-center gap-2 self-start rounded-full bg-surface-muted px-4 text-sm font-semibold text-ink disabled:opacity-60">
+                <span aria-hidden>📍</span> {locating ? t.locating : t.useMyLocation}
+              </button>
+              {locError && <p role="alert" className="text-sm text-danger">{t.locationError}</p>}
+            </>
+          )}
+          <p className="text-xs text-ink-muted">{t.detailsSaved}</p>
+        </section>
+      )}
     </Sheet>
   );
+}
+
+const CUSTOMER_KEY = "tablimo:customer";
+
+/** The customer's name / address / Maps link, kept only on this phone for the next order. */
+function useCustomer(): [OrderCustomer, (c: OrderCustomer) => void] {
+  const [c, setC] = useState<OrderCustomer>({});
+  useEffect(() => {
+    try { const v = JSON.parse(localStorage.getItem(CUSTOMER_KEY) ?? "{}"); if (v && typeof v === "object") setC(v); } catch { /* ignore */ }
+  }, []);
+  const set = (next: OrderCustomer) => {
+    setC(next);
+    try { localStorage.setItem(CUSTOMER_KEY, JSON.stringify(next)); } catch { /* private mode */ }
+  };
+  return [c, set];
 }

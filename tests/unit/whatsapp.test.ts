@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildOrderMessage, whatsappUrl } from "@/lib/whatsapp";
+import { buildOrderMessage, mapsLinkFor, whatsappUrl } from "@/lib/whatsapp";
 import { imageKey, imageSrcSet } from "@/lib/images";
 import { normalizeSearch } from "@/lib/text";
 import { tr } from "@/lib/i18n";
@@ -17,6 +17,19 @@ describe("WhatsApp order", () => {
       "Total estimé : 15 000 FCFA",
       "Table : 12", "", "Merci !",
     ].join("\n"));
+  });
+  it("adds the customer's name, address and Maps link", () => {
+    const msg = buildOrderMessage("Balady", [{ name: "Falafel", unitPrice: 3000, qty: 2 }], null,
+      { name: " Koffi ", address: "Angré 8e tranche, près de la pharmacie", maps: "https://maps.google.com/?q=5.400000,-3.990000" });
+    expect(msg).toContain("Nom : Koffi\nAdresse : Angré 8e tranche, près de la pharmacie\nPosition : https://maps.google.com/?q=5.400000,-3.990000\n\nMerci !");
+  });
+  it("skips empty customer fields", () => {
+    const msg = buildOrderMessage("Balady", [{ name: "Falafel", unitPrice: 3000, qty: 1 }], "4", { name: "Awa", address: "  ", maps: null });
+    expect(msg).toContain("Table : 4\n\nNom : Awa\n\nMerci !");
+    expect(msg).not.toContain("Adresse");
+  });
+  it("builds a Maps link from a GPS position", () => {
+    expect(mapsLinkFor(5.3599517, -4.0082563)).toBe("https://maps.google.com/?q=5.359952,-4.008256");
   });
   it("omits the total when a price is missing", () => {
     expect(buildOrderMessage("X", [{ name: "Plat", unitPrice: null, qty: 1 }])).not.toContain("Total");
