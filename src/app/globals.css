@@ -226,6 +226,17 @@ h1, h2, h3 { letter-spacing: -0.02em; }
   font-size: 0.875rem;
 }
 .owner-ui textarea { padding-block: 0.5rem; }
+/* Dropdowns: our own chevron, set in from the edge (the browser's arrow sits against the border). */
+select:not([multiple]):not([size]) {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b6b73' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 1rem center;
+  background-size: 1rem;
+  padding-inline-end: 2.75rem;
+}
+[dir="rtl"] select:not([multiple]):not([size]) { background-position: left 1rem center; }
+
 /* Focus in the panels: the field's own border turns to the accent colour (one thin line, nothing around it). */
 :is(.admin-ui, .owner-ui) :is(input:not([type="checkbox"], [type="radio"], [type="color"], [type="file"]), select, textarea):focus-visible {
   border-color: var(--accent-text);
